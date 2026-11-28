@@ -208,11 +208,11 @@ Stores `orderId`, `variantId`, `quantity`, `status` (default `ACTIVE`), `expires
 
 ### Payment
 
-Stores `orderId`, `provider`, `status` (default `PENDING`), `amount`, `currency` (default `NPR`), optional unique `providerPaymentId`, optional `failureReason`, optional `paidAt`, and timestamps. COD checkout creates a payment with `PENDING` status.
+Stores `orderId`, `provider`, `status` (default `PENDING`), `amount`, `refundedAmount` (default `0`), `currency` (default `NPR`), optional unique `providerPaymentId`, optional `failureReason`, optional `paidAt`, and timestamps. Checkout creates a COD or Stripe payment with `PENDING` status. The `refundedAmount` field tracks the cumulative successful refund amount.
 
 ### PaymentWebhookEvent
 
-Stores a unique `providerEventId`, `eventType`, optional `processedAt` and `createdAt`, with an index on `processedAt`. The schema model exists for webhook processing; Stripe payment and webhook implementation is Phase 9.
+Stores a unique `providerEventId`, `eventType`, optional `processedAt` and `createdAt`, with an index on `processedAt`. The model stores unique Stripe event IDs, event type, optional processing timestamp and creation timestamp. Phase 9 webhook handling persists events for duplicate-event protection.
 
 ### InventoryMovement
 
@@ -229,3 +229,25 @@ Stores `variantId`, optional `orderId`, movement `type`, `quantity`, optional `n
 ### Coupon and discount removal
 
 Migration `20261128093053_remove_coupons_and_discounts` removed the `DiscountType` enum, `Coupon` and `CouponUsage` models, the user coupon-usage relation, and the order coupon and discount fields. The migration was applied successfully. The initial migration was not modified. Before removal, database counts were zero for coupons, coupon usages, orders with coupons and orders with discounts.
+
+
+### PaymentRefund (Phase 9 — partially implemented)
+
+The refund schema was added during Phase 9:
+- `id`, `paymentId`, `amount`, `currency`
+- `status` (`RefundStatus`, default `PENDING`)
+- optional unique `providerRefundId`
+- optional `reason` and `failureReason`
+- `createdAt`, `updatedAt`
+- Relation to `Payment`; index on `[paymentId, status]`
+
+`RefundStatus` currently includes `PENDING`, `SUCCEEDED` and `FAILED`.
+
+The payment model has a `refundedAmount` integer field defaulting to zero and a relation to refund records. The refund service has been implemented, but the admin refund API and refund webhook reconciliation are deferred. Verify the live Prisma schema and migration history before making further changes.
+
+### Phase 9 data consistency notes
+
+- Stripe Checkout Session IDs are stored as the payment's provider payment identifier.
+- Stripe webhook events are recorded by provider event ID to support duplicate-event protection.
+- Refund amounts are stored in integer minor currency units; Stripe API amounts are converted to the provider's smallest unit at the integration boundary.
+- A refund request may remain pending when the provider outcome is uncertain; reconciliation is unfinished and this is one reason Phase 9 is paused.

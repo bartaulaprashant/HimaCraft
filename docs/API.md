@@ -353,7 +353,8 @@ Example request body:
 ```json
 {
   "addressId": "00000000-0000-4000-8000-000000000001",
-  "customerNote": "Please handle with care."
+  "customerNote": "Please handle with care.",
+  "paymentMethod": "COD"
 }
 ```
 
@@ -361,7 +362,7 @@ Example request body:
 - `customerNote` is optional.
 - Product prices and totals are calculated by the server.
 - The order stores delivery-address and product/variant snapshots.
-- Checkout creates a COD payment with `PENDING` status.
+- Checkout creates a payment with `PENDING` status. `paymentMethod` defaults to `COD`; `STRIPE` creates a Stripe Checkout Session.
 - Inventory is reserved transactionally.
 - Shipping is free: `shippingFee` is zero and `total` equals `subtotal`.
 
@@ -425,6 +426,22 @@ Allowed transitions:
 
 A tracking number is required when transitioning to `SHIPPED`. Confirming an order consumes its reserved inventory and records an inventory movement. Cancelling a pending order releases its active reservations. Status changes are recorded in order history.
 
-### Payment scope
+### Payments and Stripe (Phase 9 — partially implemented; paused)
 
-COD is the current checkout payment method and its initial payment status is `PENDING`. Stripe payment processing and webhook handling are Phase 9. Coupons, discounts and promotional pricing are not supported.
+Checkout accepts:
+- `paymentMethod: "COD"` — default; the payment starts as `PENDING`.
+- `paymentMethod: "STRIPE"` — creates a Stripe Checkout Session and returns a checkout URL with the order response.
+
+The Stripe webhook endpoint is:
+
+`POST /api/v1/payments/stripe/webhook`
+
+This endpoint is intended for Stripe provider delivery, not browser/client calls. It requires the raw request body and a valid `stripe-signature` header. Stripe signature verification is the request-authentication mechanism; do not attach normal customer authentication to this route.
+
+Implemented webhook event handling includes Checkout Session completion, asynchronous payment success/failure and session expiry. Webhook events are persisted for duplicate-event protection. Payment state is driven by verified webhook events, not the browser success redirect.
+
+Refund schema and service work has been started, but the admin refund API and refund webhook reconciliation are not complete. No admin refund endpoint is documented as available.
+
+**Phase 9 is intentionally paused.** Stripe CLI and end-to-end payment/refund verification remain deferred. Treat the live route implementation as source of truth before relying on this documentation operationally.
+
+Coupons, discounts and promotional pricing are not supported.

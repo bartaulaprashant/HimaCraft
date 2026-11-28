@@ -49,6 +49,7 @@ Current relevant modules include:
 - `modules/cart` — authenticated customer cart operations.
 - `modules/wishlist` — authenticated customer wishlist operations.
 - `modules/orders` — customer checkout/order access and ADMIN/STAFF order management.
+- `modules/payments` — Stripe webhook handling and payment-refund service work (Phase 9 is paused; refund API integration is incomplete).
 
 The products module currently contains product, variant, image and public catalogue functionality. Inspect the actual repository before assuming module filenames or adding new modules.
 
@@ -178,3 +179,20 @@ The order lifecycle supports:
 Confirming an order consumes reserved inventory and records an inventory movement. Cancelling a pending order releases active reservations. Status changes are recorded in order history. A tracking number is required when shipping an order.
 
 Coupons, discounts and promotional pricing are excluded. Stripe payment processing and webhook handling belong to Phase 9.
+
+
+## Payment integration (Phase 9 — partially implemented)
+
+- Customer checkout can create either a COD payment or a Stripe Checkout Session.
+- Stripe Checkout Session creation is performed by the orders/checkout flow and uses an idempotency key.
+- Stripe webhook requests are mounted with `express.raw({ type: "application/json" })` before the general JSON parser. Preserve this ordering.
+- The webhook controller verifies the `stripe-signature` header using the configured webhook secret.
+- Webhook events are persisted and processed idempotently.
+- The webhook service handles Checkout Session completion, asynchronous payment success/failure and expiry.
+- Reservation confirmation/release is coordinated with payment outcomes through the inventory reservation service.
+- Refund schema and service work exists, but admin refund routes and refund webhook reconciliation are unfinished.
+- Phase 9 has been intentionally paused; do not treat the payment subsystem as fully verified or production-ready.
+
+## Phase 10 — Reviews and product recommendations
+
+Before implementation, inspect the existing Review model, product/user relations, review-related code and catalogue query patterns. Reuse existing domain structures where appropriate. Decide review eligibility, moderation and recommendation behavior only after inspecting the code and agreeing on requirements.

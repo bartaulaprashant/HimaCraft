@@ -1,5 +1,18 @@
 # HimaCraft — Development Log
 
+## 2026-11-28 — Phase 9 payments and Stripe webhook foundation (paused)
+
+- Added Stripe SDK/configuration and optional secret-key/webhook-secret environment variables.
+- Extended checkout to accept COD (default) or Stripe payment method.
+- Implemented Stripe Checkout Session creation with metadata and an idempotency key.
+- Added raw-body Stripe webhook route and signature verification.
+- Implemented webhook event persistence/duplicate protection and handling for Checkout Session completion, asynchronous success/failure and expiry.
+- Connected payment outcomes to stock reservation confirmation/release and pending-order cancellation behavior.
+- Added refund schema support: `RefundStatus`, `Payment.refundedAmount` and `PaymentRefund`; migration was applied and Prisma Client regenerated.
+- Implemented payment refund service; a stale generated Prisma Client type error was resolved by regenerating Prisma Client.
+- Phase 9 intentionally paused before admin refund API integration, refund webhook reconciliation, full lifecycle hardening and Stripe CLI/end-to-end verification.
+- Next active phase: Phase 10 — Reviews and product recommendations. First inspect existing Review schema and backend code.
+
 ## 2026-11-28 — Phase 8 checkout and order lifecycle
 
 - Implemented COD checkout with customer address ownership validation, server-side pricing, order-item snapshots and delivery-address snapshots.

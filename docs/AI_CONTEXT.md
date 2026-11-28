@@ -189,11 +189,45 @@ User confirmed Phase 5 endpoint verification and TypeScript typecheck. Do not as
 - Backend TypeScript typecheck passed.
 - Endpoint verification remains unconfirmed.
 
+
+### Phase 8 — Checkout, shipping and order lifecycle — completed
+
+- Customer checkout creates order/item snapshots, delivery snapshot, initial payment, status history and stock reservations transactionally.
+- Checkout supports COD and Stripe selection. COD is the default; shipping remains free (`shippingFee = 0`).
+- Customer order listing, detail and pending-order cancellation are implemented.
+- ADMIN/STAFF order listing, detail and status transitions are implemented.
+- Confirmation consumes reserved stock; cancellation releases active reservations.
+- Coupons, discounts and promotional pricing were removed from schema and database.
+- Customer order endpoints were manually verified; admin/staff endpoints were marked verified per user confirmation.
+- Backend typecheck and migration checks passed for the Phase 8 work.
+
+### Phase 9 — Payments and Stripe webhooks — paused / incomplete
+
+Implemented so far:
+- Stripe SDK and optional environment configuration.
+- Stripe Checkout Session creation from customer checkout when `paymentMethod: "STRIPE"` is selected; COD remains supported.
+- Checkout Session creation uses an idempotency key and stores the provider session identifier.
+- Stripe webhook endpoint uses raw request-body parsing and signature verification.
+- Webhook event records support duplicate-event protection.
+- Checkout completion, asynchronous success/failure and session expiry handling are implemented in the webhook service.
+- Payment success confirms eligible stock reservations; failure/expiry releases reservations and cancels pending orders.
+- Late-payment handling records the payment outcome and avoids confirming an order whose reservation has expired.
+- `PaymentRefund` schema/model and migration were added; the refund service was implemented and Prisma Client regenerated after resolving a stale generated-client type.
+- Refund processing currently has no completed admin API integration or refund-webhook reconciliation.
+
+Deferred / not completed:
+- Admin refund validation, controller and route integration.
+- Refund webhook reconciliation and robust recovery for uncertain provider/database outcomes.
+- Final payment lifecycle review for race conditions, out-of-order events and edge cases.
+- Stripe CLI and end-to-end payment/refund verification.
+- Phase 9 documentation is recorded as partial; do not describe Phase 9 as complete.
+
+Automated tests and Stripe CLI verification remain deferred by user preference.
 Coupons, discounts and promotional pricing are excluded from the current project scope. Do not introduce them in checkout, order or payment implementation.
 
 ## Known environment
 
-- Project root: `/home/prashant/Desktop/HimaCraft`.
+- Project root: `~/Desktop/HimaCraft`.
 - Node.js: `v22.22.1`.
 - Docker Compose services: PostgreSQL 17 and Redis 7.
 - Prisma 7.
@@ -219,19 +253,16 @@ For each batch:
 
 ## Current phase and next action
 
-- Phase 1 — repository/project setup: completed.
-- Phase 2 — backend foundation and infrastructure: completed.
-- Phase 3 — authentication and authorization: completed.
-- Phase 4 — customer profile and address management: completed.
-- Phase 5 — product catalogue and categories: completed; endpoint groups manually verified.
-- Phase 6 — inventory and stock reservations: implemented; backend typecheck and worker startup confirmed; endpoint verification intentionally skipped.
-- Phase 7 — cart and wishlist: implemented; backend TypeScript typecheck passed; endpoint verification remains unconfirmed.
-- Phase 8 — checkout, shipping and order lifecycle: completed. Customer order endpoints manually verified; admin/staff endpoints marked verified per user confirmation. Coupon/discount removal migration applied, Prisma Client regenerated and backend typecheck passed.
+- Phases 1–5: completed; Phase 5 endpoint groups were manually verified.
+- Phase 6: implemented; backend typecheck and worker startup confirmed; endpoint verification intentionally skipped.
+- Phase 7: implemented; backend typecheck passed; endpoint verification remains unconfirmed.
+- Phase 8: completed; customer order endpoints manually verified and admin/staff endpoints marked verified per user confirmation.
+- Phase 9: partially implemented and intentionally paused. Stripe Checkout and webhook foundations exist; refund schema/service exist, but admin refund API integration, refund webhook reconciliation, lifecycle hardening and end-to-end verification remain deferred.
+- **Current phase: Phase 10 — Reviews and product recommendations.**
+- Immediate next action: inspect the existing Prisma `Review` model, product relations, product/catalogue services and route structure. Confirm what review functionality already exists before designing Phase 10. Do not assume the model or endpoint shape from documentation alone.
 
-**Current phase: Phase 9 — Payments and Stripe webhooks.**
-
-Immediate next action: inspect the existing `Payment` and `PaymentWebhookEvent` models, payment configuration, and inventory reservation-expiry workflow before implementing payment-provider integration. Stripe webhook events must be signature-verified and processed idempotently. Do not introduce coupons, discounts or promotional pricing. Automated tests remain deferred unless the user changes that preference.
+Coupons, discounts and promotional pricing remain excluded. Automated tests remain deferred unless the user changes that preference.
 
 ## New-chat continuation prompt
 
-"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phases 1–5 are complete. Phases 6 and 7 are implemented; see `PROGRESS.md` for their endpoint-verification details. Phase 8 checkout and order lifecycle is complete. Customer order endpoints were manually verified and admin/staff endpoints were marked verified per user confirmation. The next phase is Phase 9: payments and Stripe webhooks. Coupons, discounts and promotional pricing are explicitly excluded from the project scope. Inspect the actual repository and Prisma schema before changing anything. Keep explanations concise, implement backend-first, and update existing documentation after verified implementation batches."
+"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phases 1–8 are complete or implemented as recorded in `PROGRESS.md`. Phase 9 (Stripe payments and webhooks) is intentionally paused and incomplete: Checkout and webhook foundations plus refund schema/service exist, but admin refund API integration, refund webhook reconciliation, lifecycle hardening and end-to-end verification remain deferred. The current phase is Phase 10: Reviews and product recommendations. First inspect the actual Prisma Review model, product relations, existing review code and route structure; do not assume the feature design. Coupons, discounts and promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update existing documentation after coherent implementation batches."

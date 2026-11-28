@@ -4,10 +4,10 @@
 
 ## Current position
 
-- **Current phase:** Phase 9 — Payments and Stripe webhooks.
-- **Current task:** Inspect the existing payment model, payment configuration and reservation-expiry workflow before designing payment processing.
+- **Current phase:** Phase 10 — Reviews and product recommendations.
+- **Current task:** Inspect the existing Review model, product relations, and any review-related backend code before planning implementation.
 - **Last completed milestone:** Phase 8 — Checkout, shipping and order lifecycle.
-- **Next task:** Begin Phase 9 payment-provider integration and webhook processing.
+- **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
 - Phase 6 endpoint verification was intentionally skipped. Phase 7 endpoint verification remains unconfirmed.
@@ -26,8 +26,8 @@
 | 6 | Inventory and stock reservations | Completed — endpoint verification skipped |
 | 7 | Cart and wishlist | Completed — endpoint verification unconfirmed |
 | 8 | Checkout, shipping and order lifecycle | Completed |
-| 9 | Payments and Stripe webhooks | Next |
-| 10 | Reviews and product recommendations | Not started |
+| 9 | Payments and Stripe webhooks | In progress — paused / incomplete |
+| 10 | Reviews and product recommendations | In progress — next active phase |
 | 11 | Notifications and browser push | Not started |
 | 12 | Admin operations and analytics | Not started |
 | 13 | Backend hardening and performance | Not started |
@@ -271,6 +271,53 @@ Allowed transitions:
 - Coupons, discounts and promotional pricing are excluded.
 - Stripe payment processing and webhook handling belong to Phase 9.
 - Automated tests remain deferred by user preference.
+
+
+## Phase 9 — Payments and Stripe webhooks (paused)
+
+<badge color="warning">Partially implemented — intentionally deferred</badge>
+
+### Implemented
+- [x] Stripe SDK installed and Stripe configuration added with optional secret-key and webhook-secret environment variables.
+- [x] Checkout accepts `paymentMethod` with `COD` as the default and `STRIPE` as the alternative.
+- [x] Stripe Checkout Session creation uses order/payment data, provider metadata and an idempotency key.
+- [x] Stripe Checkout Session identifier is stored against the payment.
+- [x] Stripe webhook route is mounted with raw JSON body parsing before `express.json()`.
+- [x] Stripe webhook signature verification.
+- [x] Webhook event persistence and duplicate-event protection.
+- [x] Checkout completion, asynchronous payment success/failure and session expiry handling.
+- [x] Successful eligible payment confirms stock reservations; failed/expired payment releases reservations and cancels pending orders.
+- [x] Late-payment handling avoids confirming orders after their stock reservations have expired.
+- [x] Refund status enum, `Payment.refundedAmount`, `PaymentRefund` model and migration added.
+- [x] Payment refund service implemented; Prisma Client regenerated to resolve stale generated types.
+- [x] Backend typecheck passed after Prisma Client regeneration.
+
+### Deferred / remaining
+- [ ] Integrate refund validation, controller and route into the admin order API.
+- [ ] Verify the requested payment belongs to the order in the refund API.
+- [ ] Expose refund details in admin order responses.
+- [ ] Add Stripe refund webhook reconciliation for pending/uncertain refunds.
+- [ ] Review payment/refund concurrency, out-of-order events and recovery behavior.
+- [ ] Verify Stripe Checkout and webhook flows using Stripe CLI.
+- [ ] Verify full and partial refunds and relevant failure scenarios.
+- [ ] Update phase status only after deferred work and verification are completed.
+
+**Pause note:** The user explicitly chose to skip the remaining Phase 9 work for now and proceed to Phase 10. Do not resume Phase 9 unless requested. Automated tests and Stripe CLI verification are deferred.
+
+## Phase 10 — Reviews and product recommendations
+
+<badge color="info">Current phase</badge>
+
+Initial task: inspect the live Prisma `Review` model and relations, existing review-related services/routes, product catalogue queries and authorization conventions. Then define the implementation scope based on the existing code.
+
+Planned investigation/implementation areas (not yet confirmed as requirements):
+- Customer review creation and management.
+- Review ownership and eligibility rules, including whether purchase verification is required.
+- Public product review listing and rating summaries.
+- Admin/staff moderation or review-management requirements.
+- Product recommendation strategy and the data/query support it needs.
+
+Do not add schema fields, endpoints or purchase-eligibility rules until the existing schema and intended behavior have been inspected and agreed.
 
 ## Verification policy
 

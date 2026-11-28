@@ -132,3 +132,14 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Reason:** Keep the initial checkout and order lifecycle focused while payment-provider integration is implemented separately.
 
 **Consequences:** Stripe payment processing and webhook handling are implemented in Phase 9. Do not add shipping charges or alternative payment methods without an explicit scope decision.
+
+
+## D-022 — Defer completion of Phase 9 and proceed to Phase 10
+
+**Date:** 2026-11-28
+
+**Decision:** Pause Phase 9 with its current partial Stripe implementation and proceed to Phase 10 — Reviews and product recommendations. Do not complete the admin refund API, refund webhook reconciliation or remaining payment lifecycle hardening unless the user explicitly resumes Phase 9.
+
+**Reason:** Prioritize the next planned product capability while preserving the current payment work and its known gaps.
+
+**Consequences:** Documentation must describe Phase 9 as partially implemented and unverified, not complete. Stripe CLI and end-to-end payment/refund verification remain deferred. Phase 10 must begin by inspecting the existing Review schema and code before deciding implementation details.
