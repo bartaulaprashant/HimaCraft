@@ -20,6 +20,12 @@ export const adminOrderListQuerySchema = z.object({
 export const adminOrderIdSchema = z.object({
   orderId: z.string().uuid(),
 });
+export const createAdminRefundSchema = z
+  .object({
+    amount: z.number().int().positive().optional(),
+    reason: z.string().trim().min(1).max(250).optional(),
+  })
+  .strict();
 
 export const updateAdminOrderStatusSchema = z
   .object({

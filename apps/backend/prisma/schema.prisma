@@ -50,6 +50,11 @@ enum PaymentProvider {
   COD
 }
 
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
 
 enum ReservationStatus {
   ACTIVE
@@ -416,6 +421,7 @@ model Payment {
   provider          PaymentProvider
   status            PaymentStatus   @default(PENDING)
   amount            Int
+  refundedAmount    Int             @default(0)
   currency          String          @default("NPR")
   providerPaymentId String?         @unique
   failureReason     String?
@@ -424,9 +430,28 @@ model Payment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds PaymentRefund[]
 
   @@index([orderId, status])
+}
+
+model PaymentRefund {
+  id             String       @id @default(uuid())
+  paymentId      String
+  amount         Int
+  currency       String
+  status         RefundStatus @default(PENDING)
+  providerRefundId String?    @unique
+  reason         String?
+  failureReason  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@index([paymentId, status])
 }
 
 model PaymentWebhookEvent {
