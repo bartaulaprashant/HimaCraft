@@ -1,12 +1,19 @@
+
 import { createServer } from "node:http";
 
 import app from "./app.js";
 import { env } from "./config/env.js";
 import logger from "./config/logger.js";
 
-import { connectDatabase, disconnectDatabase } from "./config/database.js";
+import {
+  connectDatabase,
+  disconnectDatabase,
+} from "./config/database.js";
 
-import { connectRedis, disconnectRedis } from "./config/redis.js";
+import {
+  connectRedis,
+  disconnectRedis,
+} from "./config/redis.js";
 
 import {
   initializeInventoryQueue,
@@ -33,51 +40,141 @@ import {
   stopEmailWorker,
 } from "./jobs/workers/email.worker.js";
 
-import { startPushWorker, stopPushWorker } from "./jobs/workers/push.worker.js";
+import {
+  startPushWorker,
+  stopPushWorker,
+} from "./jobs/workers/push.worker.js";
 
 const server = createServer(app);
 
+const SHUTDOWN_TIMEOUT_MS = 30_000;
+
 let shuttingDown = false;
 
-async function shutdown(signal: string) {
-  if (shuttingDown) return;
+async function closeHttpServer(): Promise<void> {
+  if (!server.listening) {
+    return;
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve();
+    });
+  });
+}
+
+async function settleCleanup(
+  label: string,
+  operations: Promise<unknown>[],
+): Promise<boolean> {
+  const results = await Promise.allSettled(operations);
+
+  let failed = false;
+
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      failed = true;
+
+      logger.error(`${label} cleanup failed`, {
+        operation: index + 1,
+        error: result.reason,
+      });
+    }
+  });
+
+  return failed;
+}
+
+async function cleanupBackgroundServices(): Promise<boolean> {
+  // Workers first: allow active jobs to finish.
+  const workersFailed = await settleCleanup("Worker", [
+    stopInventoryWorker(),
+    stopPushWorker(),
+    stopEmailWorker(),
+  ]);
+
+  // Close queue clients only after workers have stopped.
+  const queuesFailed = await settleCleanup("Queue", [
+    closeInventoryQueue(),
+    closePushQueue(),
+    closeEmailQueue(),
+  ]);
+
+  return workersFailed || queuesFailed;
+}
+
+async function cleanupInfrastructure(): Promise<boolean> {
+  return settleCleanup("Infrastructure", [
+    disconnectDatabase(),
+    disconnectRedis(),
+  ]);
+}
+
+async function shutdown(signal: string): Promise<void> {
+  if (shuttingDown) {
+    return;
+  }
+
   shuttingDown = true;
 
   logger.info(`Received ${signal}. Shutting down...`);
 
-  try {
-    await stopInventoryWorker();
-    await closeInventoryQueue();
-
-    await stopPushWorker();
-    await closePushQueue();
-
-    await stopEmailWorker();
-    await closeEmailQueue();
-
-    server.close(async (error) => {
-      try {
-        await Promise.allSettled([disconnectDatabase(), disconnectRedis()]);
-
-        if (error) {
-          logger.error("Server shutdown error", { error });
-          process.exit(1);
-        }
-
-        logger.info("Server shutdown complete");
-        process.exit(0);
-      } catch (shutdownError) {
-        logger.error("Shutdown failed", { error: shutdownError });
-        process.exit(1);
-      }
+  const shutdownTimeout = setTimeout(() => {
+    logger.error("Graceful shutdown timed out", {
+      timeoutMs: SHUTDOWN_TIMEOUT_MS,
     });
-  } catch (error) {
-    logger.error("Background services shutdown failed", { error });
+
     process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
+
+  let failed = false;
+
+  try {
+    // Stop accepting requests and wait for active HTTP requests.
+    await closeHttpServer();
+
+    logger.info("HTTP server closed");
+
+    // Drain workers and close their queues.
+    if (await cleanupBackgroundServices()) {
+      failed = true;
+    }
+
+    // Disconnect shared infrastructure last.
+    if (await cleanupInfrastructure()) {
+      failed = true;
+    }
+
+    if (failed) {
+      logger.error("Shutdown completed with cleanup errors");
+    } else {
+      logger.info("Server shutdown complete");
+    }
+  } catch (error) {
+    failed = true;
+
+    logger.error("Graceful shutdown failed", { error });
+
+    // Make a best effort to clean up remaining resources.
+    if (await cleanupBackgroundServices()) {
+      failed = true;
+    }
+
+    if (await cleanupInfrastructure()) {
+      failed = true;
+    }
+  } finally {
+    clearTimeout(shutdownTimeout);
+    process.exit(failed ? 1 : 0);
   }
 }
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   try {
     await connectDatabase();
     await connectRedis();
@@ -97,16 +194,8 @@ async function bootstrap() {
   } catch (error) {
     logger.error("Application startup failed", { error });
 
-    await Promise.allSettled([
-      stopInventoryWorker(),
-      closeInventoryQueue(),
-      stopPushWorker(),
-      closePushQueue(),
-      stopEmailWorker(),
-      closeEmailQueue(),
-      disconnectDatabase(),
-      disconnectRedis(),
-    ]);
+    await cleanupBackgroundServices();
+    await cleanupInfrastructure();
 
     process.exit(1);
   }
@@ -115,4 +204,4 @@ async function bootstrap() {
 process.on("SIGINT", () => void shutdown("SIGINT"));
 process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
-bootstrap();
+void bootstrap();

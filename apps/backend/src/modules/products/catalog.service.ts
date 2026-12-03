@@ -43,6 +43,7 @@ const productCardInclude = {
   },
 } as const;
 
+
 export async function listPublicProducts(query: ProductListQuery) {
   const {
     page,
@@ -82,6 +83,114 @@ export async function listPublicProducts(query: ProductListQuery) {
 
   const skip = (page - 1) * limit;
 
+  // Price sorting is performed in PostgreSQL before pagination.
+  if (sortBy === "price_asc" || sortBy === "price_desc") {
+    const [total, rows] = await Promise.all([
+      prisma.product.count({ where }),
+
+      prisma.$queryRaw<Array<{ id: string }>>`
+        SELECT p."id"
+        FROM "Product" AS p
+        LEFT JOIN LATERAL (
+          SELECT MIN(v."price") AS "minPrice"
+          FROM "ProductVariant" AS v
+          WHERE v."productId" = p."id"
+            AND v."isActive" = TRUE
+        ) AS price ON TRUE
+        WHERE
+          p."status" = 'ACTIVE'
+
+          AND (
+            ${search ?? null}::text IS NULL
+            OR strpos(lower(p."name"), lower(${search ?? null}::text)) > 0
+          )
+
+          AND (
+            ${categoryId ?? null}::text IS NULL
+            OR p."categoryId" = ${categoryId ?? null}::text
+          )
+
+          AND (
+            ${artisanId ?? null}::text IS NULL
+            OR p."artisanId" = ${artisanId ?? null}::text
+          )
+
+          AND (
+            ${material ?? null}::text IS NULL
+            OR strpos(lower(p."material"), lower(${material ?? null}::text)) > 0
+          )
+
+          AND (
+            (
+              ${minPrice ?? null}::integer IS NULL
+              AND ${maxPrice ?? null}::integer IS NULL
+            )
+            OR EXISTS (
+              SELECT 1
+              FROM "ProductVariant" AS filtered_variant
+              WHERE filtered_variant."productId" = p."id"
+                AND filtered_variant."isActive" = TRUE
+                AND (
+                  ${minPrice ?? null}::integer IS NULL
+                  OR filtered_variant."price" >= ${minPrice ?? null}
+                )
+                AND (
+                  ${maxPrice ?? null}::integer IS NULL
+                  OR filtered_variant."price" <= ${maxPrice ?? null}
+                )
+            )
+          )
+
+        ORDER BY
+          CASE
+            WHEN ${sortBy} = 'price_asc' THEN price."minPrice"
+          END ASC NULLS LAST,
+
+          CASE
+            WHEN ${sortBy} = 'price_desc' THEN price."minPrice"
+          END DESC NULLS LAST,
+
+          p."createdAt" DESC,
+          p."id" ASC
+
+        LIMIT ${limit}
+        OFFSET ${skip}
+      `,
+    ]);
+
+    const ids = rows.map((row) => row.id);
+
+    const fetchedProducts = ids.length
+      ? await prisma.product.findMany({
+          where: { id: { in: ids } },
+          include: productCardInclude,
+        })
+      : [];
+
+    // findMany does not guarantee the order of IDs supplied in `in`.
+    const productsById = new Map(
+      fetchedProducts.map((product) => [product.id, product]),
+    );
+
+    const products = rows.flatMap((row) => {
+      const product = productsById.get(row.id);
+      return product ? [product] : [];
+    });
+
+    return {
+      products,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page * limit < total,
+        hasPreviousPage: page > 1,
+      },
+    };
+  }
+
+  // Existing Prisma-based sorting for newest and name sorting.
   const orderBy =
     sortBy === "name_asc"
       ? { name: "asc" as const }
@@ -95,28 +204,13 @@ export async function listPublicProducts(query: ProductListQuery) {
       where,
       include: productCardInclude,
       orderBy,
-      ...(sortBy.startsWith("price_") ? {} : { skip, take: limit }),
+      skip,
+      take: limit,
     }),
   ]);
 
-  let results = products;
-
-  // Price sorting uses the lowest active variant price.
-  if (sortBy.startsWith("price_")) {
-    results = [...products].sort((a, b) => {
-      const aPrice = Math.min(...a.variants.map((v) => v.price));
-      const bPrice = Math.min(...b.variants.map((v) => v.price));
-
-      return sortBy === "price_asc"
-        ? aPrice - bPrice
-        : bPrice - aPrice;
-    });
-
-    results = results.slice(skip, skip + limit);
-  }
-
   return {
-    products: results,
+    products,
     pagination: {
       page,
       limit,
@@ -127,6 +221,7 @@ export async function listPublicProducts(query: ProductListQuery) {
     },
   };
 }
+
 
 export async function getPublicProductBySlug(slug: string) {
   const product = await prisma.product.findFirst({

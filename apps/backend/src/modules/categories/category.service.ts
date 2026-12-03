@@ -7,6 +7,10 @@ import type {
   createCategorySchema,
   updateCategorySchema,
 } from "./category.validation.js";
+import {
+  getVersionedCache,
+  invalidateVersionedCache,
+} from "../../shared/cache/redis-cache.js";
 
 import type { AuditActor } from "../../shared/audit/audit-log.js";
 import { writeAuditLog } from "../../shared/audit/audit-log.js";
@@ -78,59 +82,70 @@ async function validateParent(
 }
 
 export async function listPublicCategories() {
-  return prisma.category.findMany({
-    where: { isActive: true },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    include: {
-      parent: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
+  return getVersionedCache(
+    "categories",
+    "list",
+    () =>
+      prisma.category.findMany({
+        where: { isActive: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        include: {
+          parent: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+          _count: {
+            select: { products: true },
+          },
         },
-      },
-      _count: {
-        select: { products: true },
-      },
-    },
-  });
+      }),
+  );
 }
 
 export async function getPublicCategoryBySlug(slug: string) {
-  const category = await prisma.category.findFirst({
-    where: {
-      slug,
-      isActive: true,
-    },
-    include: {
-      parent: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
+  return getVersionedCache(
+    "categories",
+    `slug:${slug}`,
+    async () => {
+      const category = await prisma.category.findFirst({
+        where: {
+          slug,
+          isActive: true,
         },
-      },
-      children: {
-        where: { isActive: true },
-        orderBy: { sortOrder: "asc" },
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          imageUrl: true,
+        include: {
+          parent: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+          children: {
+            where: { isActive: true },
+            orderBy: { sortOrder: "asc" },
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              imageUrl: true,
+            },
+          },
+          _count: {
+            select: { products: true },
+          },
         },
-      },
-      _count: {
-        select: { products: true },
-      },
+      });
+
+      if (!category) {
+        throw new AppError(404, "Category not found", "CATEGORY_NOT_FOUND");
+      }
+
+      return category;
     },
-  });
-
-  if (!category) {
-    throw new AppError(404, "Category not found", "CATEGORY_NOT_FOUND");
-  }
-
-  return category;
+  );
 }
 
 export async function listAllCategories() {
@@ -191,6 +206,7 @@ export async function createCategory(
         metadata: { slug: category.slug },
       });
 
+      await invalidateVersionedCache("categories");
       return category;
     });
   } catch (error) {
@@ -234,6 +250,7 @@ export async function updateCategory(
         metadata: { changedFields: Object.keys(input) },
       });
 
+      await invalidateVersionedCache("categories");
       return category;
     });
   } catch (error) {
@@ -300,5 +317,6 @@ export async function deleteCategory(categoryId: string, actor: AuditActor) {
     });
   });
 
+  await invalidateVersionedCache("categories");
   return { id: categoryId };
 }

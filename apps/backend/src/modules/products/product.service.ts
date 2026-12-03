@@ -7,6 +7,7 @@ import type {
   createProductSchema,
   updateProductSchema,
 } from "./product.validation.js";
+import { invalidateVersionedCache } from "../../shared/cache/redis-cache.js";
 
 import type { AuditActor } from "../../shared/audit/audit-log.js";
 import { writeAuditLog } from "../../shared/audit/audit-log.js";
@@ -107,6 +108,7 @@ export async function createProduct(
         metadata: { slug: product.slug },
       });
 
+      await invalidateVersionedCache("categories");
       return product;
     });
   } catch (error) {
@@ -166,6 +168,7 @@ export async function updateProduct(
         metadata: { changedFields: Object.keys(input) },
       });
 
+      await invalidateVersionedCache("categories");
       return product;
     });
   } catch (error) {
@@ -209,6 +212,7 @@ export async function archiveProduct(productId: string, actor: AuditActor) {
 
       return updated;
     });
+    await invalidateVersionedCache("categories");
 
     return product;
   } catch (error) {
