@@ -1,4 +1,3 @@
-
 import type { RequestHandler } from "express";
 
 import { AppError } from "../../shared/errors/app-error.js";
@@ -13,7 +12,12 @@ import {
 export const create: RequestHandler = async (req, res) => {
   const input = createProductSchema.parse(req.body);
 
-  const product = await productService.createProduct(input);
+  const actor = {
+    userId: req.user!.id,
+    ipAddress: req.ip ?? null,
+  };
+
+  const product = await productService.createProduct(input, actor);
 
   res.status(201).json({
     success: true,
@@ -37,7 +41,12 @@ export const update: RequestHandler = async (req, res) => {
   const { productId } = productIdSchema.parse(req.params);
   const input = updateProductSchema.parse(req.body);
 
-  const product = await productService.updateProduct(productId, input);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+
+  const product = await productService.updateProduct(productId, input, actor);
 
   res.status(200).json({
     success: true,
@@ -49,7 +58,12 @@ export const update: RequestHandler = async (req, res) => {
 export const archive: RequestHandler = async (req, res) => {
   const { productId } = productIdSchema.parse(req.params);
 
-  const product = await productService.archiveProduct(productId);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+
+  const product = await productService.archiveProduct(productId, actor);
 
   res.status(200).json({
     success: true,

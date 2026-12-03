@@ -1,4 +1,3 @@
-
 import { prisma } from "../../config/database.js";
 import { AppError } from "../../shared/errors/app-error.js";
 import type { z } from "zod";
@@ -6,6 +5,9 @@ import type {
   createArtisanSchema,
   updateArtisanSchema,
 } from "./artisan.validation.js";
+
+import type { AuditActor } from "../../shared/audit/audit-log.js";
+import { writeAuditLog } from "../../shared/audit/audit-log.js";
 
 type CreateArtisanInput = z.infer<typeof createArtisanSchema>;
 type UpdateArtisanInput = z.infer<typeof updateArtisanSchema>;
@@ -55,7 +57,10 @@ export async function getArtisanById(artisanId: string) {
   return artisan;
 }
 
-export async function createArtisan(input: CreateArtisanInput) {
+export async function createArtisan(
+  input: CreateArtisanInput,
+  actor: AuditActor,
+) {
   const slug = input.slug ?? slugify(input.name);
 
   if (!slug) {
@@ -67,9 +72,20 @@ export async function createArtisan(input: CreateArtisanInput) {
   }
 
   try {
-    return await prisma.artisan.create({
-      data: { ...input, slug },
-      include: artisanInclude,
+    return await prisma.$transaction(async (tx) => {
+      const artisan = await tx.artisan.create({
+        data: { ...input, slug },
+        include: artisanInclude,
+      });
+
+      await writeAuditLog(tx, actor, {
+        action: "ARTISAN_CREATED",
+        entity: "Artisan",
+        entityId: artisan.id,
+        metadata: { slug: artisan.slug },
+      });
+
+      return artisan;
     });
   } catch (error) {
     if (isPrismaError(error, "P2002")) {
@@ -87,6 +103,7 @@ export async function createArtisan(input: CreateArtisanInput) {
 export async function updateArtisan(
   artisanId: string,
   input: UpdateArtisanInput,
+  actor: AuditActor,
 ) {
   const existing = await prisma.artisan.findUnique({
     where: { id: artisanId },
@@ -98,10 +115,21 @@ export async function updateArtisan(
   }
 
   try {
-    return await prisma.artisan.update({
-      where: { id: artisanId },
-      data: input,
-      include: artisanInclude,
+    return await prisma.$transaction(async (tx) => {
+      const artisan = await tx.artisan.update({
+        where: { id: artisanId },
+        data: input,
+        include: artisanInclude,
+      });
+
+      await writeAuditLog(tx, actor, {
+        action: "ARTISAN_UPDATED",
+        entity: "Artisan",
+        entityId: artisan.id,
+        metadata: { changedFields: Object.keys(input) },
+      });
+
+      return artisan;
     });
   } catch (error) {
     if (isPrismaError(error, "P2002")) {
@@ -120,12 +148,23 @@ export async function updateArtisan(
   }
 }
 
-export async function deactivateArtisan(artisanId: string) {
+export async function deactivateArtisan(artisanId: string, actor: AuditActor) {
   try {
-    return await prisma.artisan.update({
-      where: { id: artisanId },
-      data: { isActive: false },
-      select: { id: true, isActive: true },
+    return await prisma.$transaction(async (tx) => {
+      const artisan = await tx.artisan.update({
+        where: { id: artisanId },
+        data: { isActive: false },
+        select: { id: true, isActive: true },
+      });
+
+      await writeAuditLog(tx, actor, {
+        action: "ARTISAN_DEACTIVATED",
+        entity: "Artisan",
+        entityId: artisan.id,
+        metadata: { isActive: artisan.isActive },
+      });
+
+      return artisan;
     });
   } catch (error) {
     if (isPrismaError(error, "P2025")) {

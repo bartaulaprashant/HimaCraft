@@ -28,7 +28,11 @@ export const getById: RequestHandler = async (req, res) => {
 
 export const create: RequestHandler = async (req, res) => {
   const input = createArtisanSchema.parse(req.body);
-  const artisan = await artisanService.createArtisan(input);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+  const artisan = await artisanService.createArtisan(input, actor);
 
   res.status(201).json({
     success: true,
@@ -40,7 +44,11 @@ export const create: RequestHandler = async (req, res) => {
 export const update: RequestHandler = async (req, res) => {
   const { artisanId } = artisanIdSchema.parse(req.params);
   const input = updateArtisanSchema.parse(req.body);
-  const artisan = await artisanService.updateArtisan(artisanId, input);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+  const artisan = await artisanService.updateArtisan(artisanId, input, actor);
 
   res.status(200).json({
     success: true,
@@ -51,7 +59,11 @@ export const update: RequestHandler = async (req, res) => {
 
 export const deactivate: RequestHandler = async (req, res) => {
   const { artisanId } = artisanIdSchema.parse(req.params);
-  const artisan = await artisanService.deactivateArtisan(artisanId);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+  const artisan = await artisanService.deactivateArtisan(artisanId, actor);
 
   res.status(200).json({
     success: true,

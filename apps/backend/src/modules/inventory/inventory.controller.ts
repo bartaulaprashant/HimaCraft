@@ -35,7 +35,10 @@ export const adjust: RequestHandler = async (req, res) => {
   const { variantId } = inventoryVariantParamsSchema.parse(req.params);
   const body = inventoryAdjustmentBodySchema.parse(req.body);
 
-  const result = await inventoryService.adjustInventory(variantId, body);
+  const result = await inventoryService.adjustInventory(variantId, body, {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+});
 
   res.status(200).json({
     success: true,

@@ -6,10 +6,11 @@ import type {
   inventoryListQuerySchema,
 } from "./inventory.validation.js";
 
+import type { AuditActor } from "../../shared/audit/audit-log.js";
+import { writeAuditLog } from "../../shared/audit/audit-log.js";
+
 type InventoryListQuery = z.infer<typeof inventoryListQuerySchema>;
-type InventoryAdjustmentInput = z.infer<
-  typeof inventoryAdjustmentBodySchema
->;
+type InventoryAdjustmentInput = z.infer<typeof inventoryAdjustmentBodySchema>;
 
 const inventoryInclude = {
   variant: {
@@ -33,10 +34,12 @@ const inventoryInclude = {
   },
 } as const;
 
-function serializeInventory<T extends {
-  quantity: number;
-  reserved: number;
-}>(inventory: T) {
+function serializeInventory<
+  T extends {
+    quantity: number;
+    reserved: number;
+  },
+>(inventory: T) {
   return {
     ...inventory,
     availableStock: inventory.quantity - inventory.reserved,
@@ -91,6 +94,7 @@ export async function getInventoryByVariantId(variantId: string) {
 export async function adjustInventory(
   variantId: string,
   input: InventoryAdjustmentInput,
+  actor: AuditActor,
 ) {
   return prisma.$transaction(async (tx) => {
     // Atomic conditional update prevents concurrent requests from
@@ -149,6 +153,20 @@ export async function adjustInventory(
     const inventory = await tx.inventory.findUniqueOrThrow({
       where: { variantId },
       include: inventoryInclude,
+    });
+
+    await writeAuditLog(tx, actor, {
+      action: "INVENTORY_ADJUSTED",
+      entity: "ProductVariant",
+      entityId: variantId,
+      metadata: {
+        adjustmentType: input.type,
+        adjustmentQuantity: input.quantity,
+        resultingQuantity: inventory.quantity,
+        reservedQuantity: inventory.reserved,
+        availableStock: inventory.quantity - inventory.reserved,
+        note: input.note ?? null,
+      },
     });
 
     return {

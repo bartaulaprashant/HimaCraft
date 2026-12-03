@@ -45,7 +45,11 @@ export const listAll: RequestHandler = async (_req, res) => {
 
 export const create: RequestHandler = async (req, res) => {
   const input = createCategorySchema.parse(req.body);
-  const category = await categoryService.createCategory(input);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+  const category = await categoryService.createCategory(input, actor);
 
   res.status(201).json({
     success: true,
@@ -58,7 +62,12 @@ export const update: RequestHandler = async (req, res) => {
   const { categoryId } = categoryIdSchema.parse(req.params);
   const input = updateCategorySchema.parse(req.body);
 
-  const category = await categoryService.updateCategory(categoryId, input);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+
+  const category = await categoryService.updateCategory(categoryId, input, actor);
 
   res.status(200).json({
     success: true,
@@ -70,7 +79,12 @@ export const update: RequestHandler = async (req, res) => {
 export const remove: RequestHandler = async (req, res) => {
   const { categoryId } = categoryIdSchema.parse(req.params);
 
-  const result = await categoryService.deleteCategory(categoryId);
+  const actor = {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+};
+
+  const result = await categoryService.deleteCategory(categoryId, actor);
 
   res.status(200).json({
     success: true,

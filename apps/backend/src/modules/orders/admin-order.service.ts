@@ -11,6 +11,9 @@ import { createOrderNotification } from "../notifications/order-notification.ser
 import { enqueuePushToUser } from "../../jobs/queues/push.queue.js";
 import { enqueueOrderEmailToUser } from "../../jobs/queues/email.queue.js";
 
+import type { AuditActor } from "../../shared/audit/audit-log.js";
+import { writeAuditLog } from "../../shared/audit/audit-log.js";
+
 type ListOrdersInput = {
   page: number;
   limit: number;
@@ -153,6 +156,7 @@ export async function getOrderById(orderId: string) {
 export async function updateOrderStatus(
   orderId: string,
   input: UpdateOrderStatusInput,
+  actor: AuditActor,
 ) {
   const updatedOrder = await withSerializableRetry(() =>
     prisma.$transaction(
@@ -248,6 +252,17 @@ export async function updateOrderStatus(
           orderId: order.id,
           orderNumber: order.orderNumber,
           status: input.status,
+        });
+
+        await writeAuditLog(tx, actor, {
+          action: "ORDER_STATUS_UPDATED",
+          entity: "Order",
+          entityId: order.id,
+          metadata: {
+            orderNumber: order.orderNumber,
+            previousStatus: order.status,
+            newStatus: input.status,
+          },
         });
 
         return tx.order.findUniqueOrThrow({

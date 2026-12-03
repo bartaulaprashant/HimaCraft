@@ -34,7 +34,10 @@ export const updateStatus: RequestHandler = async (req, res) => {
   const { orderId } = adminOrderIdSchema.parse(req.params);
   const input = updateAdminOrderStatusSchema.parse(req.body);
 
-  const order = await adminOrderService.updateOrderStatus(orderId, input);
+  const order = await adminOrderService.updateOrderStatus(orderId, input, {
+  userId: req.user!.id,
+  ipAddress: req.ip ?? null,
+});
 
   res.status(200).json({
     success: true,

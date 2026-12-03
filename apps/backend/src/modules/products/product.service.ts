@@ -1,4 +1,3 @@
-
 import { prisma } from "../../config/database.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
@@ -8,6 +7,9 @@ import type {
   createProductSchema,
   updateProductSchema,
 } from "./product.validation.js";
+
+import type { AuditActor } from "../../shared/audit/audit-log.js";
+import { writeAuditLog } from "../../shared/audit/audit-log.js";
 
 type CreateProductInput = z.infer<typeof createProductSchema>;
 type UpdateProductInput = z.infer<typeof updateProductSchema>;
@@ -59,11 +61,7 @@ async function validateReferences(
     });
 
     if (!category) {
-      throw new AppError(
-        404,
-        "Category not found",
-        "CATEGORY_NOT_FOUND",
-      );
+      throw new AppError(404, "Category not found", "CATEGORY_NOT_FOUND");
     }
   }
 
@@ -74,16 +72,15 @@ async function validateReferences(
     });
 
     if (!artisan) {
-      throw new AppError(
-        404,
-        "Artisan not found",
-        "ARTISAN_NOT_FOUND",
-      );
+      throw new AppError(404, "Artisan not found", "ARTISAN_NOT_FOUND");
     }
   }
 }
 
-export async function createProduct(input: CreateProductInput) {
+export async function createProduct(
+  input: CreateProductInput,
+  actor: AuditActor,
+) {
   const slug = input.slug ?? slugify(input.name);
 
   if (!slug) {
@@ -97,12 +94,20 @@ export async function createProduct(input: CreateProductInput) {
   await validateReferences(input.categoryId, input.artisanId);
 
   try {
-    return await prisma.product.create({
-      data: {
-        ...input,
-        slug,
-      },
-      include: productInclude,
+    return await prisma.$transaction(async (tx) => {
+      const product = await tx.product.create({
+        data: { ...input, slug },
+        include: productInclude,
+      });
+
+      await writeAuditLog(tx, actor, {
+        action: "PRODUCT_CREATED",
+        entity: "Product",
+        entityId: product.id,
+        metadata: { slug: product.slug },
+      });
+
+      return product;
     });
   } catch (error) {
     if (isPrismaError(error, "P2002")) {
@@ -124,11 +129,7 @@ export async function getProductById(productId: string) {
   });
 
   if (!product) {
-    throw new AppError(
-      404,
-      "Product not found",
-      "PRODUCT_NOT_FOUND",
-    );
+    throw new AppError(404, "Product not found", "PRODUCT_NOT_FOUND");
   }
 
   return product;
@@ -137,6 +138,7 @@ export async function getProductById(productId: string) {
 export async function updateProduct(
   productId: string,
   input: UpdateProductInput,
+  actor: AuditActor,
 ) {
   const existing = await prisma.product.findUnique({
     where: { id: productId },
@@ -144,20 +146,27 @@ export async function updateProduct(
   });
 
   if (!existing) {
-    throw new AppError(
-      404,
-      "Product not found",
-      "PRODUCT_NOT_FOUND",
-    );
+    throw new AppError(404, "Product not found", "PRODUCT_NOT_FOUND");
   }
 
   await validateReferences(input.categoryId, input.artisanId);
 
   try {
-    return await prisma.product.update({
-      where: { id: productId },
-      data: input,
-      include: productInclude,
+    return await prisma.$transaction(async (tx) => {
+      const product = await tx.product.update({
+        where: { id: productId },
+        data: input,
+        include: productInclude,
+      });
+
+      await writeAuditLog(tx, actor, {
+        action: "PRODUCT_UPDATED",
+        entity: "Product",
+        entityId: product.id,
+        metadata: { changedFields: Object.keys(input) },
+      });
+
+      return product;
     });
   } catch (error) {
     if (isPrismaError(error, "P2002")) {
@@ -169,39 +178,42 @@ export async function updateProduct(
     }
 
     if (isPrismaError(error, "P2025")) {
-      throw new AppError(
-        404,
-        "Product not found",
-        "PRODUCT_NOT_FOUND",
-      );
+      throw new AppError(404, "Product not found", "PRODUCT_NOT_FOUND");
     }
 
     throw error;
   }
 }
 
-export async function archiveProduct(productId: string) {
+export async function archiveProduct(productId: string, actor: AuditActor) {
   try {
-    const product = await prisma.product.update({
-      where: { id: productId },
-      data: {
-        status: "ARCHIVED",
-        isFeatured: false,
-      },
-      select: {
-        id: true,
-        status: true,
-      },
+    const product = await prisma.$transaction(async (tx) => {
+      const updated = await tx.product.update({
+        where: { id: productId },
+        data: {
+          status: "ARCHIVED",
+          isFeatured: false,
+        },
+        select: {
+          id: true,
+          status: true,
+        },
+      });
+
+      await writeAuditLog(tx, actor, {
+        action: "PRODUCT_ARCHIVED",
+        entity: "Product",
+        entityId: updated.id,
+        metadata: { status: updated.status },
+      });
+
+      return updated;
     });
 
     return product;
   } catch (error) {
     if (isPrismaError(error, "P2025")) {
-      throw new AppError(
-        404,
-        "Product not found",
-        "PRODUCT_NOT_FOUND",
-      );
+      throw new AppError(404, "Product not found", "PRODUCT_NOT_FOUND");
     }
 
     throw error;

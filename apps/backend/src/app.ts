@@ -22,6 +22,7 @@ import adminOrderRoutes from "./modules/orders/admin-order.routes.js";
 import stripeWebhookRoutes from "./modules/payments/stripe-webhook.routes.js";
 import reviewRoutes from "./modules/reviews/review.routes.js";
 import notificationRoutes from "./modules/notifications/notification.routes.js";
+import adminRoutes from "./modules/admin/admin.routes.js";
 
 const app = express();
 
@@ -69,6 +70,7 @@ app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/admin/orders", adminOrderRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 
 app.use(notFound);
