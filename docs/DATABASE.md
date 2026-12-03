@@ -277,3 +277,12 @@ The payment model has a `refundedAmount` integer field defaulting to zero and a 
 - Stripe webhook events are recorded by provider event ID to support duplicate-event protection.
 - Refund amounts are stored in integer minor currency units; Stripe API amounts are converted to the provider's smallest unit at the integration boundary.
 - A refund request may remain pending when the provider outcome is uncertain; reconciliation is unfinished and this is one reason Phase 9 is paused.
+
+
+### Phase 11 implementation notes
+
+- The existing `Notification` and `PushSubscription` models were reused; no Phase 11 migration was required for the implemented APIs, order event persistence or push queue.
+- `Notification` stores durable order notifications for order placement, customer cancellation and ADMIN/STAFF order-status updates.
+- `PushSubscription` stores the browser endpoint and encryption keys. Expired subscriptions are removed when the push provider returns HTTP 404 or 410.
+- Push delivery jobs store a subscription ID and payload in Redis; subscription endpoint/key material is read from PostgreSQL by the worker rather than copied into queue job data.
+- Email notification implementation is still pending. Do not add schema fields or migrations unless inspection of the existing SMTP flow and current models demonstrates a concrete requirement.

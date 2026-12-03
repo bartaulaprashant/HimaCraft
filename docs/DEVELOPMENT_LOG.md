@@ -11,6 +11,21 @@
 
 # HimaCraft — Development Log
 
+## 2026-12-03 — Phase 11 in-app notifications and queued browser push
+
+- Implemented authenticated in-app notification APIs: list with pagination/unread filtering, mark one read, mark all read and delete one. User confirmed endpoint verification.
+- Added order notification persistence inside the order transaction for order placement, customer cancellation and ADMIN/STAFF status changes. Payment-related notification events remain out of scope.
+- Configured VAPID credentials through environment variables and integrated `web-push`; no secret values are recorded here.
+- Implemented authenticated push public-key, subscribe and unsubscribe endpoints. User confirmed endpoint verification.
+- Implemented a dedicated BullMQ `push` queue and worker, with one job per subscription, 3 attempts, exponential backoff starting at 5 seconds and worker concurrency 5. Expired 404/410 subscriptions are removed.
+- Integrated push queue/worker initialization and graceful shutdown into the server lifecycle. User confirmed queue verification and backend TypeScript typecheck passes.
+- Push enqueue failures are logged and do not fail order operations. A transactional outbox is not implemented; this remains a reliability limitation.
+- Frontend service worker and real-browser push delivery verification are intentionally deferred.
+- Order email notifications are not yet implemented; next task is to inspect and reuse the existing SMTP email service, then add queued order-placed, order-status and cancellation emails.
+- No Prisma schema migration was required for the Phase 11 work completed so far. Automated tests remain deferred.
+- Phase 10 review and recommendation endpoint verification was confirmed by the user. Phase 9 remains intentionally paused and incomplete.
+
+
 ## 2026-11-28 — Phase 9 payments and Stripe webhook foundation (paused)
 
 - Added Stripe SDK/configuration and optional secret-key/webhook-secret environment variables.

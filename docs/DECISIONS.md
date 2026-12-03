@@ -164,3 +164,24 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Reason:** Use existing order and catalogue data to deliver useful recommendations without adding a tracking model or schema migration.
 
 **Consequences:** Recently viewed recommendations are out of scope until product-view tracking exists. Popularity is calculated at request time initially; caching or pre-aggregation may be added if measured performance requires it. Recommendation endpoints passed TypeScript typecheck; manual endpoint verification remains to be confirmed.
+
+
+## D-025 — Order-only notification scope for Phase 11
+
+**Date:** 2026-12-03
+
+**Decision:** Phase 11 notification events are limited to order placed, customer cancellation and ADMIN/STAFF order-status changes. Payment failure, payment success and refund notifications are excluded for now. Frontend service worker and browser-side notification UX are deferred.
+
+**Reason:** Complete the backend order-notification foundation without reopening the intentionally paused Phase 9 payment work or expanding into frontend implementation prematurely.
+
+**Consequences:** Do not add payment-related notification triggers during the remaining Phase 11 email work. Order email notifications remain to be implemented using the existing SMTP service and background jobs. Real browser push delivery cannot be end-to-end verified until the frontend service worker is added.
+
+## D-026 — Per-subscription BullMQ push delivery
+
+**Date:** 2026-12-03
+
+**Decision:** Queue browser push delivery as one BullMQ job per registered push subscription. Jobs contain a subscription ID and notification payload; the worker loads the current subscription from PostgreSQL. Retry failed delivery up to 3 attempts with exponential backoff starting at 5 seconds. Remove subscriptions when the provider reports HTTP 404 or 410.
+
+**Reason:** Isolate failures so a retry for one browser subscription does not resend to other subscriptions that already succeeded. Avoid copying subscription endpoint/key material into Redis job payloads.
+
+**Consequences:** Push delivery is at-least-once for an individual subscription and can be retried. Enqueue failures are logged and do not fail the order operation. There is no transactional outbox yet; Redis failure after the order transaction can prevent a push job from being queued while the in-app notification remains saved. Revisit outbox reliability during backend hardening.

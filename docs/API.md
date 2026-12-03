@@ -143,42 +143,6 @@ Catalogue behavior:
 - Product detail lookup by slug includes category, artisan, images and active variants.
 - Price sorting currently sorts matching products in application code before pagination; see `ARCHITECTURE.md` and `PROGRESS.md` for the optimization note.
 
-### Product reviews
-
-| Method | Path | Purpose | Access |
-|---|---|---|---|
-| GET | `/products/:productId/reviews` | List public reviews for a product | Public |
-| POST | `/products/:productId/reviews` | Create a product review | CUSTOMER |
-| PATCH | `/reviews/:reviewId` | Update an owned review | CUSTOMER (owner) |
-| DELETE | `/reviews/:reviewId` | Delete an owned review | CUSTOMER (owner) |
-
-Review rules:
-- A customer must have a delivered order containing the product before creating a review.
-- Ratings are integers from 1 to 5.
-- The database unique constraint `[userId, productId]` limits each customer to one review per product.
-- Reviews are public immediately; no moderation/approval workflow is implemented.
-- Review list pagination and create/update body contracts are defined by the live review validation schemas; inspect those schemas before relying on exact payload details.
-
-### Product recommendations
-
-| Method | Path | Purpose | Access |
-|---|---|---|---|
-| GET | `/products/recommendations/popular` | Rank active products by quantities in delivered orders | Public |
-| GET | `/products/:productId/related` | Return related active products from the same category | Public |
-| GET | `/products/recommendations/for-you` | Return purchase-history-based recommendations | CUSTOMER |
-
-Recommendation query:
-- `limit`: integer from 1 to 20; defaults to 8.
-
-Recommendation behavior:
-- Popular products are ranked using the sum of order-item quantities in `DELIVERED` orders. Items whose nullable `variantId` is null cannot be mapped to a product and are skipped.
-- Related products prefer matching category and material, then fill remaining results from the same category. The current product is excluded.
-- Personalized recommendations use the customer's delivered purchase categories and exclude previously purchased products. Customers without delivered purchase history receive popular-product fallback results.
-- Recently viewed recommendations are not supported because product-view tracking is not implemented.
-- Popularity is calculated at request time; caching or pre-aggregation is a future optimization if required.
-
-The recommendation endpoints passed backend TypeScript typecheck. Manual Postman verification has not yet been confirmed.
-
 ### Product administration endpoints
 
 All endpoints below require ADMIN or STAFF authorization.
@@ -242,6 +206,84 @@ Image behavior:
 - Deleting the primary image promotes the next image ordered by `sortOrder`, then ID, if one exists.
 - If a database write fails after upload, the service attempts to delete the uploaded Cloudinary asset.
 - When deleting an image, the database record is deleted first; failed Cloudinary cleanup can leave an orphaned asset.
+
+## Reviews and product recommendations (Phase 10)
+
+All paths below are relative to `/api/v1`.
+
+### Reviews
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/products/:productId/reviews` | Public | List product reviews |
+| POST | `/products/:productId/reviews` | CUSTOMER | Create a review for a purchased product |
+| PATCH | `/reviews/:reviewId` | Review owner | Update own review |
+| DELETE | `/reviews/:reviewId` | Review owner | Delete own review |
+
+Review creation requires a delivered purchase of the product. Ratings are integers from 1 to 5. One review per customer/product is enforced by the existing unique constraint. Reviews are immediately public; there is no moderation workflow.
+
+### Recommendations
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/products/recommendations/popular?limit=8` | Public | Popular products ranked by delivered-order quantities |
+| GET | `/products/:productId/related?limit=8` | Public | Related products, preferring matching material in the same category |
+| GET | `/products/recommendations/for-you?limit=8` | CUSTOMER | Personalized products based on delivered purchase categories |
+
+`limit` is an integer from 1 to 20, default 8. Personalized results exclude previously purchased products and fall back to popular products when the customer has no delivered purchase history.
+
+## Notifications and browser push (Phase 11)
+
+All paths below are relative to `/api/v1`. All notification and push-subscription routes require authentication. Mutating routes use trusted-origin protection. Notification and subscription records are scoped to the authenticated user.
+
+### In-app notifications
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/notifications` | List the authenticated user's notifications |
+| PATCH | `/notifications/:notificationId/read` | Mark one notification as read |
+| PATCH | `/notifications/read-all` | Mark all of the user's notifications as read |
+| DELETE | `/notifications/:notificationId` | Delete one of the user's notifications |
+
+`GET /notifications` supports pagination and the `unreadOnly` filter.
+
+### Browser push subscriptions
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/notifications/push/public-key` | Return the VAPID public key for browser subscription setup |
+| POST | `/notifications/push/subscriptions` | Save or update the authenticated user's push subscription |
+| DELETE | `/notifications/push/subscriptions` | Remove a subscription belonging to the authenticated user |
+
+Subscription creation body:
+
+```json
+{
+  "endpoint": "https://push-service.example/subscription-endpoint",
+  "keys": {
+    "p256dh": "browser-public-key",
+    "auth": "browser-auth-secret"
+  }
+}
+```
+
+Unsubscribe body:
+
+```json
+{
+  "endpoint": "https://push-service.example/subscription-endpoint"
+}
+```
+
+The browser service worker and real-browser push delivery flow are deferred. Do not treat successful subscription API or queue verification as proof of end-to-end browser delivery.
+
+### Order notification events
+
+- Order placed: creates an in-app notification and queues push delivery with status `PENDING`.
+- Customer cancels a pending order: creates an in-app notification and queues push delivery with status `CANCELLED`.
+- ADMIN/STAFF changes order status: creates an in-app notification and queues push delivery with the new status.
+- Payment success/failure and refund notifications are excluded from the current Phase 11 scope.
+- Push enqueue errors are logged and do not fail the order operation. A transactional outbox is not implemented yet.
 
 ## Authorization notation
 
@@ -389,8 +431,7 @@ Example request body:
 ```json
 {
   "addressId": "00000000-0000-4000-8000-000000000001",
-  "customerNote": "Please handle with care.",
-  "paymentMethod": "COD"
+  "customerNote": "Please handle with care."
 }
 ```
 
@@ -398,7 +439,7 @@ Example request body:
 - `customerNote` is optional.
 - Product prices and totals are calculated by the server.
 - The order stores delivery-address and product/variant snapshots.
-- Checkout creates a payment with `PENDING` status. `paymentMethod` defaults to `COD`; `STRIPE` creates a Stripe Checkout Session.
+- Checkout creates a COD payment with `PENDING` status.
 - Inventory is reserved transactionally.
 - Shipping is free: `shippingFee` is zero and `total` equals `subtotal`.
 
@@ -462,22 +503,6 @@ Allowed transitions:
 
 A tracking number is required when transitioning to `SHIPPED`. Confirming an order consumes its reserved inventory and records an inventory movement. Cancelling a pending order releases its active reservations. Status changes are recorded in order history.
 
-### Payments and Stripe (Phase 9 — partially implemented; paused)
+### Payment scope
 
-Checkout accepts:
-- `paymentMethod: "COD"` — default; the payment starts as `PENDING`.
-- `paymentMethod: "STRIPE"` — creates a Stripe Checkout Session and returns a checkout URL with the order response.
-
-The Stripe webhook endpoint is:
-
-`POST /api/v1/payments/stripe/webhook`
-
-This endpoint is intended for Stripe provider delivery, not browser/client calls. It requires the raw request body and a valid `stripe-signature` header. Stripe signature verification is the request-authentication mechanism; do not attach normal customer authentication to this route.
-
-Implemented webhook event handling includes Checkout Session completion, asynchronous payment success/failure and session expiry. Webhook events are persisted for duplicate-event protection. Payment state is driven by verified webhook events, not the browser success redirect.
-
-Refund schema and service work has been started, but the admin refund API and refund webhook reconciliation are not complete. No admin refund endpoint is documented as available.
-
-**Phase 9 is intentionally paused.** Stripe CLI and end-to-end payment/refund verification remain deferred. Treat the live route implementation as source of truth before relying on this documentation operationally.
-
-Coupons, discounts and promotional pricing are not supported.
+COD is the current checkout payment method and its initial payment status is `PENDING`. Stripe payment processing and webhook handling are Phase 9. Coupons, discounts and promotional pricing are not supported.

@@ -91,12 +91,31 @@ Product administration includes product CRUD/archive, nested variant management 
 
 ## Notifications and browser push (Phase 11)
 
-The database already has `Notification` and `PushSubscription` models. Inspect the live schema, provider integrations and worker infrastructure before extending this area. Keep durable notification state in PostgreSQL and use background jobs for retryable external delivery where appropriate; do not assume that these delivery flows already exist.
+- In-app notification records are stored in PostgreSQL using the existing `Notification` model. Notification APIs are authenticated and user-scoped; mutation routes use trusted-origin protection.
+- Order events create durable in-app notifications inside the same transaction as order placement, customer cancellation and ADMIN/STAFF order-status updates.
+- Browser push subscriptions use the existing `PushSubscription` model and VAPID credentials. The authenticated API exposes the public key and subscription create/delete operations.
+- Push delivery is asynchronous through `src/jobs/queues/push.queue.ts` and `src/jobs/workers/push.worker.ts`. The queue creates one job per subscription; jobs carry the subscription ID and payload rather than endpoint credentials.
+- The worker calls `sendPushToSubscription()` in the notifications module. Each job has up to 3 attempts with exponential backoff starting at 5 seconds. Provider 404/410 responses remove the expired subscription; other errors propagate so BullMQ retries.
+- The push worker runs with concurrency 5. Queue and worker lifecycle is integrated into `server.ts` startup and graceful shutdown.
+- Queue enqueue failures are logged and do not fail the order operation. There is no transactional outbox yet, so a Redis outage after the order transaction commits can leave a durable in-app notification without a queued push job.
+- Current push event scope is order placed, customer cancellation and ADMIN/STAFF status changes. Payment notifications are excluded.
+- Frontend service worker and real-browser end-to-end push verification are deferred. Order email notifications are the next Phase 11 task and must reuse the existing SMTP service with background processing.
 
 ## Background jobs and workers
 
 Background jobs use BullMQ with Redis. Queue producers and workers are separate
 from HTTP request handling and reuse backend modules and infrastructure.
+
+### Push queue
+
+- Queue implementation: `src/jobs/queues/push.queue.ts`.
+- Worker implementation: `src/jobs/workers/push.worker.ts`.
+- Queue name: `push`.
+- One job is enqueued per registered push subscription.
+- Default retry policy: 3 attempts, exponential backoff starting at 5 seconds.
+- Worker concurrency: 5.
+- Expired subscriptions are deleted on provider HTTP 404/410 responses.
+- Push queue and worker are initialized and closed by `server.ts`.
 
 ### Inventory queue
 
@@ -208,4 +227,6 @@ Coupons, discounts and promotional pricing are excluded. Stripe payment processi
 
 ## Phase 10 — Reviews and product recommendations
 
-Before implementation, inspect the existing Review model, product/user relations, review-related code and catalogue query patterns. Reuse existing domain structures where appropriate. Decide review eligibility, moderation and recommendation behavior only after inspecting the code and agreeing on requirements.
+- Review and recommendation features are implemented. The user confirmed endpoint verification.
+- Review eligibility requires a delivered purchase; ratings are 1–5; reviews are immediately public and owner-managed.
+- Popular, related and personalized recommendation endpoints reuse existing catalogue and delivered-order data. No recently-viewed tracking exists.

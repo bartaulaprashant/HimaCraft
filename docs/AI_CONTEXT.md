@@ -226,7 +226,7 @@ Automated tests and Stripe CLI verification remain deferred by user preference.
 Coupons, discounts and promotional pricing are excluded from the current project scope. Do not introduce them in checkout, order or payment implementation.
 
 
-### Phase 10 — Reviews and product recommendations — implementation complete; recommendation API verification pending
+### Phase 10 — Reviews and product recommendations — verified complete
 
 #### Reviews
 - Public listing: `GET /api/v1/products/:productId/reviews`.
@@ -246,13 +246,39 @@ Coupons, discounts and promotional pricing are excluded from the current project
 - Related products prefer the same category and matching material, then fill from the same category.
 - Personalized results use the customer's delivered-purchase categories, exclude previously purchased products and fall back to popular products for customers without delivered purchase history.
 - Recommendation service/controller/validation were implemented in the products module; routes belong in the public `catalog.routes.ts`, not the ADMIN/STAFF-only `product.routes.ts`.
-- Backend TypeScript typecheck passed. Manual Postman verification of recommendation endpoints has not yet been confirmed.
+- Backend TypeScript typecheck passed and the user confirmed endpoint verification.
 - No schema migration was required. Nullable historical `OrderItem.variantId` values are skipped. Recently viewed recommendations are out of scope because product-view tracking does not exist.
 - Popularity is aggregated at request time; consider caching/pre-aggregation only if performance warrants it.
 
-### Phase 11 — Notifications and browser push — next active phase
+### Phase 11 — Notifications and browser push — in progress
 
-The Prisma schema already contains `Notification` and `PushSubscription` models. Inspect the actual model definitions, email integration, notification module(s), route registration, BullMQ jobs/workers and environment configuration before implementing. Define in-app notification APIs, push subscription lifecycle, event triggers, retries and access rules from the existing architecture. Do not assume a module or endpoint already exists.
+#### In-app notifications
+- Notification APIs are implemented and manually verified:
+  - `GET /api/v1/notifications` (pagination and `unreadOnly` filtering).
+  - `PATCH /api/v1/notifications/:notificationId/read`.
+  - `PATCH /api/v1/notifications/read-all`.
+  - `DELETE /api/v1/notifications/:notificationId`.
+- All notification endpoints require authentication and scope records to the authenticated user. Mutations use trusted-origin protection.
+- Order notifications are persisted in the same database transactions as order placement, customer cancellation and ADMIN/STAFF order-status updates.
+
+#### Browser push backend
+- VAPID configuration is loaded from `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`; never document or expose their values.
+- Push subscription APIs are implemented and verified:
+  - `GET /api/v1/notifications/push/public-key`.
+  - `POST /api/v1/notifications/push/subscriptions`.
+  - `DELETE /api/v1/notifications/push/subscriptions`.
+- Push delivery uses a dedicated BullMQ `push` queue with one job per subscription and a worker concurrency of 5.
+- Jobs retry up to 3 attempts with exponential backoff starting at 5 seconds. Expired subscriptions (provider HTTP 404/410) are deleted. Other delivery errors are thrown for BullMQ retry.
+- Push queue and worker are initialized and shut down through the server lifecycle. User confirmed queue verification and backend TypeScript typecheck passes.
+- Order push events: order placed, customer cancellation and ADMIN/STAFF order-status changes. Push enqueue failures are logged and do not fail the order operation.
+
+#### Scope and remaining work
+- Only order notifications are in scope. Payment notifications, including payment failure/refund notifications, are explicitly excluded for now.
+- Email/SMTP works for the existing authentication OTP flow, but order email notifications have not been implemented. This is the next backend task.
+- Frontend service worker, permission UX and browser-side push handling are intentionally deferred.
+- Real browser push delivery has not been end-to-end verified because the frontend service worker is deferred.
+- No Prisma schema migration was required for Phase 11 so far.
+- Queue enqueueing is not protected by a transactional outbox. If Redis is unavailable after an order transaction commits, the durable in-app notification remains, but its push job may not be queued.
 
 ## Known environment
 
@@ -287,12 +313,13 @@ For each batch:
 - Phase 7: implemented; backend typecheck passed; endpoint verification remains unconfirmed.
 - Phase 8: completed; customer order endpoints manually verified and admin/staff endpoints marked verified per user confirmation.
 - Phase 9: partially implemented and intentionally paused. Stripe Checkout and webhook foundations exist; refund schema/service exist, but admin refund API integration, refund webhook reconciliation, lifecycle hardening and end-to-end verification remain deferred.
-- Phase 10 — Reviews and product recommendations: implementation complete. Review behavior was confirmed by the user; recommendation endpoints pass backend TypeScript typecheck, but manual Postman verification is not confirmed.
+- Phase 10 — Reviews and product recommendations: implementation and endpoint verification confirmed by the user.
 - **Current phase: Phase 11 — Notifications and browser push.**
-- Immediate next action: inspect the existing Notification and PushSubscription models, email integration, notification modules/routes, BullMQ queues/workers and environment configuration before designing Phase 11.
+- In-app notification APIs and push-subscription APIs are implemented and verified. Order notification persistence and order push event integration are implemented. Push queue verification and backend typecheck are confirmed.
+- Immediate next action: inspect the existing SMTP email service and implement queued order email notifications. Keep payment notifications excluded and frontend service-worker work deferred.
 
 Coupons, discounts and promotional pricing remain excluded. Automated tests remain deferred unless the user changes that preference.
 
 ## New-chat continuation prompt
 
-"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phase 9 (Stripe payments and webhooks) remains intentionally paused and incomplete; do not resume unless requested. Phase 10 reviews and product recommendations are implemented. Review functionality was confirmed by the user; recommendation endpoints pass TypeScript typecheck, but manual Postman verification is not confirmed. Phase 11 — Notifications and browser push — is next. The Prisma Notification and PushSubscription models already exist: inspect their exact definitions, email integration, current notification modules/routes and queue/worker infrastructure before implementing. Coupons, discounts and promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update existing documentation after coherent implementation batches."
+"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phase 9 (Stripe payments and webhooks) remains intentionally paused and incomplete; do not resume unless requested. Phase 10 reviews and product recommendations are implemented and endpoint verification was confirmed by the user. Phase 11 is in progress: in-app notification APIs and push-subscription APIs are implemented and verified; order notifications are persisted for order placement, customer cancellation and admin/staff status changes; a dedicated BullMQ push queue/worker processes one job per subscription with 3 attempts and exponential backoff. The user confirmed queue verification and backend typecheck passes. Payment notifications are out of scope. Frontend service worker/browser delivery UX is deferred. Next, inspect the existing SMTP email service and implement queued order email notifications. Real browser push delivery has not been end-to-end verified. There is no transactional outbox yet, so Redis enqueue failure can leave an in-app notification without a corresponding push job. Coupons, discounts and promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update existing documentation after coherent implementation batches."
