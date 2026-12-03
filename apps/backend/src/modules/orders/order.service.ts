@@ -12,6 +12,7 @@ import { getStripeClient } from "../../config/stripe.js";
 
 import { createOrderNotification } from "../notifications/order-notification.service.js";
 import { enqueuePushToUser } from "../../jobs/queues/push.queue.js";
+import { enqueueOrderEmailToUser } from "../../jobs/queues/email.queue.js";
 
 type CheckoutInput = {
   addressId: string;
@@ -392,15 +393,31 @@ export async function checkout(userId: string, input: CheckoutInput) {
   );
 
   await enqueuePushToUser(userId, {
-  title: "Order placed",
-  body: `Your order ${order.orderNumber} has been placed successfully.`,
-  data: {
-    type: "ORDER",
-    orderId: order.id,
+    title: "Order placed",
+    body: `Your order ${order.orderNumber} has been placed successfully.`,
+    data: {
+      type: "ORDER",
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: "PENDING",
+    },
+  });
+
+  await enqueueOrderEmailToUser(userId, order.id, {
+    event: "ORDER_PLACED",
     orderNumber: order.orderNumber,
-    status: "PENDING",
-  },
-});
+    status: order.status,
+    total: order.total,
+    currency: order.currency,
+    items: order.items.map((item) => ({
+      productName: item.productName,
+      variantName: item.variantName,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      total: item.total,
+      currency: item.currency,
+    })),
+  });
 
   if (!stripe) {
     return {
@@ -701,15 +718,31 @@ export async function cancelCustomerOrder(userId: string, orderId: string) {
       },
     ),
   );
-await enqueuePushToUser(userId, {
-  title: "Order status updated",
-  body: `Your order ${order.orderNumber} is now cancelled.`,
-  data: {
-    type: "ORDER",
-    orderId: order.id,
-    orderNumber: order.orderNumber,
-    status: "CANCELLED",
-  },
+  await enqueuePushToUser(userId, {
+    title: "Order status updated",
+    body: `Your order ${order.orderNumber} is now cancelled.`,
+    data: {
+      type: "ORDER",
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: "CANCELLED",
+    },
+  });
+
+  await enqueueOrderEmailToUser(userId, order.id, {
+  event: "ORDER_CANCELLED",
+  orderNumber: order.orderNumber,
+  status: "CANCELLED",
+  total: order.total,
+  currency: order.currency,
+  items: order.items.map((item) => ({
+    productName: item.productName,
+    variantName: item.variantName,
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+    total: item.total,
+    currency: item.currency,
+  })),
 });
 
   return order;

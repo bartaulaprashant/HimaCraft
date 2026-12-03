@@ -23,6 +23,16 @@ import {
   closePushQueue,
 } from "./jobs/queues/push.queue.js";
 
+import {
+  initializeEmailQueue,
+  closeEmailQueue,
+} from "./jobs/queues/email.queue.js";
+
+import {
+  startEmailWorker,
+  stopEmailWorker,
+} from "./jobs/workers/email.worker.js";
+
 import { startPushWorker, stopPushWorker } from "./jobs/workers/push.worker.js";
 
 const server = createServer(app);
@@ -41,6 +51,9 @@ async function shutdown(signal: string) {
 
     await stopPushWorker();
     await closePushQueue();
+
+    await stopEmailWorker();
+    await closeEmailQueue();
 
     server.close(async (error) => {
       try {
@@ -75,6 +88,9 @@ async function bootstrap() {
     await initializePushQueue();
     await startPushWorker();
 
+    await initializeEmailQueue();
+    await startEmailWorker();
+
     server.listen(env.PORT, () => {
       logger.info(`HimaCraft API listening on port ${env.PORT}`);
     });
@@ -86,6 +102,8 @@ async function bootstrap() {
       closeInventoryQueue(),
       stopPushWorker(),
       closePushQueue(),
+      stopEmailWorker(),
+      closeEmailQueue(),
       disconnectDatabase(),
       disconnectRedis(),
     ]);

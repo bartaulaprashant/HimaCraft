@@ -9,6 +9,7 @@ import {
 
 import { createOrderNotification } from "../notifications/order-notification.service.js";
 import { enqueuePushToUser } from "../../jobs/queues/push.queue.js";
+import { enqueueOrderEmailToUser } from "../../jobs/queues/email.queue.js";
 
 type ListOrdersInput = {
   page: number;
@@ -275,15 +276,33 @@ export async function updateOrderStatus(
   );
 
   await enqueuePushToUser(updatedOrder.userId, {
-  title: "Order status updated",
-  body: `Your order ${updatedOrder.orderNumber} is now ${input.status.toLowerCase()}.`,
-  data: {
-    type: "ORDER",
-    orderId: updatedOrder.id,
+    title: "Order status updated",
+    body: `Your order ${updatedOrder.orderNumber} is now ${input.status.toLowerCase()}.`,
+    data: {
+      type: "ORDER",
+      orderId: updatedOrder.id,
+      orderNumber: updatedOrder.orderNumber,
+      status: input.status,
+    },
+  });
+
+  await enqueueOrderEmailToUser(updatedOrder.userId, updatedOrder.id, {
+    event:
+      input.status === "CANCELLED" ? "ORDER_CANCELLED" : "ORDER_STATUS_UPDATED",
     orderNumber: updatedOrder.orderNumber,
     status: input.status,
-  },
-});
+    total: updatedOrder.total,
+    currency: updatedOrder.currency,
+    trackingNumber: updatedOrder.trackingNumber,
+    items: updatedOrder.items.map((item) => ({
+      productName: item.productName,
+      variantName: item.variantName,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      total: item.total,
+      currency: item.currency,
+    })),
+  });
 
   return updatedOrder;
 }
