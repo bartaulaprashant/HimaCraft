@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export function HomePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-stone-50 px-6">
@@ -11,8 +13,15 @@ export function HomePage() {
         </h1>
 
         <p className="mt-4 text-stone-600">
-          The frontend foundation is ready.
+          Discover authentic Pashmina and Nepali handicrafts.
         </p>
+
+        <Link
+          to="/login"
+          className="mt-8 inline-flex rounded-lg bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-stone-800"
+        >
+          Sign in
+        </Link>
       </section>
     </main>
   )
