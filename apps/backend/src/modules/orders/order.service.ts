@@ -10,6 +10,9 @@ import {
 import { env } from "../../config/env.js";
 import { getStripeClient } from "../../config/stripe.js";
 
+import { createOrderNotification } from "../notifications/order-notification.service.js";
+import { enqueuePushToUser } from "../../jobs/queues/push.queue.js";
+
 type CheckoutInput = {
   addressId: string;
   customerNote?: string;
@@ -328,7 +331,10 @@ export async function checkout(userId: string, input: CheckoutInput) {
               },
             },
           },
-          select: { id: true },
+          select: {
+            id: true,
+            orderNumber: true,
+          },
         });
 
         // This uses the same transaction as order creation. If any item
@@ -370,6 +376,13 @@ export async function checkout(userId: string, input: CheckoutInput) {
           );
         }
 
+        await createOrderNotification(tx, {
+          userId,
+          orderId: createdOrder.id,
+          orderNumber: createdOrder.orderNumber,
+          status: "PENDING",
+        });
+
         return createdOrder;
       },
       {
@@ -377,6 +390,17 @@ export async function checkout(userId: string, input: CheckoutInput) {
       },
     ),
   );
+
+  await enqueuePushToUser(userId, {
+  title: "Order placed",
+  body: `Your order ${order.orderNumber} has been placed successfully.`,
+  data: {
+    type: "ORDER",
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    status: "PENDING",
+  },
+});
 
   if (!stripe) {
     return {
@@ -577,7 +601,7 @@ export async function getCustomerOrder(userId: string, orderId: string) {
 }
 
 export async function cancelCustomerOrder(userId: string, orderId: string) {
-  return withSerializableRetry(() =>
+  const order = await withSerializableRetry(() =>
     prisma.$transaction(
       async (tx) => {
         // Serialize cancellation against other order lifecycle operations.
@@ -644,6 +668,13 @@ export async function cancelCustomerOrder(userId: string, orderId: string) {
           },
         });
 
+        await createOrderNotification(tx, {
+          userId,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          status: "CANCELLED",
+        });
+
         return tx.order.findUniqueOrThrow({
           where: { id: orderId },
           include: {
@@ -670,4 +701,16 @@ export async function cancelCustomerOrder(userId: string, orderId: string) {
       },
     ),
   );
+await enqueuePushToUser(userId, {
+  title: "Order status updated",
+  body: `Your order ${order.orderNumber} is now cancelled.`,
+  data: {
+    type: "ORDER",
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    status: "CANCELLED",
+  },
+});
+
+  return order;
 }

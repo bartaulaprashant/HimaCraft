@@ -4,15 +4,9 @@ import app from "./app.js";
 import { env } from "./config/env.js";
 import logger from "./config/logger.js";
 
-import {
-  connectDatabase,
-  disconnectDatabase,
-} from "./config/database.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
 
-import {
-  connectRedis,
-  disconnectRedis,
-} from "./config/redis.js";
+import { connectRedis, disconnectRedis } from "./config/redis.js";
 
 import {
   initializeInventoryQueue,
@@ -23,6 +17,13 @@ import {
   startInventoryWorker,
   stopInventoryWorker,
 } from "./jobs/workers/inventory.worker.js";
+
+import {
+  initializePushQueue,
+  closePushQueue,
+} from "./jobs/queues/push.queue.js";
+
+import { startPushWorker, stopPushWorker } from "./jobs/workers/push.worker.js";
 
 const server = createServer(app);
 
@@ -38,12 +39,12 @@ async function shutdown(signal: string) {
     await stopInventoryWorker();
     await closeInventoryQueue();
 
+    await stopPushWorker();
+    await closePushQueue();
+
     server.close(async (error) => {
       try {
-        await Promise.allSettled([
-          disconnectDatabase(),
-          disconnectRedis(),
-        ]);
+        await Promise.allSettled([disconnectDatabase(), disconnectRedis()]);
 
         if (error) {
           logger.error("Server shutdown error", { error });
@@ -71,6 +72,9 @@ async function bootstrap() {
     await initializeInventoryQueue();
     await startInventoryWorker();
 
+    await initializePushQueue();
+    await startPushWorker();
+
     server.listen(env.PORT, () => {
       logger.info(`HimaCraft API listening on port ${env.PORT}`);
     });
@@ -80,6 +84,8 @@ async function bootstrap() {
     await Promise.allSettled([
       stopInventoryWorker(),
       closeInventoryQueue(),
+      stopPushWorker(),
+      closePushQueue(),
       disconnectDatabase(),
       disconnectRedis(),
     ]);

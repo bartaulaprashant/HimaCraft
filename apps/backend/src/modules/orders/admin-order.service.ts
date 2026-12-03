@@ -7,6 +7,9 @@ import {
   releaseOrderReservationsInTransaction,
 } from "../inventory/reservation.service.js";
 
+import { createOrderNotification } from "../notifications/order-notification.service.js";
+import { enqueuePushToUser } from "../../jobs/queues/push.queue.js";
+
 type ListOrdersInput = {
   page: number;
   limit: number;
@@ -50,16 +53,16 @@ async function withSerializableRetry<T>(
 
 export async function listOrders(input: ListOrdersInput) {
   const where: Prisma.OrderWhereInput = {
-  ...(input.status ? { status: input.status } : {}),
-  ...(input.search
-    ? {
-        orderNumber: {
-          contains: input.search,
-          mode: "insensitive",
-        },
-      }
-    : {}),
-};
+    ...(input.status ? { status: input.status } : {}),
+    ...(input.search
+      ? {
+          orderNumber: {
+            contains: input.search,
+            mode: "insensitive",
+          },
+        }
+      : {}),
+  };
 
   const skip = (input.page - 1) * input.limit;
 
@@ -150,7 +153,7 @@ export async function updateOrderStatus(
   orderId: string,
   input: UpdateOrderStatusInput,
 ) {
-  return withSerializableRetry(() =>
+  const updatedOrder = await withSerializableRetry(() =>
     prisma.$transaction(
       async (tx) => {
         await tx.$queryRaw`
@@ -164,6 +167,7 @@ export async function updateOrderStatus(
           where: { id: orderId },
           select: {
             id: true,
+            userId: true,
             orderNumber: true,
             status: true,
             trackingNumber: true,
@@ -238,6 +242,13 @@ export async function updateOrderStatus(
           },
         });
 
+        await createOrderNotification(tx, {
+          userId: order.userId,
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          status: input.status,
+        });
+
         return tx.order.findUniqueOrThrow({
           where: { id: orderId },
           include: {
@@ -262,4 +273,17 @@ export async function updateOrderStatus(
       { isolationLevel: "Serializable" },
     ),
   );
+
+  await enqueuePushToUser(updatedOrder.userId, {
+  title: "Order status updated",
+  body: `Your order ${updatedOrder.orderNumber} is now ${input.status.toLowerCase()}.`,
+  data: {
+    type: "ORDER",
+    orderId: updatedOrder.id,
+    orderNumber: updatedOrder.orderNumber,
+    status: input.status,
+  },
+});
+
+  return updatedOrder;
 }
