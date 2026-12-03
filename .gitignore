@@ -7,3 +7,7 @@ coverage/
 generated/
 dist/
 apps/backend/generated/
+# Local environment files
+.env.*
+!.env.example
+!.env.*.example
