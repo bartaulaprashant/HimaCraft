@@ -225,6 +225,35 @@ Deferred / not completed:
 Automated tests and Stripe CLI verification remain deferred by user preference.
 Coupons, discounts and promotional pricing are excluded from the current project scope. Do not introduce them in checkout, order or payment implementation.
 
+
+### Phase 10 — Reviews and product recommendations — implementation complete; recommendation API verification pending
+
+#### Reviews
+- Public listing: `GET /api/v1/products/:productId/reviews`.
+- CUSTOMER create: `POST /api/v1/products/:productId/reviews`.
+- Owner-only update/delete: `PATCH /api/v1/reviews/:reviewId`, `DELETE /api/v1/reviews/:reviewId`.
+- A review requires a delivered purchase of the product; rating is 1–5.
+- The existing unique constraint `[userId, productId]` allows one review per customer/product.
+- Reviews are immediately public; there is no moderation/approval workflow.
+- User confirmed the review feature works.
+
+#### Recommendations
+- Public popular products: `GET /api/v1/products/recommendations/popular`.
+- Public related products: `GET /api/v1/products/:productId/related`.
+- CUSTOMER personalized products: `GET /api/v1/products/recommendations/for-you`.
+- `limit` is validated as integer 1–20, default 8.
+- Popular ranking aggregates quantities from DELIVERED order items through `OrderItem.variantId -> ProductVariant.productId`.
+- Related products prefer the same category and matching material, then fill from the same category.
+- Personalized results use the customer's delivered-purchase categories, exclude previously purchased products and fall back to popular products for customers without delivered purchase history.
+- Recommendation service/controller/validation were implemented in the products module; routes belong in the public `catalog.routes.ts`, not the ADMIN/STAFF-only `product.routes.ts`.
+- Backend TypeScript typecheck passed. Manual Postman verification of recommendation endpoints has not yet been confirmed.
+- No schema migration was required. Nullable historical `OrderItem.variantId` values are skipped. Recently viewed recommendations are out of scope because product-view tracking does not exist.
+- Popularity is aggregated at request time; consider caching/pre-aggregation only if performance warrants it.
+
+### Phase 11 — Notifications and browser push — next active phase
+
+The Prisma schema already contains `Notification` and `PushSubscription` models. Inspect the actual model definitions, email integration, notification module(s), route registration, BullMQ jobs/workers and environment configuration before implementing. Define in-app notification APIs, push subscription lifecycle, event triggers, retries and access rules from the existing architecture. Do not assume a module or endpoint already exists.
+
 ## Known environment
 
 - Project root: `~/Desktop/HimaCraft`.
@@ -258,11 +287,12 @@ For each batch:
 - Phase 7: implemented; backend typecheck passed; endpoint verification remains unconfirmed.
 - Phase 8: completed; customer order endpoints manually verified and admin/staff endpoints marked verified per user confirmation.
 - Phase 9: partially implemented and intentionally paused. Stripe Checkout and webhook foundations exist; refund schema/service exist, but admin refund API integration, refund webhook reconciliation, lifecycle hardening and end-to-end verification remain deferred.
-- **Current phase: Phase 10 — Reviews and product recommendations.**
-- Immediate next action: inspect the existing Prisma `Review` model, product relations, product/catalogue services and route structure. Confirm what review functionality already exists before designing Phase 10. Do not assume the model or endpoint shape from documentation alone.
+- Phase 10 — Reviews and product recommendations: implementation complete. Review behavior was confirmed by the user; recommendation endpoints pass backend TypeScript typecheck, but manual Postman verification is not confirmed.
+- **Current phase: Phase 11 — Notifications and browser push.**
+- Immediate next action: inspect the existing Notification and PushSubscription models, email integration, notification modules/routes, BullMQ queues/workers and environment configuration before designing Phase 11.
 
 Coupons, discounts and promotional pricing remain excluded. Automated tests remain deferred unless the user changes that preference.
 
 ## New-chat continuation prompt
 
-"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phases 1–8 are complete or implemented as recorded in `PROGRESS.md`. Phase 9 (Stripe payments and webhooks) is intentionally paused and incomplete: Checkout and webhook foundations plus refund schema/service exist, but admin refund API integration, refund webhook reconciliation, lifecycle hardening and end-to-end verification remain deferred. The current phase is Phase 10: Reviews and product recommendations. First inspect the actual Prisma Review model, product relations, existing review code and route structure; do not assume the feature design. Coupons, discounts and promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update existing documentation after coherent implementation batches."
+"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phase 9 (Stripe payments and webhooks) remains intentionally paused and incomplete; do not resume unless requested. Phase 10 reviews and product recommendations are implemented. Review functionality was confirmed by the user; recommendation endpoints pass TypeScript typecheck, but manual Postman verification is not confirmed. Phase 11 — Notifications and browser push — is next. The Prisma Notification and PushSubscription models already exist: inspect their exact definitions, email integration, current notification modules/routes and queue/worker infrastructure before implementing. Coupons, discounts and promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update existing documentation after coherent implementation batches."

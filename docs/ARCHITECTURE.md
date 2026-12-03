@@ -44,7 +44,8 @@ Current relevant modules include:
 - `modules/customers` — customer profiles and addresses.
 - `modules/categories` — category management.
 - `modules/artisans` — artisan management.
-- `modules/products` — products, variants, images and public catalogue.
+- `modules/products` — products, variants, images, public catalogue and product recommendations.
+- `modules/reviews` — customer product reviews, eligibility and ownership rules.
 - `modules/inventory` — inventory records, adjustments, movements and stock reservations.
 - `modules/cart` — authenticated customer cart operations.
 - `modules/wishlist` — authenticated customer wishlist operations.
@@ -79,6 +80,18 @@ app.use("/api/v1/products", productRoutes);
 The protected product router applies authentication and ADMIN/STAFF authorization to its routes. Keep the registration order intact when modifying route mounting. Verify route matching after adding overlapping paths.
 
 Product administration includes product CRUD/archive, nested variant management and nested image management. Public catalogue routes expose active products and product details by slug.
+
+## Reviews and product recommendations (Phase 10)
+
+- Reviews are implemented in the reviews module and exposed through the public catalogue router for product-scoped listing/creation plus the reviews router for owner update/delete.
+- Review creation requires a delivered purchase; ownership is checked for update/delete. Reviews are immediately public.
+- Recommendation endpoints are part of the public catalogue routing surface, not the ADMIN/STAFF product-management router.
+- Recommendation queries reuse delivered orders, order items, variants, products and categories. Popularity is aggregated in the request path for now; introduce caching or pre-aggregation only after measuring need.
+- There is no recently-viewed/product-view tracking feature.
+
+## Notifications and browser push (Phase 11)
+
+The database already has `Notification` and `PushSubscription` models. Inspect the live schema, provider integrations and worker infrastructure before extending this area. Keep durable notification state in PostgreSQL and use background jobs for retryable external delivery where appropriate; do not assume that these delivery flows already exist.
 
 ## Background jobs and workers
 

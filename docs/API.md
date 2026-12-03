@@ -143,6 +143,42 @@ Catalogue behavior:
 - Product detail lookup by slug includes category, artisan, images and active variants.
 - Price sorting currently sorts matching products in application code before pagination; see `ARCHITECTURE.md` and `PROGRESS.md` for the optimization note.
 
+### Product reviews
+
+| Method | Path | Purpose | Access |
+|---|---|---|---|
+| GET | `/products/:productId/reviews` | List public reviews for a product | Public |
+| POST | `/products/:productId/reviews` | Create a product review | CUSTOMER |
+| PATCH | `/reviews/:reviewId` | Update an owned review | CUSTOMER (owner) |
+| DELETE | `/reviews/:reviewId` | Delete an owned review | CUSTOMER (owner) |
+
+Review rules:
+- A customer must have a delivered order containing the product before creating a review.
+- Ratings are integers from 1 to 5.
+- The database unique constraint `[userId, productId]` limits each customer to one review per product.
+- Reviews are public immediately; no moderation/approval workflow is implemented.
+- Review list pagination and create/update body contracts are defined by the live review validation schemas; inspect those schemas before relying on exact payload details.
+
+### Product recommendations
+
+| Method | Path | Purpose | Access |
+|---|---|---|---|
+| GET | `/products/recommendations/popular` | Rank active products by quantities in delivered orders | Public |
+| GET | `/products/:productId/related` | Return related active products from the same category | Public |
+| GET | `/products/recommendations/for-you` | Return purchase-history-based recommendations | CUSTOMER |
+
+Recommendation query:
+- `limit`: integer from 1 to 20; defaults to 8.
+
+Recommendation behavior:
+- Popular products are ranked using the sum of order-item quantities in `DELIVERED` orders. Items whose nullable `variantId` is null cannot be mapped to a product and are skipped.
+- Related products prefer matching category and material, then fill remaining results from the same category. The current product is excluded.
+- Personalized recommendations use the customer's delivered purchase categories and exclude previously purchased products. Customers without delivered purchase history receive popular-product fallback results.
+- Recently viewed recommendations are not supported because product-view tracking is not implemented.
+- Popularity is calculated at request time; caching or pre-aggregation is a future optimization if required.
+
+The recommendation endpoints passed backend TypeScript typecheck. Manual Postman verification has not yet been confirmed.
+
 ### Product administration endpoints
 
 All endpoints below require ADMIN or STAFF authorization.

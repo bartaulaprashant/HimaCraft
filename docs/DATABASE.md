@@ -175,6 +175,32 @@ Run migrations only after reviewing schema changes. `migrate dev` is for develop
 
 Update this document when models, relations, constraints, indexes or important data invariants change.
 
+## Reviews, notifications and browser push
+
+### Review
+
+The existing `Review` model contains:
+- `id`, `userId`, `productId`
+- `rating` (application validation: integer 1–5)
+- optional `comment`
+- `isVerified` (default `false`)
+- `createdAt`, `updatedAt`
+- Relations to `User` and `Product`, both cascading on parent deletion
+- Unique constraint: `[userId, productId]`
+- Index: `[productId, createdAt]`
+
+Review eligibility is enforced by the review service: the customer must have a delivered order containing the product. Reviews are public immediately; no moderation workflow is implemented. Recommendation functionality reuses the existing order/product/review relations and adds no schema migration.
+
+### Notification
+
+The existing model contains `id`, `userId`, `type`, `title`, `message`, optional JSON `data`, optional `readAt` and `createdAt`. It belongs to `User` with cascade delete and has an index on `[userId, readAt, createdAt]`.
+
+### PushSubscription
+
+The existing model contains `id`, `userId`, unique `endpoint`, `p256dh`, `auth`, `createdAt` and `updatedAt`. It belongs to `User` with cascade delete and has an index on `[userId]`.
+
+Phase 11 should inspect the live schema and existing integration code before deciding whether any migration is necessary.
+
 ## Orders, reservations and payments
 
 ### Order

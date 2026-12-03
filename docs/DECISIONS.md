@@ -143,3 +143,24 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Reason:** Prioritize the next planned product capability while preserving the current payment work and its known gaps.
 
 **Consequences:** Documentation must describe Phase 9 as partially implemented and unverified, not complete. Stripe CLI and end-to-end payment/refund verification remain deferred. Phase 10 must begin by inspecting the existing Review schema and code before deciding implementation details.
+
+
+## D-023 — Product review eligibility and visibility
+
+**Date:** 2026-12-03
+
+**Decision:** A customer may create one review per product only after an order containing that product reaches `DELIVERED`. Ratings are 1–5. Reviews are published immediately without an approval/moderation stage. Only the review owner may update or delete their review.
+
+**Reason:** Tie reviews to actual customer purchases while keeping the initial review workflow straightforward.
+
+**Consequences:** Reuse the existing `Review` model and unique `[userId, productId]` constraint. Do not introduce moderation queues or approval states without an explicit scope change.
+
+## D-024 — Initial product recommendation strategy
+
+**Date:** 2026-12-03
+
+**Decision:** Implement three recommendation surfaces: popular products ranked by quantities in delivered orders; related products selected from the same category with matching material preferred; and customer-personalized products based on delivered purchase categories, excluding previously purchased products. Customers without delivered purchase history receive popular-product fallback results.
+
+**Reason:** Use existing order and catalogue data to deliver useful recommendations without adding a tracking model or schema migration.
+
+**Consequences:** Recently viewed recommendations are out of scope until product-view tracking exists. Popularity is calculated at request time initially; caching or pre-aggregation may be added if measured performance requires it. Recommendation endpoints passed TypeScript typecheck; manual endpoint verification remains to be confirmed.

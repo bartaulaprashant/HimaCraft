@@ -1,3 +1,14 @@
+## 2026-12-03 — Phase 10 reviews and product recommendations; Phase 11 handoff
+
+- Implemented product reviews: public product review listing, CUSTOMER review creation, owner-only update/delete, delivered-purchase eligibility, 1–5 ratings and one review per customer/product. Reviews are public immediately with no moderation workflow. User confirmed the review feature works.
+- Implemented product recommendations: popular products ranked by delivered-order quantities; related products favoring same category/material; personalized recommendations based on delivered purchase categories with purchased-product exclusion and popular fallback for customers without purchase history.
+- Added recommendation validation, service and controller; public recommendation routes are registered through the catalogue router rather than the ADMIN/STAFF product-management router.
+- No Prisma schema migration was required for recommendations.
+- Backend TypeScript typecheck passed. Manual Postman verification of recommendation endpoints has not yet been confirmed. Automated tests remain deferred.
+- Documented the existing `Notification` and `PushSubscription` models as the starting point for Phase 11.
+- Next active phase: Phase 11 — Notifications and browser push. Inspect existing notification/push models, email integration, modules/routes, queues/workers and environment configuration before implementation.
+- Phase 9 Stripe/refund work remains intentionally paused and incomplete.
+
 # HimaCraft — Development Log
 
 ## 2026-11-28 — Phase 9 payments and Stripe webhook foundation (paused)

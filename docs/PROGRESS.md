@@ -4,9 +4,9 @@
 
 ## Current position
 
-- **Current phase:** Phase 10 — Reviews and product recommendations.
-- **Current task:** Inspect the existing Review model, product relations, and any review-related backend code before planning implementation.
-- **Last completed milestone:** Phase 8 — Checkout, shipping and order lifecycle.
+- **Current phase:** Phase 11 — Notifications and browser push.
+- **Current task:** Inspect existing notification/push models, email integration, backend module patterns, queue/worker infrastructure and environment configuration before implementation.
+- **Last completed milestone:** Phase 10 — Reviews and product recommendations (implementation complete; recommendation endpoint verification remains unconfirmed).
 - **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
@@ -27,8 +27,8 @@
 | 7 | Cart and wishlist | Completed — endpoint verification unconfirmed |
 | 8 | Checkout, shipping and order lifecycle | Completed |
 | 9 | Payments and Stripe webhooks | In progress — paused / incomplete |
-| 10 | Reviews and product recommendations | In progress — next active phase |
-| 11 | Notifications and browser push | Not started |
+| 10 | Reviews and product recommendations | Implemented — recommendation API verification pending |
+| 11 | Notifications and browser push | In progress — next active phase |
 | 12 | Admin operations and analytics | Not started |
 | 13 | Backend hardening and performance | Not started |
 | 14 | Frontend implementation and integration | Not started |
@@ -306,18 +306,48 @@ Allowed transitions:
 
 ## Phase 10 — Reviews and product recommendations
 
-<badge color="info">Current phase</badge>
+<badge color="success">Implementation complete — recommendation API verification pending</badge>
 
-Initial task: inspect the live Prisma `Review` model and relations, existing review-related services/routes, product catalogue queries and authorization conventions. Then define the implementation scope based on the existing code.
+### Reviews
+- [x] Public product review listing: `GET /api/v1/products/:productId/reviews`.
+- [x] Customer review creation: `POST /api/v1/products/:productId/reviews`.
+- [x] Review owner update: `PATCH /api/v1/reviews/:reviewId`.
+- [x] Review owner deletion: `DELETE /api/v1/reviews/:reviewId`.
+- [x] Review eligibility requires a delivered purchase of the product.
+- [x] Rating range is 1–5.
+- [x] One review per customer/product is enforced by the existing unique constraint.
+- [x] Reviews are public immediately; no moderation/approval workflow is implemented.
+- [x] User confirmed the review implementation works.
 
-Planned investigation/implementation areas (not yet confirmed as requirements):
-- Customer review creation and management.
-- Review ownership and eligibility rules, including whether purchase verification is required.
-- Public product review listing and rating summaries.
-- Admin/staff moderation or review-management requirements.
-- Product recommendation strategy and the data/query support it needs.
+### Product recommendations
+- [x] `GET /api/v1/products/recommendations/popular` — ranks active products by quantity in delivered orders.
+- [x] `GET /api/v1/products/:productId/related` — prefers same-category products with matching material, then fills from the same category.
+- [x] `GET /api/v1/products/recommendations/for-you` — customer-only recommendations based on delivered purchase categories, excluding previously purchased products; falls back to popular products for customers without purchase history.
+- [x] Recommendation `limit` query parameter: integer 1–20, default 8.
+- [x] Backend TypeScript typecheck passed after implementation.
+- [ ] Manual Postman verification of all three recommendation endpoints has not yet been confirmed.
 
-Do not add schema fields, endpoints or purchase-eligibility rules until the existing schema and intended behavior have been inspected and agreed.
+### Phase 10 implementation notes
+- No schema migration was added for recommendations.
+- Recommendation popularity is calculated from delivered order items at request time; aggregation/caching is a future optimization if needed.
+- Historical order items whose nullable `variantId` is null cannot be attributed to a product and are skipped by product-based recommendation calculations.
+- Recently viewed recommendations are not implemented because there is no product-view tracking model/flow.
+- Automated tests remain deferred by user preference.
+
+## Phase 11 — Notifications and browser push
+
+<badge color="info">Next active phase</badge>
+
+Existing Prisma `Notification` and `PushSubscription` models are present. Before implementation, inspect the live schema, current email/SMTP integration, notification-related modules, route registration, queue/worker infrastructure and environment configuration. Reuse existing infrastructure and avoid duplicating email delivery or background-job behavior.
+
+Implementation scope to define after inspection:
+- In-app notification creation, listing, read/unread state and ownership.
+- Browser push subscription lifecycle and delivery.
+- Notification triggers for relevant order/payment/account events.
+- Email and push delivery boundaries, retries and failure handling.
+- Customer-only access and trusted-origin protection for mutations.
+
+Do not add schema changes or notification triggers until existing models and event points have been inspected.
 
 ## Verification policy
 
