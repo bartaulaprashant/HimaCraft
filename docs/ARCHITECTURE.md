@@ -51,6 +51,7 @@ Current relevant modules include:
 - `modules/wishlist` — authenticated customer wishlist operations.
 - `modules/orders` — customer checkout/order access and ADMIN/STAFF order management.
 - `modules/payments` — Stripe webhook handling and payment-refund service work (Phase 9 is paused; refund API integration is incomplete).
+- `modules/admin` — ADMIN dashboard, sales analytics, inventory insights and audit-log API.
 
 The products module currently contains product, variant, image and public catalogue functionality. Inspect the actual repository before assuming module filenames or adding new modules.
 
@@ -91,15 +92,27 @@ Product administration includes product CRUD/archive, nested variant management 
 
 ## Notifications and browser push (Phase 11)
 
-- In-app notification records are stored in PostgreSQL using the existing `Notification` model. Notification APIs are authenticated and user-scoped; mutation routes use trusted-origin protection.
-- Order events create durable in-app notifications inside the same transaction as order placement, customer cancellation and ADMIN/STAFF order-status updates.
+- In-app notifications use the existing PostgreSQL `Notification` model. APIs are authenticated and user-scoped; mutation routes use trusted-origin protection.
+- Order events persist in-app notifications inside the same transaction as order placement, customer cancellation and ADMIN/STAFF order-status updates.
 - Browser push subscriptions use the existing `PushSubscription` model and VAPID credentials. The authenticated API exposes the public key and subscription create/delete operations.
-- Push delivery is asynchronous through `src/jobs/queues/push.queue.ts` and `src/jobs/workers/push.worker.ts`. The queue creates one job per subscription; jobs carry the subscription ID and payload rather than endpoint credentials.
-- The worker calls `sendPushToSubscription()` in the notifications module. Each job has up to 3 attempts with exponential backoff starting at 5 seconds. Provider 404/410 responses remove the expired subscription; other errors propagate so BullMQ retries.
-- The push worker runs with concurrency 5. Queue and worker lifecycle is integrated into `server.ts` startup and graceful shutdown.
-- Queue enqueue failures are logged and do not fail the order operation. There is no transactional outbox yet, so a Redis outage after the order transaction commits can leave a durable in-app notification without a queued push job.
-- Current push event scope is order placed, customer cancellation and ADMIN/STAFF status changes. Payment notifications are excluded.
-- Frontend service worker and real-browser end-to-end push verification are deferred. Order email notifications are the next Phase 11 task and must reuse the existing SMTP service with background processing.
+- Push delivery uses `src/jobs/queues/push.queue.ts` and `src/jobs/workers/push.worker.ts`. One job is queued per subscription; jobs contain subscription ID and payload, while endpoint/key material is loaded from PostgreSQL by the worker.
+- Push jobs retry up to 3 attempts with exponential backoff starting at 5 seconds; worker concurrency is 5. Provider 404/410 responses remove expired subscriptions.
+- Queued order emails reuse the existing SMTP/Nodemailer integration and BullMQ infrastructure. Events include order placed, ADMIN/STAFF order-status update, customer cancellation and ADMIN/STAFF cancellation. Email delivery is asynchronous rather than performed in the order HTTP request.
+- Payment success/failure/refund notifications and emails are excluded.
+- Queue enqueue failures are logged and do not fail order operations. There is no transactional outbox yet; a Redis outage after the order transaction commits can leave a durable in-app notification without a queued push job.
+- Frontend service worker, permission UX and real-browser push delivery are deferred. Backend subscription/queue verification does not establish end-to-end browser delivery.
+- Phase 11 reused existing models; no schema migration was required.
+
+## Admin operations, analytics and audit logging (Phase 12)
+
+- Admin dashboard, sales analytics, inventory insights and audit-log listing are implemented in the `admin` module.
+- These endpoints are ADMIN-only. Dashboard and analytics accept validated `period` values (`7d`, `30d`, `90d`); inventory insights has no low-stock threshold configuration.
+- Sales analytics uses raw SQL aggregation for daily UTC order/revenue series and groups revenue by currency.
+- Audit writes reuse the existing `AuditLog` model and shared helper `src/shared/audit/audit-log.ts`.
+- Audit records are created in the same Prisma transaction as the business mutation, so the mutation and its audit record commit or roll back together.
+- Audited actions include order status update, inventory adjustment, product create/update/archive, category create/update/delete and artisan create/update/deactivate.
+- The read-only `GET /api/v1/admin/audit-logs` endpoint is ADMIN-only and supports pagination and filters for action, entity, user ID and date range.
+- Phase 12 required no Prisma schema migration.
 
 ## Background jobs and workers
 
@@ -116,6 +129,13 @@ from HTTP request handling and reuse backend modules and infrastructure.
 - Worker concurrency: 5.
 - Expired subscriptions are deleted on provider HTTP 404/410 responses.
 - Push queue and worker are initialized and closed by `server.ts`.
+
+### Order email queue
+
+- Uses the existing SMTP/Nodemailer integration with BullMQ background processing.
+- Queues order-placed, ADMIN/STAFF order-status update, customer cancellation and ADMIN/STAFF cancellation emails.
+- Payment-related emails are excluded from the current notification scope.
+- Inspect the current queue/worker source for exact queue names, retry settings and concurrency before changing operational behavior.
 
 ### Inventory queue
 

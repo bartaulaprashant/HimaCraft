@@ -282,8 +282,46 @@ The browser service worker and real-browser push delivery flow are deferred. Do 
 - Order placed: creates an in-app notification and queues push delivery with status `PENDING`.
 - Customer cancels a pending order: creates an in-app notification and queues push delivery with status `CANCELLED`.
 - ADMIN/STAFF changes order status: creates an in-app notification and queues push delivery with the new status.
-- Payment success/failure and refund notifications are excluded from the current Phase 11 scope.
+- Queued order emails use the existing SMTP service and BullMQ infrastructure for order placement, ADMIN/STAFF order-status updates, customer cancellation and ADMIN/STAFF cancellation.
+- Email delivery is asynchronous; queue/worker and delivery scenarios were manually verified by the user.
+- Payment success/failure and refund notifications/emails are excluded from the current scope.
 - Push enqueue errors are logged and do not fail the order operation. A transactional outbox is not implemented yet.
+
+## Admin operations and analytics (Phase 12)
+
+All endpoints below require an authenticated `ADMIN` user. STAFF access is not granted to these admin analytics/audit endpoints.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/admin/dashboard?period=30d` | Dashboard summary |
+| GET | `/admin/analytics/sales?period=30d` | Daily sales and revenue analytics |
+| GET | `/admin/inventory/insights` | Inventory health summary and exception lists |
+| GET | `/admin/audit-logs` | Paginated and filterable audit history |
+
+### Dashboard and sales analytics
+
+- `period` accepts `7d`, `30d` or `90d`; default is `30d`.
+- Dashboard returns customer totals, product counts by status, order counts, revenue grouped by currency, inventory summary and the latest five orders.
+- Sales analytics returns daily UTC order/revenue series grouped by currency, including gross, refunded and net values. Dates with no activity are represented with zero values.
+
+### Inventory insights
+
+- Returns tracked variant count, physical stock, reserved stock, available stock, out-of-stock variants and variants missing inventory records.
+- Includes capped lists of active variants belonging to active products that have no available stock or no inventory record.
+- No configurable low-stock threshold is currently exposed.
+
+### Audit logs
+
+`GET /admin/audit-logs` supports:
+- `page`: positive integer, default `1`.
+- `limit`: integer `1`–`100`, default `20`.
+- `action`, `entity`: optional non-empty strings, maximum 100 characters.
+- `userId`: optional UUID.
+- `from`, `to`: optional ISO datetimes with timezone offset; `from` must not be later than `to`.
+
+The response includes audit entries, optional basic actor details (`id`, `firstName`, `lastName`, `email`, `role`) and pagination metadata (`page`, `limit`, `total`, `totalPages`, `hasNextPage`, `hasPreviousPage`). Audit history is read-only through this API.
+
+Audit records are written transactionally alongside the corresponding order status, inventory, product, category or artisan mutation. Current audited actions include `ORDER_STATUS_UPDATED`, `INVENTORY_ADJUSTED`, `PRODUCT_CREATED`, `PRODUCT_UPDATED`, `PRODUCT_ARCHIVED`, `CATEGORY_CREATED`, `CATEGORY_UPDATED`, `CATEGORY_DELETED`, `ARTISAN_CREATED`, `ARTISAN_UPDATED` and `ARTISAN_DEACTIVATED`.
 
 ## Authorization notation
 

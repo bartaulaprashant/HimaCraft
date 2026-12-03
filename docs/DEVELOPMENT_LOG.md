@@ -1,15 +1,33 @@
+# HimaCraft — Development Log
+
+## 2026-12-03 — Phase 12 admin operations and analytics
+
+- Implemented ADMIN-only dashboard endpoint `GET /api/v1/admin/dashboard` with validated `7d`, `30d` and `90d` periods; returns customer, product, order, revenue-by-currency and inventory summaries plus the latest five orders.
+- Implemented ADMIN-only daily sales analytics at `GET /api/v1/admin/analytics/sales`, grouped by currency and using UTC date buckets; includes gross, refunded and net revenue and fills zero-activity dates.
+- Implemented ADMIN-only inventory insights at `GET /api/v1/admin/inventory/insights`, including stock totals, out-of-stock variants and missing inventory records. No low-stock threshold was added.
+- Reused the existing `AuditLog` model and added a shared audit helper. Audit records are written in the same Prisma transaction as the corresponding order, inventory, product, category or artisan mutation.
+- Added ADMIN-only read API `GET /api/v1/admin/audit-logs` with pagination and action/entity/user/date filters.
+- User confirmed backend TypeScript typecheck, endpoint verification and audit-record verification. No Prisma migration was required.
+
+## 2026-12-03 — Phase 11 queued order emails and completion
+
+- Reused the existing SMTP/Nodemailer integration and BullMQ infrastructure for queued order emails.
+- Implemented queued emails for order placement, ADMIN/STAFF order-status updates, customer cancellation and ADMIN/STAFF cancellation.
+- User confirmed email delivery and queue behavior; backend typecheck passed.
+- Phase 11 backend scope is complete. Frontend service worker, permission UX and real-browser push delivery remain deferred; payment-related notifications/emails remain excluded.
+- Existing in-app notification and push-subscription APIs and dedicated per-subscription push queue/worker remain as documented. No schema migration was required.
+
 ## 2026-12-03 — Phase 10 reviews and product recommendations; Phase 11 handoff
 
 - Implemented product reviews: public product review listing, CUSTOMER review creation, owner-only update/delete, delivered-purchase eligibility, 1–5 ratings and one review per customer/product. Reviews are public immediately with no moderation workflow. User confirmed the review feature works.
 - Implemented product recommendations: popular products ranked by delivered-order quantities; related products favoring same category/material; personalized recommendations based on delivered purchase categories with purchased-product exclusion and popular fallback for customers without purchase history.
 - Added recommendation validation, service and controller; public recommendation routes are registered through the catalogue router rather than the ADMIN/STAFF product-management router.
 - No Prisma schema migration was required for recommendations.
-- Backend TypeScript typecheck passed. Manual Postman verification of recommendation endpoints has not yet been confirmed. Automated tests remain deferred.
+- Backend TypeScript typecheck passed and the user later confirmed manual endpoint verification. Automated tests remain deferred.
 - Documented the existing `Notification` and `PushSubscription` models as the starting point for Phase 11.
 - Next active phase: Phase 11 — Notifications and browser push. Inspect existing notification/push models, email integration, modules/routes, queues/workers and environment configuration before implementation.
 - Phase 9 Stripe/refund work remains intentionally paused and incomplete.
 
-# HimaCraft — Development Log
 
 ## 2026-12-03 — Phase 11 in-app notifications and queued browser push
 
@@ -21,8 +39,8 @@
 - Integrated push queue/worker initialization and graceful shutdown into the server lifecycle. User confirmed queue verification and backend TypeScript typecheck passes.
 - Push enqueue failures are logged and do not fail order operations. A transactional outbox is not implemented; this remains a reliability limitation.
 - Frontend service worker and real-browser push delivery verification are intentionally deferred.
-- Order email notifications are not yet implemented; next task is to inspect and reuse the existing SMTP email service, then add queued order-placed, order-status and cancellation emails.
-- No Prisma schema migration was required for the Phase 11 work completed so far. Automated tests remain deferred.
+- Queued order emails were subsequently implemented and verified for order placement, ADMIN/STAFF status updates, customer cancellation and ADMIN/STAFF cancellation; see the newer Phase 11 completion entry above.
+- No Prisma schema migration was required for Phase 11. Automated tests remain deferred.
 - Phase 10 review and recommendation endpoint verification was confirmed by the user. Phase 9 remains intentionally paused and incomplete.
 
 

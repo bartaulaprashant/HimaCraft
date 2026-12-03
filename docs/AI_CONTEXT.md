@@ -250,35 +250,40 @@ Coupons, discounts and promotional pricing are excluded from the current project
 - No schema migration was required. Nullable historical `OrderItem.variantId` values are skipped. Recently viewed recommendations are out of scope because product-view tracking does not exist.
 - Popularity is aggregated at request time; consider caching/pre-aggregation only if performance warrants it.
 
-### Phase 11 — Notifications and browser push — in progress
+### Phase 11 — Notifications and browser push — verified backend complete
 
 #### In-app notifications
-- Notification APIs are implemented and manually verified:
-  - `GET /api/v1/notifications` (pagination and `unreadOnly` filtering).
-  - `PATCH /api/v1/notifications/:notificationId/read`.
-  - `PATCH /api/v1/notifications/read-all`.
-  - `DELETE /api/v1/notifications/:notificationId`.
-- All notification endpoints require authentication and scope records to the authenticated user. Mutations use trusted-origin protection.
-- Order notifications are persisted in the same database transactions as order placement, customer cancellation and ADMIN/STAFF order-status updates.
+- Authenticated notification APIs: list with pagination/unread filtering, mark one read, mark all read and delete one.
+- Order notifications are persisted for order placement, customer cancellation and ADMIN/STAFF order-status changes.
 
 #### Browser push backend
-- VAPID configuration is loaded from `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`; never document or expose their values.
-- Push subscription APIs are implemented and verified:
-  - `GET /api/v1/notifications/push/public-key`.
-  - `POST /api/v1/notifications/push/subscriptions`.
-  - `DELETE /api/v1/notifications/push/subscriptions`.
-- Push delivery uses a dedicated BullMQ `push` queue with one job per subscription and a worker concurrency of 5.
-- Jobs retry up to 3 attempts with exponential backoff starting at 5 seconds. Expired subscriptions (provider HTTP 404/410) are deleted. Other delivery errors are thrown for BullMQ retry.
-- Push queue and worker are initialized and shut down through the server lifecycle. User confirmed queue verification and backend TypeScript typecheck passes.
-- Order push events: order placed, customer cancellation and ADMIN/STAFF order-status changes. Push enqueue failures are logged and do not fail the order operation.
+- VAPID configuration uses `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT`; never document their values.
+- Authenticated push APIs expose the public key, save/update subscriptions and unsubscribe.
+- Dedicated BullMQ `push` queue/worker: one job per subscription, 3 attempts, exponential backoff starting at 5 seconds, concurrency 5.
+- Expired subscriptions returning provider HTTP 404/410 are deleted. Other delivery errors propagate for BullMQ retry.
+- Push queue/worker lifecycle is integrated into server startup and graceful shutdown.
+- Push events: order placed, customer cancellation and ADMIN/STAFF order-status changes. Enqueue failures are logged and do not fail order operations.
 
-#### Scope and remaining work
-- Only order notifications are in scope. Payment notifications, including payment failure/refund notifications, are explicitly excluded for now.
-- Email/SMTP works for the existing authentication OTP flow, but order email notifications have not been implemented. This is the next backend task.
-- Frontend service worker, permission UX and browser-side push handling are intentionally deferred.
-- Real browser push delivery has not been end-to-end verified because the frontend service worker is deferred.
-- No Prisma schema migration was required for Phase 11 so far.
-- Queue enqueueing is not protected by a transactional outbox. If Redis is unavailable after an order transaction commits, the durable in-app notification remains, but its push job may not be queued.
+#### Queued order emails
+- Reuses the existing SMTP/Nodemailer integration.
+- Queued email events: order placed, ADMIN/STAFF order-status update, customer cancellation and ADMIN/STAFF cancellation.
+- Email delivery runs through BullMQ rather than in the HTTP request lifecycle. Queue retry and worker lifecycle are implemented and manually verified by the user.
+- Payment success/failure/refund emails and notifications remain out of scope.
+
+#### Deferred / limitations
+- Frontend service worker, permission UX and browser-side push handling are deferred. Real browser push delivery has not been end-to-end verified.
+- No Prisma schema migration was required for Phase 11.
+- No transactional outbox: Redis enqueue failure after a committed order transaction can leave a durable in-app notification without its push job. Treat this as a known reliability limitation.
+
+### Phase 12 — Admin operations and analytics — verified complete
+
+- `GET /api/v1/admin/dashboard?period=30d`: ADMIN-only dashboard summary for `7d`, `30d` or `90d` (default `30d`), including customers, product counts by status, order counts, revenue grouped by currency, inventory summary and latest five orders.
+- `GET /api/v1/admin/analytics/sales?period=30d`: ADMIN-only daily UTC order/revenue series by currency, including gross, refunded and net values; fills dates without activity. Uses raw SQL for aggregation.
+- `GET /api/v1/admin/inventory/insights`: ADMIN-only inventory summary plus capped lists of active variants with no available stock and active variants missing inventory records. No configurable low-stock threshold is implemented.
+- Audit writes reuse the existing `AuditLog` model and shared helper `src/shared/audit/audit-log.ts`. Audit records are written inside the same Prisma transaction as the mutation.
+- Audited actions: order status update; inventory adjustment; product create/update/archive; category create/update/delete; artisan create/update/deactivate. Actor user ID and request IP are recorded; metadata avoids secrets.
+- `GET /api/v1/admin/audit-logs`: ADMIN-only, read-only, paginated/filterable audit-log listing. Filters include action, entity, userId and from/to timestamps; results include basic optional actor details.
+- User confirmed backend typecheck and endpoint verification. No Prisma schema migration was required for Phase 12.
 
 ## Known environment
 
@@ -308,18 +313,15 @@ For each batch:
 
 ## Current phase and next action
 
-- Phases 1–5: completed; Phase 5 endpoint groups were manually verified.
-- Phase 6: implemented; backend typecheck and worker startup confirmed; endpoint verification intentionally skipped.
-- Phase 7: implemented; backend typecheck passed; endpoint verification remains unconfirmed.
-- Phase 8: completed; customer order endpoints manually verified and admin/staff endpoints marked verified per user confirmation.
-- Phase 9: partially implemented and intentionally paused. Stripe Checkout and webhook foundations exist; refund schema/service exist, but admin refund API integration, refund webhook reconciliation, lifecycle hardening and end-to-end verification remain deferred.
-- Phase 10 — Reviews and product recommendations: implementation and endpoint verification confirmed by the user.
-- **Current phase: Phase 11 — Notifications and browser push.**
-- In-app notification APIs and push-subscription APIs are implemented and verified. Order notification persistence and order push event integration are implemented. Push queue verification and backend typecheck are confirmed.
-- Immediate next action: inspect the existing SMTP email service and implement queued order email notifications. Keep payment notifications excluded and frontend service-worker work deferred.
+- Phases 1–8: completed, with the documented verification caveats for Phases 6 and 7.
+- Phase 9: partially implemented and intentionally paused. Stripe Checkout/webhook foundations and refund schema/service exist; admin refund API integration, refund webhook reconciliation, lifecycle hardening and Stripe CLI/end-to-end verification remain deferred.
+- Phase 10: reviews and product recommendations implemented; endpoint verification confirmed.
+- Phase 11: backend notifications, push subscription APIs, dedicated push delivery queue/worker and queued order emails implemented and manually verified. Frontend service worker/browser push UX remains deferred; real browser push delivery is not verified.
+- Phase 12: admin dashboard, sales analytics, inventory insights, transactional audit writes and admin audit-log API implemented; typecheck and endpoint verification confirmed.
+- **Next planned phase: Phase 13 — Backend hardening and performance.** Inspect `PROGRESS.md` and current source before selecting the next coherent task. Do not resume Phase 9 unless explicitly requested.
 
 Coupons, discounts and promotional pricing remain excluded. Automated tests remain deferred unless the user changes that preference.
 
 ## New-chat continuation prompt
 
-"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phase 9 (Stripe payments and webhooks) remains intentionally paused and incomplete; do not resume unless requested. Phase 10 reviews and product recommendations are implemented and endpoint verification was confirmed by the user. Phase 11 is in progress: in-app notification APIs and push-subscription APIs are implemented and verified; order notifications are persisted for order placement, customer cancellation and admin/staff status changes; a dedicated BullMQ push queue/worker processes one job per subscription with 3 attempts and exponential backoff. The user confirmed queue verification and backend typecheck passes. Payment notifications are out of scope. Frontend service worker/browser delivery UX is deferred. Next, inspect the existing SMTP email service and implement queued order email notifications. Real browser push delivery has not been end-to-end verified. There is no transactional outbox yet, so Redis enqueue failure can leave an in-app notification without a corresponding push job. Coupons, discounts and promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update existing documentation after coherent implementation batches."
+"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phases 10, 11 and 12 are implemented and manually verified as documented. Phase 11 includes in-app order notifications, a dedicated BullMQ push queue/worker and queued order emails for order placement, ADMIN/STAFF status updates, customer cancellation and ADMIN/STAFF cancellation. Frontend service worker/browser push UX remains deferred; do not claim real-browser push delivery is verified. Phase 12 includes ADMIN-only dashboard, sales analytics, inventory insights, transactional audit writes and a paginated/filterable admin audit-log API. No schema migration was required for Phases 11 or 12. Phase 9 Stripe/refund work remains intentionally paused and incomplete; do not resume unless requested. Next planned phase is Phase 13 — Backend hardening and performance; inspect the roadmap and source before choosing the next task. Coupons/discounts/promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update docs after coherent implementation batches."

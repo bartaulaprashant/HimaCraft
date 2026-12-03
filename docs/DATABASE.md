@@ -279,10 +279,31 @@ The payment model has a `refundedAmount` integer field defaulting to zero and a 
 - A refund request may remain pending when the provider outcome is uncertain; reconciliation is unfinished and this is one reason Phase 9 is paused.
 
 
+### AuditLog
+
+The existing `AuditLog` model is reused by Phase 12; no schema migration was required. Fields:
+- `id` (UUID primary key)
+- optional `userId`
+- `action` and `entity`
+- optional `entityId`
+- optional JSON `metadata`
+- optional `ipAddress`
+- `createdAt`
+- Optional relation to `User` with `onDelete: SetNull`
+- Indexes: `[userId, createdAt]` and `[entity, entityId]`
+
+Audit records are written in the same Prisma transaction as the associated business mutation. The user relation is optional because a user may later be deleted while the audit record remains.
+
 ### Phase 11 implementation notes
 
-- The existing `Notification` and `PushSubscription` models were reused; no Phase 11 migration was required for the implemented APIs, order event persistence or push queue.
+- The existing `Notification` and `PushSubscription` models were reused; no Phase 11 migration was required for notification APIs, order event persistence, push delivery or queued order emails.
 - `Notification` stores durable order notifications for order placement, customer cancellation and ADMIN/STAFF order-status updates.
-- `PushSubscription` stores the browser endpoint and encryption keys. Expired subscriptions are removed when the push provider returns HTTP 404 or 410.
+- `PushSubscription` stores the browser endpoint and encryption keys. Expired subscriptions are removed when the push provider returns HTTP 404/410.
 - Push delivery jobs store a subscription ID and payload in Redis; subscription endpoint/key material is read from PostgreSQL by the worker rather than copied into queue job data.
-- Email notification implementation is still pending. Do not add schema fields or migrations unless inspection of the existing SMTP flow and current models demonstrates a concrete requirement.
+- Queued order emails reuse the existing SMTP/Nodemailer integration and BullMQ infrastructure. No email-specific schema fields were needed.
+
+### Phase 12 implementation notes
+
+- Dashboard, sales analytics, inventory insights and audit-log APIs reuse existing domain data and the existing `AuditLog` model.
+- No Prisma schema migration was required for Phase 12.
+- Audit writes occur in the same database transaction as the mutation, preserving atomicity between the business change and its audit record.

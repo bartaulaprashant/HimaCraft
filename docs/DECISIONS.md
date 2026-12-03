@@ -174,7 +174,7 @@ Record durable technical decisions here. Add new decisions with a date, context,
 
 **Reason:** Complete the backend order-notification foundation without reopening the intentionally paused Phase 9 payment work or expanding into frontend implementation prematurely.
 
-**Consequences:** Do not add payment-related notification triggers during the remaining Phase 11 email work. Order email notifications remain to be implemented using the existing SMTP service and background jobs. Real browser push delivery cannot be end-to-end verified until the frontend service worker is added.
+**Consequences:** Do not add payment-related notification triggers during the remaining Phase 11 email work. Queued order emails use the existing SMTP service and BullMQ background processing for order placement, ADMIN/STAFF status updates, customer cancellation and ADMIN/STAFF cancellation. Payment-related emails remain excluded. Real browser push delivery cannot be end-to-end verified until the frontend service worker is added.
 
 ## D-026 — Per-subscription BullMQ push delivery
 
@@ -185,3 +185,24 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Reason:** Isolate failures so a retry for one browser subscription does not resend to other subscriptions that already succeeded. Avoid copying subscription endpoint/key material into Redis job payloads.
 
 **Consequences:** Push delivery is at-least-once for an individual subscription and can be retried. Enqueue failures are logged and do not fail the order operation. There is no transactional outbox yet; Redis failure after the order transaction can prevent a push job from being queued while the in-app notification remains saved. Revisit outbox reliability during backend hardening.
+
+
+## D-027 — Queue order email notifications
+
+**Date:** 2026-12-03
+
+**Decision:** Reuse the existing SMTP/Nodemailer integration and BullMQ infrastructure to send order emails asynchronously. The supported events are order placement, ADMIN/STAFF order-status updates, customer cancellation and ADMIN/STAFF cancellation. Payment success/failure/refund emails are excluded.
+
+**Reason:** Keep email delivery out of HTTP request lifecycles and reuse the existing provider integration and job infrastructure rather than introducing another delivery system.
+
+**Consequences:** Queue/worker behavior and the supported email scenarios were manually verified. No schema migration was required. Inspect the current worker/queue implementation before changing retry or concurrency policy.
+
+## D-028 — Transactional audit writes and ADMIN-only audit access
+
+**Date:** 2026-12-03
+
+**Decision:** Reuse the existing `AuditLog` model. Write audit entries inside the same Prisma transaction as each audited business mutation. Expose audit history through a read-only ADMIN-only API with pagination and filters.
+
+**Reason:** Ensure successful audited mutations and their audit records commit or roll back together, while restricting access to operational history.
+
+**Consequences:** Current audited actions include order status updates, inventory adjustments, product create/update/archive, category create/update/delete and artisan create/update/deactivate. No schema migration was required. Do not move audit writes outside the business transaction without an explicit consistency decision.

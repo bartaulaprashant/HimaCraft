@@ -1,5 +1,6 @@
 import { prisma } from "../../config/database.js";
 import type { DashboardQuery } from "./admin.validation.js";
+import type { AuditLogsQuery } from "./admin.validation.js";
 
 export async function getDashboardOverview(input: DashboardQuery) {
   const now = new Date();
@@ -383,5 +384,60 @@ export async function getInventoryInsights() {
       variantName: variant.name,
       productName: variant.product.name,
     })),
+  };
+}
+
+export async function getAuditLogs(input: AuditLogsQuery) {
+  const { page, limit, action, entity, userId, from, to } = input;
+
+  const where = {
+    ...(action ? { action } : {}),
+    ...(entity ? { entity } : {}),
+    ...(userId ? { userId } : {}),
+    ...(from || to
+      ? {
+          createdAt: {
+            ...(from ? { gte: new Date(from) } : {}),
+            ...(to ? { lte: new Date(to) } : {}),
+          },
+        }
+      : {}),
+  };
+
+  const [logs, total] = await Promise.all([
+    prisma.auditLog.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: [
+        { createdAt: "desc" },
+        { id: "desc" },
+      ],
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    }),
+
+    prisma.auditLog.count({ where }),
+  ]);
+
+  return {
+    logs,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      hasNextPage: page * limit < total,
+      hasPreviousPage: page > 1,
+    },
   };
 }

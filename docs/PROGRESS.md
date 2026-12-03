@@ -4,9 +4,9 @@
 
 ## Current position
 
-- **Current phase:** Phase 11 — Notifications and browser push.
-- **Current task:** Implement queued order email notifications using the existing SMTP service and BullMQ infrastructure.
-- **Last completed milestone:** Phase 10 — Reviews and product recommendations (implementation and endpoint verification confirmed).
+- **Current phase:** Phase 12 — Admin operations and analytics is verified complete.
+- **Current task:** Begin Phase 13 — Backend hardening and performance after inspecting the roadmap and current source.
+- **Last completed milestone:** Phase 12 — Admin dashboard, sales analytics, inventory insights and audit logging/API (typecheck and endpoints verified).
 - **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
@@ -28,8 +28,8 @@
 | 8 | Checkout, shipping and order lifecycle | Completed |
 | 9 | Payments and Stripe webhooks | In progress — paused / incomplete |
 | 10 | Reviews and product recommendations | Verified complete |
-| 11 | Notifications and browser push | In progress — order email notifications remain |
-| 12 | Admin operations and analytics | Not started |
+| 11 | Notifications and browser push | Verified complete — backend; browser service worker deferred |
+| 12 | Admin operations and analytics | Verified complete |
 | 13 | Backend hardening and performance | Not started |
 | 14 | Frontend implementation and integration | Not started |
 | 15 | Production deployment and CI/CD | Not started |
@@ -336,55 +336,82 @@ Allowed transitions:
 
 ## Phase 11 — Notifications and browser push
 
-<badge color="warning">In progress — email notifications remain</badge>
+<badge color="success">Verified complete — backend scope</badge>
 
 ### In-app notifications
 - [x] Authenticated notification listing with pagination and `unreadOnly` filtering.
-- [x] Mark an individual notification as read.
-- [x] Mark all notifications as read.
-- [x] Delete an individual notification.
-- [x] User ownership enforced for reads, updates and deletes.
-- [x] Trusted-origin protection applied to mutation routes.
-- [x] Order-placed notification persisted in the checkout transaction.
-- [x] Customer-cancellation notification persisted in the cancellation transaction.
-- [x] ADMIN/STAFF order-status notification persisted in the status-update transaction.
-- [x] User confirmed notification endpoints and order notification integration verification.
+- [x] Mark one notification read, mark all read and delete one notification.
+- [x] User ownership and trusted-origin protection on mutations.
+- [x] Persist order notifications transactionally for order placement, customer cancellation and ADMIN/STAFF order-status changes.
+- [x] User confirmed endpoint and event integration verification.
 
 ### Browser push backend
-- [x] VAPID environment configuration and `web-push` integration.
-- [x] Authenticated endpoint to retrieve the VAPID public key.
-- [x] Save/update push subscriptions.
-- [x] Remove the authenticated user's push subscription.
-- [x] Dedicated BullMQ `push` queue and worker.
-- [x] One queue job per push subscription, avoiding retrying successful sibling subscriptions when another subscription fails.
-- [x] Up to 3 attempts with exponential backoff starting at 5 seconds.
-- [x] Expired provider endpoints (404/410) are removed from PostgreSQL.
-- [x] Push queue and worker integrated into server startup/shutdown.
-- [x] User confirmed push-subscription endpoint verification, queue verification and backend TypeScript typecheck.
-- [ ] Real browser push delivery end-to-end (deferred until frontend service worker is implemented).
+- [x] VAPID configuration and authenticated public-key endpoint.
+- [x] Create/update and remove authenticated push subscriptions.
+- [x] Dedicated BullMQ `push` queue and worker; one job per subscription.
+- [x] 3 attempts with exponential backoff starting at 5 seconds; concurrency 5.
+- [x] Delete expired subscriptions when provider responds HTTP 404/410.
+- [x] Queue/worker startup and graceful shutdown integration.
+- [x] User confirmed endpoint and queue verification and backend TypeScript typecheck.
+- [ ] Frontend service worker, permission UX and real-browser push delivery (intentionally deferred).
 
-### Order push events and scope
-- [x] Order placed.
-- [x] Customer cancellation.
-- [x] ADMIN/STAFF order status changes.
-- [x] Push enqueue failure is logged without failing the order operation.
-- [x] Payment-related notifications are excluded from the current scope.
+### Queued order emails
+- [x] Reuse existing SMTP/Nodemailer service.
+- [x] Queue order-placed confirmation email.
+- [x] Queue ADMIN/STAFF order-status update email.
+- [x] Queue customer-cancellation email.
+- [x] Queue ADMIN/STAFF cancellation email.
+- [x] Queue/worker behavior and delivery manually verified by user.
+- [x] Backend TypeScript typecheck passed.
 
-### Remaining
-- [ ] Inspect and reuse the existing SMTP email service.
-- [ ] Implement queued order-placed email.
-- [ ] Implement queued order-status update email.
-- [ ] Implement queued customer-cancellation email.
-- [ ] Verify email queue/worker behavior and delivery.
-- [ ] Review notification retry and failure handling.
-- [ ] Complete Phase 11 documentation and handoff.
+### Scope and implementation notes
+- Payment success/failure/refund notifications and emails are excluded.
+- No Prisma schema migration was required.
+- Push enqueue failures are logged and do not fail order operations. There is no transactional outbox; Redis failure after the order transaction can leave a durable in-app notification without a queued push job.
+- Real browser push delivery is not verified until frontend service-worker integration exists.
 
-### Implementation notes
-- No Prisma schema migration was required for the Phase 11 work completed so far.
-- Frontend service worker, notification permission UX and browser-side push handling are intentionally deferred.
-- Real browser push delivery remains unverified until the frontend integration exists.
-- A transactional outbox has not been implemented. If Redis is unavailable after an order transaction commits, the in-app notification remains durable, but its push job may fail to enqueue. This is a known reliability limitation.
-- Payment failure/refund notifications are out of scope. Do not add them as part of the order notification flow.
+## Phase 12 — Admin operations and analytics
+
+<badge color="success">Verified complete</badge>
+
+### 12.1 Admin dashboard
+- [x] `GET /api/v1/admin/dashboard?period=30d` — ADMIN-only.
+- [x] Supports `7d`, `30d`, `90d`; default `30d`.
+- [x] Returns customer totals, product counts by status, order counts by status/period, revenue grouped by currency, inventory summary and latest five orders.
+- [x] Typecheck and endpoint verified by user.
+
+### 12.2 Sales analytics
+- [x] `GET /api/v1/admin/analytics/sales?period=30d` — ADMIN-only.
+- [x] Daily UTC order and revenue series, grouped by currency; zero-activity dates are filled.
+- [x] Includes gross, refunded and net revenue values.
+- [x] Uses Prisma raw SQL aggregation; typecheck and endpoint verified.
+
+### 12.3 Inventory insights
+- [x] `GET /api/v1/admin/inventory/insights` — ADMIN-only.
+- [x] Summary includes tracked variants, physical stock, reserved stock, available stock, out-of-stock variants and variants missing inventory records.
+- [x] Includes capped lists (20 each) of active variants for active products with no available stock and active variants missing an inventory record.
+- [x] No configurable low-stock threshold is implemented.
+- [x] Typecheck and endpoint verified.
+
+### 12.4 Audit logging
+- [x] Reused the existing `AuditLog` model; no migration required.
+- [x] Added shared helper at `apps/backend/src/shared/audit/audit-log.ts`.
+- [x] Audit writes occur inside the same Prisma transaction as the associated mutation.
+- [x] Audited order status updates, inventory adjustments, product create/update/archive, category create/update/delete and artisan create/update/deactivate actions.
+- [x] Records actor user ID, request IP and operation metadata without secrets.
+- [x] Audit records manually verified.
+
+### 12.5 Admin audit-log API
+- [x] `GET /api/v1/admin/audit-logs` — ADMIN-only and read-only.
+- [x] Pagination with page/limit and filters for action, entity, userId and from/to timestamps.
+- [x] Validates date range and returns pagination metadata plus basic optional actor details.
+- [x] Typecheck and endpoint verified.
+
+### Phase 12 verification
+- [x] Backend TypeScript typecheck passed.
+- [x] Relevant endpoints and audit records manually verified by user.
+- [x] No Prisma schema migration required.
+- [x] Documentation updated after verification.
 
 ## Verification policy
 
