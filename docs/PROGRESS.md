@@ -4,9 +4,9 @@
 
 ## Current position
 
-- **Current phase:** Phase 12 — Admin operations and analytics is verified complete.
-- **Current task:** Begin Phase 13 — Backend hardening and performance after inspecting the roadmap and current source.
-- **Last completed milestone:** Phase 12 — Admin dashboard, sales analytics, inventory insights and audit logging/API (typecheck and endpoints verified).
+- **Current phase:** Phase 13 — Backend hardening and performance; selected scope is implemented and manually verified.
+- **Current task:** Begin Phase 14 — Frontend implementation and API integration, working one functional module at a time.
+- **Last completed milestone:** Phase 13 — DB-level catalogue price sorting, graceful server/worker shutdown, background-worker reliability review and Redis caching for public category reads (typecheck and relevant endpoints verified).
 - **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
@@ -30,8 +30,8 @@
 | 10 | Reviews and product recommendations | Verified complete |
 | 11 | Notifications and browser push | Verified complete — backend; browser service worker deferred |
 | 12 | Admin operations and analytics | Verified complete |
-| 13 | Backend hardening and performance | Not started |
-| 14 | Frontend implementation and integration | Not started |
+| 13 | Backend hardening and performance | Selected scope complete; API security audit deferred |
+| 14 | Frontend implementation and integration | Next |
 | 15 | Production deployment and CI/CD | Not started |
 
 ## Phase 1 — Setup
@@ -412,6 +412,35 @@ Allowed transitions:
 - [x] Relevant endpoints and audit records manually verified by user.
 - [x] No Prisma schema migration required.
 - [x] Documentation updated after verification.
+
+
+## Phase 13 — Backend hardening and performance
+
+<badge color="success">Selected scope implemented and verified</badge>
+
+### Completed
+- [x] Move public catalogue price sorting into parameterized PostgreSQL query before pagination; preserve filters, deterministic ordering and pagination.
+- [x] Implement graceful HTTP server shutdown: stop accepting requests, drain active requests, close BullMQ workers/queues, then disconnect PostgreSQL and Redis; retain a bounded shutdown deadline and best-effort startup-failure cleanup.
+- [x] Review inventory, push and email queue/worker retry, concurrency, scheduler and failure behavior.
+- [x] Add reusable Redis JSON cache helper with TTL, versioned namespaces, graceful fallback to PostgreSQL on cache read/write/version errors, and logged invalidation failures.
+- [x] Cache public category list and category-by-slug reads for five minutes.
+- [x] Invalidate category cache after category mutations and product create/update/archive mutations because public category responses include product counts.
+- [x] User confirmed backend typecheck and relevant endpoint verification, including Redis-unavailable fallback.
+
+### Deliberately deferred / limitations
+- [ ] Full API security audit was intentionally stopped before completion. Do not describe the audit as complete or the API as fully security-audited. Follow-up areas include remaining route/controller/service review, push-subscription ownership, admin order access, upload content-signature validation, atomic ownership predicates, temporary admin-check route review and rate-limit review.
+- [ ] Transactional outbox is not implemented. Push/email queue submission remains best-effort after the database transaction; queue submission failure can leave the durable in-app notification without a corresponding push/email job.
+- [ ] Redis invalidation failure is logged and does not fail the API; an already populated category cache entry can remain until its five-minute TTL expires.
+- [ ] Product list/detail responses remain uncached because they include live inventory availability and have multiple inventory mutation paths.
+- [ ] No additional recommendation endpoint caching is planned at this time.
+- [ ] Automated tests remain deferred by user preference.
+
+### Phase 13 verification
+- [x] Backend TypeScript typecheck passed.
+- [x] DB-level price sorting behavior manually verified, including ascending/descending, pagination, minimum price and combined filters.
+- [x] Graceful shutdown manually verified with Ctrl+C and SIGTERM.
+- [x] Redis category cache endpoints and invalidation behavior verified by user.
+- [x] Redis-unavailable fallback verified by user.
 
 ## Verification policy
 

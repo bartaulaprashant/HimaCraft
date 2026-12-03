@@ -128,3 +128,22 @@ Append concise entries in reverse chronological order. Record meaningful changes
 - Backend scaffold created with Express, TypeScript and Prisma 7.
 - Docker Compose configured for PostgreSQL 17 and Redis 7.
 - Initial Prisma database connection issue was encountered and subsequently reported resolved by the user.
+
+
+## 2026-12-04 — Phase 13 selected backend hardening and Redis category cache
+
+- Replaced application-side product price sorting before pagination with a parameterized PostgreSQL query that selects ordered product IDs before fetching the page; existing filters and deterministic tie-breakers were preserved. User manually verified ascending/descending sorting, pagination, minimum price and combined filters.
+- Implemented graceful server shutdown: stop accepting HTTP requests and drain active requests, close workers and queues, then disconnect PostgreSQL/Redis. A bounded shutdown deadline and best-effort cleanup on startup failure are included. User verified Ctrl+C and SIGTERM shutdown.
+- Reviewed inventory, push and email queue/worker reliability. Kept current best-effort post-commit queue submission; transactional outbox remains deferred because queue submission failure after DB commit must not cause clients to retry a successfully committed order.
+- Added `src/shared/cache/redis-cache.ts` with JSON serialization, 300-second TTL, versioned namespaces, logged Redis errors and PostgreSQL fallback.
+- Cached `GET /api/v1/categories` and `GET /api/v1/categories/:slug`. Category create/update/delete and product create/update/archive invalidate the category namespace after successful DB commit because public category responses include product counts.
+- Product list/detail responses remain uncached because they include live inventory availability. User explicitly does not want further endpoint caching at this time.
+- User confirmed backend typecheck, endpoint/cache behavior, invalidation and Redis-unavailable fallback.
+- The remaining API security audit was intentionally deferred and is not complete. Automated tests remain deferred.
+
+## 2026-12-04 — Frontend implementation workflow agreed
+
+- Phase 14 will be implemented one functional module at a time rather than building the entire frontend shell first.
+- For each module: inspect existing backend endpoints and frontend conventions; implement the UI and its data/mutation integration; manually test the complete module flow against the API; fix frontend/backend issues; then proceed to the next module.
+- Keep explanations concise and implementation-focused. The user will ask for teaching/explanations when needed.
+- Preserve backend-first source inspection and do not assume endpoint contracts; use `docs/API.md` and current controllers/services as sources of truth.

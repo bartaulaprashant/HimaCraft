@@ -544,3 +544,14 @@ A tracking number is required when transitioning to `SHIPPED`. Confirming an ord
 ### Payment scope
 
 COD is the current checkout payment method and its initial payment status is `PENDING`. Stripe payment processing and webhook handling are Phase 9. Coupons, discounts and promotional pricing are not supported.
+
+
+## Redis cache behavior (Phase 13)
+
+The public category endpoints retain the same response envelope and API contract:
+- `GET /api/v1/categories`
+- `GET /api/v1/categories/:slug`
+
+Their service results are cached in Redis for 300 seconds. Cache failures fall back to PostgreSQL and do not intentionally fail these public reads. Successful category create/update/delete and product create/update/archive operations invalidate the category cache namespace after commit because category responses include product counts. This is an internal implementation detail; clients do not send cache headers or cache keys.
+
+Product list and detail endpoints are intentionally not cached because their responses include live stock availability.

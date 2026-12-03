@@ -285,6 +285,18 @@ Coupons, discounts and promotional pricing are excluded from the current project
 - `GET /api/v1/admin/audit-logs`: ADMIN-only, read-only, paginated/filterable audit-log listing. Filters include action, entity, userId and from/to timestamps; results include basic optional actor details.
 - User confirmed backend typecheck and endpoint verification. No Prisma schema migration was required for Phase 12.
 
+
+### Phase 13 — Backend hardening and performance — selected scope complete
+- Public catalogue price sorting is performed in parameterized PostgreSQL SQL before pagination.
+- `server.ts` shuts down gracefully: HTTP server drain, worker close, queue close, then database/Redis disconnect, with a bounded shutdown deadline and startup-failure cleanup.
+- Inventory, push and email queue/worker reliability was reviewed. Current best-effort post-commit queue submission remains; no transactional outbox exists.
+- Reusable Redis cache helper: `src/shared/cache/redis-cache.ts`. It provides JSON serialization, TTL, versioned cache namespaces and graceful DB fallback on Redis cache failures.
+- Public category list and category-by-slug endpoints are cached for 300 seconds. Category mutations and product create/update/archive increment the category cache version because category responses include product counts.
+- Product list/detail endpoints intentionally remain uncached because responses include live inventory availability and inventory changes through several transactional paths.
+- User confirmed typecheck, endpoint/cache verification, invalidation and Redis-unavailable fallback.
+- API security audit was intentionally deferred before completion. Do not claim it is complete. See `PROGRESS.md` for follow-up areas.
+- No further Redis caching endpoints are currently planned.
+
 ## Known environment
 
 - Project root: `~/Desktop/HimaCraft`.
@@ -318,10 +330,10 @@ For each batch:
 - Phase 10: reviews and product recommendations implemented; endpoint verification confirmed.
 - Phase 11: backend notifications, push subscription APIs, dedicated push delivery queue/worker and queued order emails implemented and manually verified. Frontend service worker/browser push UX remains deferred; real browser push delivery is not verified.
 - Phase 12: admin dashboard, sales analytics, inventory insights, transactional audit writes and admin audit-log API implemented; typecheck and endpoint verification confirmed.
-- **Next planned phase: Phase 13 — Backend hardening and performance.** Inspect `PROGRESS.md` and current source before selecting the next coherent task. Do not resume Phase 9 unless explicitly requested.
+- **Next planned phase: Phase 14 — Frontend implementation and API integration.** Build and verify one functional module at a time, integrating the corresponding existing backend endpoints and resolving backend/frontend issues before moving to the next module. Do not resume Phase 9 unless explicitly requested.
 
 Coupons, discounts and promotional pricing remain excluded. Automated tests remain deferred unless the user changes that preference.
 
 ## New-chat continuation prompt
 
-"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phases 10, 11 and 12 are implemented and manually verified as documented. Phase 11 includes in-app order notifications, a dedicated BullMQ push queue/worker and queued order emails for order placement, ADMIN/STAFF status updates, customer cancellation and ADMIN/STAFF cancellation. Frontend service worker/browser push UX remains deferred; do not claim real-browser push delivery is verified. Phase 12 includes ADMIN-only dashboard, sales analytics, inventory insights, transactional audit writes and a paginated/filterable admin audit-log API. No schema migration was required for Phases 11 or 12. Phase 9 Stripe/refund work remains intentionally paused and incomplete; do not resume unless requested. Next planned phase is Phase 13 — Backend hardening and performance; inspect the roadmap and source before choosing the next task. Coupons/discounts/promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update docs after coherent implementation batches."
+"Continue HimaCraft development. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/API.md` and `docs/DECISIONS.md`. Phases 10, 11 and 12 are implemented and manually verified as documented. Phase 13 selected scope is also implemented and verified: DB-level price sorting, graceful server/worker shutdown, queue reliability review and five-minute Redis caching for public category list/detail endpoints with versioned invalidation and DB fallback. Phase 11 includes in-app order notifications, a dedicated BullMQ push queue/worker and queued order emails for order placement, ADMIN/STAFF status updates, customer cancellation and ADMIN/STAFF cancellation. Frontend service worker/browser push UX remains deferred; do not claim real-browser push delivery is verified. Phase 12 includes ADMIN-only dashboard, sales analytics, inventory insights, transactional audit writes and a paginated/filterable admin audit-log API. No schema migration was required for Phases 11 or 12. Phase 9 Stripe/refund work remains intentionally paused and incomplete; do not resume unless requested. Phase 13 selected hardening/performance scope is complete as documented; the remaining API security audit and transactional outbox are deferred. Next planned phase is Phase 14 — frontend implementation and API integration, delivered module by module with endpoint verification. Coupons/discounts/promotional pricing are excluded. Keep explanations concise, implement backend-first, defer automated tests unless requested, and update docs after coherent implementation batches."

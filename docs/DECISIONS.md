@@ -206,3 +206,20 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Reason:** Ensure successful audited mutations and their audit records commit or roll back together, while restricting access to operational history.
 
 **Consequences:** Current audited actions include order status updates, inventory adjustments, product create/update/archive, category create/update/delete and artisan create/update/deactivate. No schema migration was required. Do not move audit writes outside the business transaction without an explicit consistency decision.
+
+
+## D-029 — Cache only stable public category reads initially
+
+**Decision:** Add Redis application caching only for public category list and category-by-slug reads, using a five-minute TTL and a versioned namespace. Do not cache product list/detail responses or add further cache targets unless explicitly planned.
+
+**Reason:** Category responses are useful read-heavy data and can be invalidated after category and product mutations. Product catalogue responses include live inventory availability and inventory changes through multiple transaction paths; caching them without a complete consistency strategy risks showing customers stale stock.
+
+**Consequences:** Cache failures fall back to PostgreSQL. Category mutations and product create/update/archive mutations increment the category cache version after successful commit. If invalidation fails, stale values may remain until TTL expiry. PostgreSQL remains the source of truth; no database schema change is required.
+
+## D-030 — Defer transactional outbox and remaining API security audit
+
+**Decision:** Keep current best-effort post-commit push/email enqueue behavior and defer transactional outbox implementation. The Phase 13 API security audit was intentionally stopped and is deferred, not completed.
+
+**Reason:** The user chose to avoid expanding the current hardening batch and proceed after implementing a limited Redis cache target.
+
+**Consequences:** Queue submission failure can leave an in-app notification persisted without its push/email job. Remaining security review areas must be revisited before describing the API as fully audited or production-hardened.

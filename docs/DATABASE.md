@@ -307,3 +307,14 @@ Audit records are written in the same Prisma transaction as the associated busin
 - Dashboard, sales analytics, inventory insights and audit-log APIs reuse existing domain data and the existing `AuditLog` model.
 - No Prisma schema migration was required for Phase 12.
 - Audit writes occur in the same database transaction as the mutation, preserving atomicity between the business change and its audit record.
+
+
+## Redis cache notes (Phase 13)
+
+Redis is not a durable source of business data. The current application cache stores JSON representations of public category reads only:
+- Public category list, including parent and product-count fields.
+- Public category detail by slug, including parent, active children and product count.
+
+Entries have a 300-second TTL and use a versioned `categories` namespace. Category create/update/delete and product create/update/archive mutations increment the namespace version after their database transaction commits. Cache failures fall back to PostgreSQL; failed invalidation is logged and stale values can persist only until their TTL expires. No Prisma model or migration is involved.
+
+Product list/detail responses are not cached because they include live inventory quantity/reserved information. No additional endpoint caching is currently planned.

@@ -170,6 +170,26 @@ reservation expiry logic inside HTTP controllers or the worker.
 - Cloudinary cleanup is best-effort. Failed cleanup can leave orphaned assets.
 - Catalogue price sorting currently loads matching products and sorts in application code before pagination. This is correct for the current implementation but should be optimized before the catalogue grows significantly.
 
+
+## Redis application cache (Phase 13)
+
+- Redis remains an auxiliary cache/coordination layer; PostgreSQL remains the source of truth.
+- Shared helper: `apps/backend/src/shared/cache/redis-cache.ts`.
+- Cache values are JSON serialized and stored with a 300-second TTL.
+- Cache keys use a namespace version (`cache:version:<namespace>`). Invalidating a namespace increments its version, so subsequent reads use a new keyspace without scanning/deleting old keys.
+- Cache reads, version lookups and writes fail open: cache errors are logged and the request falls back to PostgreSQL. A loader/database error still propagates normally.
+- The `categories` namespace caches public category list and category-by-slug responses. Category create/update/delete and product create/update/archive invalidate this namespace because category results include product counts.
+- Invalidation is invoked after successful database transactions, not inside them.
+- If invalidation fails while Redis is reachable poorly/unavailable, an old cached value may remain until its 300-second TTL expires.
+- Product catalogue list/detail responses are deliberately not cached because they include inventory availability and stock changes occur through checkout reservations, payment confirmation, cancellation, expiry and manual adjustment.
+- No further endpoint caching is currently planned.
+
+## Phase 13 operational hardening
+
+- Graceful shutdown stops accepting HTTP requests and drains active requests before closing workers and queues, then disconnects PostgreSQL and Redis.
+- Worker reliability review retained the existing best-effort queue producer behavior. There is no transactional outbox; a post-commit enqueue failure can leave an in-app notification without a push/email job.
+- The remaining API security audit was intentionally deferred and is not considered complete.
+
 ## Security principles
 
 - Validate all external input.

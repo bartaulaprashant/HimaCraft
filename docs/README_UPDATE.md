@@ -1,23 +1,26 @@
-# HimaCraft documentation update — 2026-12-03
+# HimaCraft documentation update — 2026-12-04
 
-This documentation snapshot updates the existing files under `docs/` after completion of Phases 11 and 12:
+This update revises the existing documentation files under `docs/` following the selected Phase 13 backend hardening/performance work and the Phase 14 frontend workflow decision.
 
+Updated files:
 - `AI_CONTEXT.md`
 - `PROGRESS.md`
 - `ARCHITECTURE.md`
 - `DATABASE.md`
+- `API.md`
 - `DECISIONS.md`
 - `DEVELOPMENT_LOG.md`
-- `API.md`
+- `README_UPDATE.md`
 
 ## Current status
 
-- Phase 11 backend notifications are complete: in-app order notifications, push-subscription APIs, a dedicated BullMQ push queue/worker and queued order emails.
-- Queued order emails cover order placement, ADMIN/STAFF order-status updates, customer cancellation and ADMIN/STAFF cancellation.
-- Frontend service worker, permission UX and real-browser push delivery remain deferred. Payment notifications/emails remain out of scope.
-- Phase 12 admin dashboard, sales analytics, inventory insights, transactional audit logging and ADMIN-only audit-log API are implemented and manually verified.
-- No Prisma schema migration was required for Phases 11 or 12.
-- Phase 9 Stripe/refund work remains intentionally paused and incomplete.
-- Next planned phase: Phase 13 — Backend hardening and performance. Inspect the roadmap and source before choosing the next implementation batch.
-
-The documentation records user-confirmed backend typecheck and endpoint/queue/audit verification. It does not claim real-browser push delivery or Phase 9 payment/refund end-to-end verification.
+- Phase 13 selected scope is implemented and manually verified: DB-level catalogue price sorting, graceful HTTP/worker shutdown, background-worker reliability review and Redis caching for public category list/detail reads.
+- Redis category caching uses a 300-second TTL and versioned invalidation. Category and product mutations invalidate after commit. Redis cache failures fall back to PostgreSQL.
+- Product list/detail endpoints remain uncached because they include live inventory availability. No further endpoint caching is planned at this time.
+- The API security audit was intentionally deferred before completion. Do not claim it is complete.
+- A transactional outbox is not implemented. Push/email queue submission remains best-effort after DB commit; enqueue failures can leave in-app notifications without corresponding push/email jobs.
+- Phase 9 Stripe/refund work remains paused and incomplete.
+- Automated tests remain deferred. Phase 6 endpoint verification was skipped; Phase 7 endpoint verification remains unconfirmed.
+- Phase 14 is next. Frontend work will proceed module by module: implement a functional area, integrate its relevant backend endpoints, manually test the complete flow, fix issues, then proceed to the next module. The user prefers concise implementation guidance and will request explanations when needed.
+- Frontend service-worker/browser push UX remains deferred until its own module is planned.
+- Deployment and CI/CD remain Phase 15.
