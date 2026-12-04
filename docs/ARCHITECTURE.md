@@ -35,6 +35,28 @@ React + TypeScript browser application
 - `packages/shared`: genuinely shared types, schemas or constants. Avoid coupling it to server-only code.
 - `docs`: project context, progress, architecture, database, API, decisions and development history.
 
+## Frontend architecture (Phase 14)
+
+The frontend is a React + TypeScript single-page application in `apps/frontend`, organized by application infrastructure and business features.
+
+- `app/providers/app-providers.tsx` owns the TanStack Query provider and shared query defaults.
+- `app/router/index.tsx` defines routes through React Router.
+- `features/auth` owns authentication API functions, Zod schemas, types, React Query mutations/session hooks, shared auth layout and login/register/forgot/reset pages.
+- `features/home` currently contains a temporary home/session-verification page; it is not yet the final storefront.
+- `lib/api/client.ts` owns the Axios instance and credentialed API transport; `lib/api/errors.ts` normalizes API errors.
+- Tailwind CSS v4 is integrated through the Vite plugin. Framer Motion and GSAP are installed for later interaction/animation work; no claim is made that the full motion system is implemented.
+
+### Browser authentication/session flow
+
+- The frontend sends credentialed requests (`withCredentials: true`) to the `/api/v1` API. The browser stores and sends the backend's HTTP-only `hc_access` and `hc_refresh` cookies; JavaScript must not read or persist token values.
+- `useSession` uses the React Query key `['auth', 'current-user']` and `GET /auth/me` to restore the session on application startup/reload.
+- The Axios response interceptor attempts `/auth/refresh` for eligible 401 responses, deduplicates concurrent refresh attempts and retries the original request.
+- Login and registration place the returned user in the session cache. Successful logout clears the session cache.
+- Login remains accessible while authenticated to permit account switching. A successful login replaces the current cookie session; a failed login must not clear the existing session.
+- The Vite dev server uses `http://localhost:5173`, matching the configured backend frontend origin for CORS and trusted-origin validation. The API base URL is configured with `VITE_API_BASE_URL`; frontend-exposed env variables must never contain secrets.
+
+Protected route and role-based route guards are not implemented yet. Backend authorization remains authoritative regardless of frontend route visibility.
+
 ## Backend module conventions
 
 A business module should own its routes, controller, service and validation schemas where appropriate. Shared cross-cutting code belongs in common locations such as config, middleware, utilities and infrastructure.

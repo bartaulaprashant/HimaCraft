@@ -4,6 +4,8 @@ import { LoginPage } from '../../features/auth/pages/login-page'
 import { RegisterPage } from '../../features/auth/pages/register-page'
 import { ForgotPasswordPage } from '../../features/auth/pages/forgot-password.page'
 import { ResetPasswordPage } from '../../features/auth/pages/reset-password.page'
+import { ChangePasswordPage } from '../../features/auth/pages/change-password.page'
+import { GuestOnly, RequireAuth } from './route-guards'
 
 export const router = createBrowserRouter([
   {
@@ -12,11 +14,19 @@ export const router = createBrowserRouter([
   },
   {
     path: '/login',
-    element: <LoginPage />,
+    element: (
+      <GuestOnly>
+        <LoginPage />
+      </GuestOnly>
+    ),
   },
   {
     path: '/register',
-    element: <RegisterPage />,
+    element: (
+      <GuestOnly>
+        <RegisterPage />
+      </GuestOnly>
+    ),
   },
   {
     path: '/forgot-password',
@@ -25,5 +35,13 @@ export const router = createBrowserRouter([
   {
     path: '/reset-password',
     element: <ResetPasswordPage />,
+  },
+  {
+    path: '/change-password',
+    element: (
+      <RequireAuth>
+        <ChangePasswordPage />
+      </RequireAuth>
+    ),
   },
 ])

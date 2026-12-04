@@ -1,26 +1,38 @@
 # HimaCraft documentation update — 2026-12-04
 
-This update revises the existing documentation files under `docs/` following the selected Phase 13 backend hardening/performance work and the Phase 14 frontend workflow decision.
+This update records the current Phase 14 frontend implementation and handoff state in the existing documentation set.
 
 Updated files:
 - `AI_CONTEXT.md`
 - `PROGRESS.md`
 - `ARCHITECTURE.md`
-- `DATABASE.md`
-- `API.md`
-- `DECISIONS.md`
 - `DEVELOPMENT_LOG.md`
 - `README_UPDATE.md`
 
-## Current status
+Unchanged by this frontend-only update:
+- `API.md` — no backend API contract changed.
+- `DATABASE.md` — no Prisma schema or database change.
+- `DECISIONS.md` — no new durable architecture decision was introduced; the agreed module-by-module workflow is recorded in progress/context/log documentation.
 
-- Phase 13 selected scope is implemented and manually verified: DB-level catalogue price sorting, graceful HTTP/worker shutdown, background-worker reliability review and Redis caching for public category list/detail reads.
-- Redis category caching uses a 300-second TTL and versioned invalidation. Category and product mutations invalidate after commit. Redis cache failures fall back to PostgreSQL.
-- Product list/detail endpoints remain uncached because they include live inventory availability. No further endpoint caching is planned at this time.
-- The API security audit was intentionally deferred before completion. Do not claim it is complete.
-- A transactional outbox is not implemented. Push/email queue submission remains best-effort after DB commit; enqueue failures can leave in-app notifications without corresponding push/email jobs.
-- Phase 9 Stripe/refund work remains paused and incomplete.
-- Automated tests remain deferred. Phase 6 endpoint verification was skipped; Phase 7 endpoint verification remains unconfirmed.
-- Phase 14 is next. Frontend work will proceed module by module: implement a functional area, integrate its relevant backend endpoints, manually test the complete flow, fix issues, then proceed to the next module. The user prefers concise implementation guidance and will request explanations when needed.
-- Frontend service-worker/browser push UX remains deferred until its own module is planned.
-- Deployment and CI/CD remain Phase 15.
+## Phase 14 status
+
+Implemented and manually verified by the user:
+- Frontend foundation: React/TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Axios, Zod and shared providers.
+- Credentialed API client with HTTP-only cookie session handling and deduplicated refresh/retry behavior.
+- Login and registration pages.
+- Application session restoration through `/auth/me`, session cache updates and logout.
+- Forgot-password and reset-password pages.
+- Temporary home page for checking authenticated/unauthenticated state.
+- Frontend lint and production build passed for the implemented batches; user confirmed relevant browser/API endpoint flows.
+
+## Current limitations / next work
+
+- Change-password page is not implemented; its API function and mutation hook already exist.
+- Protected routes and role-based route guards are not implemented. Backend authorization remains authoritative.
+- Customer profile/address UI and all remaining storefront, catalogue, cart, wishlist, checkout, order and admin UI remain pending.
+- Browser service worker and push-notification UX remain deferred.
+- The home page is a temporary verification placeholder, not the finished storefront.
+- Automated tests remain deferred by user preference.
+- Phase 9 Stripe/refund work remains paused and incomplete. Phase 13 API security audit and transactional outbox remain deferred.
+
+Continue Phase 14 one functional module at a time, inspecting the existing backend contract, implementing the UI/integration, running frontend lint/build and manually verifying the relevant endpoints before moving on. Immediate next work: change-password UI and protected/role-based routes, followed by customer profile/address UI.

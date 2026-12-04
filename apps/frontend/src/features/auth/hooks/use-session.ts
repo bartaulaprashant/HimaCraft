@@ -7,9 +7,15 @@ export const SESSION_QUERY_KEY = ['auth', 'current-user'] as const
 
 export function useSession() {
   const query = useQuery({
-    queryKey: SESSION_QUERY_KEY,
-    queryFn: getCurrentUser,
-  })
+  queryKey: SESSION_QUERY_KEY,
+  queryFn: getCurrentUser,
+
+  retry: false,
+  retryOnMount: false,
+
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+})
 
   let status: 'checking' | 'authenticated' | 'unauthenticated' | 'error'
 

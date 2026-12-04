@@ -1,52 +1,69 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import { ApiError } from '../../../lib/api/errors'
-import { useLogin } from '../hooks/use-auth'
-import { loginSchema } from '../schemas/auth.schemas'
-import { AuthLayout } from '../components/auth-layout'
+import { useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { ApiError } from "../../../lib/api/errors";
+import { useLogin } from "../hooks/use-auth";
+import { loginSchema } from "../schemas/auth.schemas";
+import { AuthLayout } from "../components/auth-layout";
 
 export function LoginPage() {
-  const navigate = useNavigate()
-  const loginMutation = useLogin()
+  const navigate = useNavigate();
+  const loginMutation = useLogin();
+  const location = useLocation();
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const redirectTo = (
+    location.state as {
+      from?: {
+        pathname?: string;
+        search?: string;
+        hash?: string;
+      };
+    } | null
+  )?.from;
+
+  const destination =
+    redirectTo?.pathname?.startsWith("/") &&
+    !redirectTo.pathname.startsWith("//")
+      ? `${redirectTo.pathname}${redirectTo.search ?? ""}${redirectTo.hash ?? ""}`
+      : "/";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string>
-  >({})
+  >({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setValidationErrors({})
+    event.preventDefault();
+    setValidationErrors({});
 
-    const result = loginSchema.safeParse({ email, password })
+    const result = loginSchema.safeParse({ email, password });
 
     if (!result.success) {
-      const errors: Record<string, string> = {}
+      const errors: Record<string, string> = {};
 
       for (const issue of result.error.issues) {
-        const field = String(issue.path[0])
-        errors[field] ??= issue.message
+        const field = String(issue.path[0]);
+        errors[field] ??= issue.message;
       }
 
-      setValidationErrors(errors)
-      return
+      setValidationErrors(errors);
+      return;
     }
 
     loginMutation.mutate(result.data, {
-      onSuccess: () => navigate('/', { replace: true }),
-    })
+      onSuccess: () => navigate(destination, { replace: true }),
+    });
   }
 
-  const apiError = loginMutation.error
+  const apiError = loginMutation.error;
   const errorMessage =
     apiError instanceof ApiError
       ? apiError.message
       : apiError instanceof Error
         ? apiError.message
-        : null
+        : null;
 
   return (
     <AuthLayout
@@ -96,7 +113,7 @@ export function LoginPage() {
           <div className="relative">
             <input
               id="password"
-              type={showPassword ? 'text' : 'password'}
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -106,7 +123,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               className="absolute inset-y-0 right-0 flex items-center px-4 text-stone-500 hover:text-stone-800"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -137,12 +154,12 @@ export function LoginPage() {
           {loginMutation.isPending && (
             <LoaderCircle size={17} className="animate-spin" />
           )}
-          {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
+          {loginMutation.isPending ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
       <p className="mt-8 text-center text-sm text-stone-600">
-        Don't have an account?{' '}
+        Don't have an account?{" "}
         <Link
           to="/register"
           className="font-semibold text-amber-800 hover:text-amber-950"
@@ -151,5 +168,5 @@ export function LoginPage() {
         </Link>
       </p>
     </AuthLayout>
-  )
+  );
 }

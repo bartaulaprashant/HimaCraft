@@ -4,9 +4,9 @@
 
 ## Current position
 
-- **Current phase:** Phase 13 — Backend hardening and performance; selected scope is implemented and manually verified.
-- **Current task:** Begin Phase 14 — Frontend implementation and API integration, working one functional module at a time.
-- **Last completed milestone:** Phase 13 — DB-level catalogue price sorting, graceful server/worker shutdown, background-worker reliability review and Redis caching for public category reads (typecheck and relevant endpoints verified).
+- **Current phase:** Phase 14 — Frontend implementation and API integration (in progress).
+- **Current task:** Complete the authentication frontend module, then proceed to customer profile and address management.
+- **Last completed milestone:** Phase 14 authentication frontend: frontend foundation, login, registration, session restoration, logout, forgot-password and reset-password pages; lint/build and relevant browser/API flows confirmed by the user.
 - **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
@@ -31,7 +31,7 @@
 | 11 | Notifications and browser push | Verified complete — backend; browser service worker deferred |
 | 12 | Admin operations and analytics | Verified complete |
 | 13 | Backend hardening and performance | Selected scope complete; API security audit deferred |
-| 14 | Frontend implementation and integration | Next |
+| 14 | Frontend implementation and integration | In progress — authentication frontend implemented and manually verified; account-management UI remains |
 | 15 | Production deployment and CI/CD | Not started |
 
 ## Phase 1 — Setup
@@ -441,6 +441,82 @@ Allowed transitions:
 - [x] Graceful shutdown manually verified with Ctrl+C and SIGTERM.
 - [x] Redis category cache endpoints and invalidation behavior verified by user.
 - [x] Redis-unavailable fallback verified by user.
+
+## Phase 14 — Frontend implementation and API integration
+
+<badge color="warning">In progress</badge>
+
+### 14.1 Frontend foundation
+- [x] React 19 + TypeScript frontend workspace retained and configured with Vite.
+- [x] Tailwind CSS v4 integrated through the Vite plugin.
+- [x] React Router configured with a browser router.
+- [x] TanStack Query provider configured (60-second stale time, one retry, refetch on window focus, no mutation retries).
+- [x] Axios API client configured with `VITE_API_BASE_URL`, JSON headers and `withCredentials: true`.
+- [x] Axios 401 response handling attempts a cookie-based session refresh and retries the original request; concurrent refresh attempts are deduplicated.
+- [x] Frontend `.env.example` and local `.env.local` API-base-url configuration added. Do not commit `.env.local`.
+- [x] Frontend lint and production build passed after the foundation and authentication-page batches.
+
+### 14.2 Authentication frontend
+- [x] Shared `AuthLayout` for authentication pages.
+- [x] Login page with Zod validation, password visibility toggle, pending/error states and redirect after success.
+- [x] Registration page with first/last name, email, optional phone, password and confirmation validation.
+- [x] Forgot-password page connected to `POST /api/v1/auth/forgot-password`.
+- [x] Reset-password page connected to `POST /api/v1/auth/reset-password`, including six-digit OTP and password-confirmation validation.
+- [x] Session query using `GET /api/v1/auth/me`, started at the application router level and shared through the React Query cache.
+- [x] Login and registration populate the session cache; logout clears it after successful API logout.
+- [x] Home placeholder displays session state, signed-in user details and logout action.
+- [x] Browser-managed HTTP-only cookies are used; access/refresh tokens are not stored in localStorage or sessionStorage.
+- [x] User confirmed login, registration, reload/session restoration, logout, forgot-password and reset-password flows and corresponding endpoints work.
+- [x] Frontend lint and production build passed for the implemented authentication batches.
+
+### Current frontend structure (implemented files)
+```text
+apps/frontend/src/
+├── app/
+│   ├── providers/app-providers.tsx
+│   └── router/index.tsx
+├── features/
+│   ├── auth/
+│   │   ├── api/auth.api.ts
+│   │   ├── components/auth-layout.tsx
+│   │   ├── hooks/use-auth.ts
+│   │   ├── hooks/use-session.ts
+│   │   ├── pages/
+│   │   │   ├── login-page.tsx
+│   │   │   ├── register-page.tsx
+│   │   │   ├── forgot-password-page.tsx
+│   │   │   └── reset-password-page.tsx
+│   │   ├── schemas/auth.schemas.ts
+│   │   └── types/auth.types.ts
+│   └── home/pages/home-page.tsx
+├── lib/api/client.ts
+├── lib/api/errors.ts
+├── App.tsx
+├── index.css
+├── main.tsx
+└── vite-env.d.ts
+```
+
+Other frontend assets and the Vite configuration remain in their existing locations. The source tree above lists the feature files relevant to the implemented foundation/authentication scope.
+
+### Not yet implemented in the frontend
+- [ ] Change-password page (backend endpoint, API function and mutation hook already exist).
+- [ ] Protected route component and role-based route guards (`CUSTOMER`, `STAFF`, `ADMIN`).
+- [ ] Customer profile and address UI.
+- [ ] Storefront shell, category/product catalogue and product detail pages.
+- [ ] Wishlist and cart UI.
+- [ ] Checkout, order history/detail and order-management UI.
+- [ ] Admin dashboard and administration interfaces.
+- [ ] Browser service worker, permission UX and push-notification client integration.
+- [ ] Final responsive/animation polish and end-to-end frontend review.
+
+### Phase 14 implementation rules
+- Build one functional module at a time; inspect the existing backend contract and current frontend source before implementation.
+- Integrate and manually verify the corresponding endpoints as part of each module before moving on.
+- Use `npm run lint -w frontend` and `npm run build -w frontend` for frontend quality checks.
+- Automated tests remain deferred by user preference.
+- Do not store authentication tokens in browser-accessible storage. Use HTTP-only cookies and credentialed API requests.
+- Keep the login route accessible while already authenticated; successful login with another account replaces the current browser session, while a failed attempt should not clear the existing session.
 
 ## Verification policy
 

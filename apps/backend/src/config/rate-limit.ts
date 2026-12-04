@@ -54,8 +54,8 @@ export const loginRateLimiter = createRateLimiter({
 
 export const refreshRateLimiter = createRateLimiter({
   prefix: "himacraft:rate-limit:refresh:",
-  windowMs: 15 * 60 * 1000,
-  limit: 30,
+  windowMs: 5 * 60 * 1000,
+  limit: 60,
   message: "Too many session refresh attempts. Please try again later.",
 });
 export const forgotPasswordRateLimiter = createRateLimiter({

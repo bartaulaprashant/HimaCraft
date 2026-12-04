@@ -1,5 +1,18 @@
 # HimaCraft — Development Log
 
+## 2026-12-04 — Phase 14 frontend foundation and authentication flows
+
+- Configured the React/TypeScript frontend with Vite, Tailwind CSS v4, React Router, TanStack Query, Axios, Zod and Lucide React; Framer Motion and GSAP are installed for later UI work.
+- Added shared app providers, browser router, API base URL environment configuration and credentialed Axios client. The Axios response interceptor performs deduplicated cookie-based session refresh for eligible 401 responses and retries the original request.
+- Implemented the reusable authentication layout and login/registration pages with Zod validation, pending/error states and password visibility controls.
+- Implemented forgot-password and reset-password pages using the existing backend endpoints and API hooks; reset form validates the six-digit OTP and password confirmation.
+- Added application-level session bootstrap using `GET /auth/me`, shared React Query session state, login/register cache updates, logout cache clearing and a temporary home page showing the current user/session state.
+- Browser authentication uses HTTP-only cookies with Axios `withCredentials`; no JWT is stored in localStorage/sessionStorage. Vite is pinned to `localhost:5173` to match the backend trusted frontend origin.
+- User confirmed frontend lint/build and manual browser/API flows for registration, login, session restoration after reload, logout, forgot-password and reset-password.
+- Change-password page, protected/role-based routes, customer profile/address UI and remaining storefront features are not yet implemented. Existing change-password API function and mutation hook are available for the next auth batch.
+- No backend API contract or Prisma schema changes were made in this frontend batch. Automated tests remain deferred.
+
+
 ## 2026-12-03 — Phase 12 admin operations and analytics
 
 - Implemented ADMIN-only dashboard endpoint `GET /api/v1/admin/dashboard` with validated `7d`, `30d` and `90d` periods; returns customer, product, order, revenue-by-currency and inventory summaries plus the latest five orders.
