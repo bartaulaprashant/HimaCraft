@@ -1,19 +1,17 @@
-import { createBrowserRouter } from 'react-router-dom'
-import { HomePage } from '../../features/home/pages/home-page'
-import { LoginPage } from '../../features/auth/pages/login-page'
-import { RegisterPage } from '../../features/auth/pages/register-page'
-import { ForgotPasswordPage } from '../../features/auth/pages/forgot-password.page'
-import { ResetPasswordPage } from '../../features/auth/pages/reset-password.page'
-import { ChangePasswordPage } from '../../features/auth/pages/change-password.page'
-import { GuestOnly, RequireAuth } from './route-guards'
+import { createBrowserRouter } from "react-router-dom";
+import { HomePage } from "../../features/home/pages/home-page";
+import { LoginPage } from "../../features/auth/pages/login-page";
+import { RegisterPage } from "../../features/auth/pages/register-page";
+import { ForgotPasswordPage } from "../../features/auth/pages/forgot-password.page";
+import { ResetPasswordPage } from "../../features/auth/pages/reset-password.page";
+import { ChangePasswordPage } from "../../features/auth/pages/change-password.page";
+import { ProfilePage } from "../../features/customer/pages/profile-page";
+import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
+  { path: "/", element: <HomePage /> },
   {
-    path: '/',
-    element: <HomePage />,
-  },
-  {
-    path: '/login',
+    path: "/login",
     element: (
       <GuestOnly>
         <LoginPage />
@@ -21,27 +19,29 @@ export const router = createBrowserRouter([
     ),
   },
   {
-    path: '/register',
+    path: "/register",
     element: (
       <GuestOnly>
         <RegisterPage />
       </GuestOnly>
     ),
   },
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   {
-    path: '/forgot-password',
-    element: <ForgotPasswordPage />,
-  },
-  {
-    path: '/reset-password',
-    element: <ResetPasswordPage />,
-  },
-  {
-    path: '/change-password',
+    path: "/change-password",
     element: (
       <RequireAuth>
         <ChangePasswordPage />
       </RequireAuth>
     ),
   },
-])
+  {
+    path: "/profile",
+    element: (
+      <RequireAuth>
+        <ProfilePage />
+      </RequireAuth>
+    ),
+  },
+]);
