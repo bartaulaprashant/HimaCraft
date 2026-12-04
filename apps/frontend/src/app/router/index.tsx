@@ -6,6 +6,7 @@ import { ForgotPasswordPage } from "../../features/auth/pages/forgot-password.pa
 import { ResetPasswordPage } from "../../features/auth/pages/reset-password.page";
 import { ChangePasswordPage } from "../../features/auth/pages/change-password.page";
 import { ProfilePage } from "../../features/customer/pages/profile-page";
+import { AddressesPage } from "../../features/customer/pages/address-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -41,6 +42,14 @@ export const router = createBrowserRouter([
     element: (
       <RequireAuth>
         <ProfilePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/addresses",
+    element: (
+      <RequireAuth>
+        <AddressesPage />
       </RequireAuth>
     ),
   },

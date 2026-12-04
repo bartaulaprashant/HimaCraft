@@ -1,67 +1,62 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { updateProfileSchema } from '../schemas/customer.schemas'
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { updateProfileSchema } from "../schemas/customer.schemas";
 import {
   useCustomerProfile,
   useUpdateCustomerProfile,
-} from '../hooks/use-customer-profile'
-import type { CustomerProfile } from '../types/customer.types'
+} from "../hooks/use-customer-profile";
+import type { CustomerProfile } from "../types/customer.types";
 
 interface ProfileFormProps {
-  profile: CustomerProfile
+  profile: CustomerProfile;
 }
 
 interface ProfileFormValues {
-  firstName: string
-  lastName: string
-  phone: string
+  firstName: string;
+  lastName: string;
+  phone: string;
 }
 
 function ProfileForm({ profile }: ProfileFormProps) {
   const [values, setValues] = useState<ProfileFormValues>({
     firstName: profile.firstName,
     lastName: profile.lastName,
-    phone: profile.phone ?? '',
-  })
+    phone: profile.phone ?? "",
+  });
 
-  const [validationError, setValidationError] = useState<string | null>(
-    null,
-  )
+  const [validationError, setValidationError] = useState<string | null>(null);
 
-  const updateMutation = useUpdateCustomerProfile()
+  const updateMutation = useUpdateCustomerProfile();
 
   useEffect(() => {
     setValues({
       firstName: profile.firstName,
       lastName: profile.lastName,
-      phone: profile.phone ?? '',
-    })
-  }, [profile])
+      phone: profile.phone ?? "",
+    });
+  }, [profile]);
 
-  function handleChange(
-    field: keyof ProfileFormValues,
-    value: string,
-  ) {
+  function handleChange(field: keyof ProfileFormValues, value: string) {
     setValues((current) => ({
       ...current,
       [field]: value,
-    }))
+    }));
 
-    setValidationError(null)
+    setValidationError(null);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setValidationError(null)
+    event.preventDefault();
+    setValidationError(null);
 
-    const result = updateProfileSchema.safeParse(values)
+    const result = updateProfileSchema.safeParse(values);
 
     if (!result.success) {
-      setValidationError(result.error.issues[0]?.message ?? 'Invalid input')
-      return
+      setValidationError(result.error.issues[0]?.message ?? "Invalid input");
+      return;
     }
 
-    updateMutation.mutate(result.data)
+    updateMutation.mutate(result.data);
   }
 
   return (
@@ -83,9 +78,7 @@ function ProfileForm({ profile }: ProfileFormProps) {
             required
             maxLength={80}
             value={values.firstName}
-            onChange={(event) =>
-              handleChange('firstName', event.target.value)
-            }
+            onChange={(event) => handleChange("firstName", event.target.value)}
             className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10"
           />
         </div>
@@ -106,9 +99,7 @@ function ProfileForm({ profile }: ProfileFormProps) {
             required
             maxLength={80}
             value={values.lastName}
-            onChange={(event) =>
-              handleChange('lastName', event.target.value)
-            }
+            onChange={(event) => handleChange("lastName", event.target.value)}
             className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10"
           />
         </div>
@@ -129,9 +120,7 @@ function ProfileForm({ profile }: ProfileFormProps) {
           autoComplete="tel"
           maxLength={25}
           value={values.phone}
-          onChange={(event) =>
-            handleChange('phone', event.target.value)
-          }
+          onChange={(event) => handleChange("phone", event.target.value)}
           placeholder="Enter your phone number"
           className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10"
         />
@@ -151,7 +140,7 @@ function ProfileForm({ profile }: ProfileFormProps) {
         <p role="alert" className="text-sm text-red-700">
           {updateMutation.error instanceof Error
             ? updateMutation.error.message
-            : 'Unable to update your profile.'}
+            : "Unable to update your profile."}
         </p>
       )}
 
@@ -166,14 +155,14 @@ function ProfileForm({ profile }: ProfileFormProps) {
         disabled={updateMutation.isPending}
         className="rounded-lg bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {updateMutation.isPending ? 'Saving...' : 'Save changes'}
+        {updateMutation.isPending ? "Saving..." : "Save changes"}
       </button>
     </form>
-  )
+  );
 }
 
 export function ProfilePage() {
-  const profileQuery = useCustomerProfile()
+  const profileQuery = useCustomerProfile();
 
   if (profileQuery.isPending) {
     return (
@@ -182,7 +171,7 @@ export function ProfilePage() {
           Loading your profile...
         </div>
       </main>
-    )
+    );
   }
 
   if (profileQuery.isError || !profileQuery.data) {
@@ -196,7 +185,7 @@ export function ProfilePage() {
           <p className="mt-3 text-sm text-red-700">
             {profileQuery.error instanceof Error
               ? profileQuery.error.message
-              : 'Something went wrong.'}
+              : "Something went wrong."}
           </p>
 
           <button
@@ -208,10 +197,10 @@ export function ProfilePage() {
           </button>
         </div>
       </main>
-    )
+    );
   }
 
-  const profile = profileQuery.data
+  const profile = profileQuery.data;
 
   return (
     <main className="min-h-screen bg-stone-50 px-6 py-12">
@@ -231,6 +220,15 @@ export function ProfilePage() {
           <p className="mt-2 text-sm text-stone-600">
             Manage your personal account information.
           </p>
+
+          <div className="mt-5">
+            <Link
+              to="/addresses"
+              className="inline-flex rounded-lg border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition hover:bg-stone-100"
+            >
+              Manage delivery addresses →
+            </Link>
+          </div>
         </div>
 
         <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
@@ -244,18 +242,14 @@ export function ProfilePage() {
                 <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
                   Email address
                 </p>
-                <p className="mt-2 text-sm text-stone-900">
-                  {profile.email}
-                </p>
+                <p className="mt-2 text-sm text-stone-900">{profile.email}</p>
               </div>
 
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
                   Account role
                 </p>
-                <p className="mt-2 text-sm text-stone-900">
-                  {profile.role}
-                </p>
+                <p className="mt-2 text-sm text-stone-900">{profile.role}</p>
               </div>
 
               <div>
@@ -263,9 +257,7 @@ export function ProfilePage() {
                   Email verification
                 </p>
                 <p className="mt-2 text-sm text-stone-900">
-                  {profile.emailVerifiedAt
-                    ? 'Verified'
-                    : 'Not verified'}
+                  {profile.emailVerifiedAt ? "Verified" : "Not verified"}
                 </p>
               </div>
 
@@ -285,13 +277,10 @@ export function ProfilePage() {
               Personal information
             </h2>
 
-            <ProfileForm
-              key={profile.id}
-              profile={profile}
-            />
+            <ProfileForm key={profile.id} profile={profile} />
           </div>
         </section>
       </div>
     </main>
-  )
+  );
 }
