@@ -7,6 +7,7 @@ import {
   createProductSchema,
   productIdSchema,
   updateProductSchema,
+  adminProductListQuerySchema
 } from "./product.validation.js";
 
 export const create: RequestHandler = async (req, res) => {
@@ -69,5 +70,16 @@ export const archive: RequestHandler = async (req, res) => {
     success: true,
     message: "Product archived successfully",
     data: { product },
+  });
+};
+
+export const listAdmin: RequestHandler = async (req, res) => {
+  const query = adminProductListQuerySchema.parse(req.query);
+
+  const result = await productService.listAdminProducts(query);
+
+  res.status(200).json({
+    success: true,
+    data: result,
   });
 };

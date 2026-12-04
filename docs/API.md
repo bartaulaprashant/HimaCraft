@@ -149,10 +149,23 @@ All endpoints below require ADMIN or STAFF authorization.
 
 | Method | Path | Purpose |
 |---|---|---|
+| GET | `/products/admin` | List all products for administration (paginated, searchable and filterable) |
 | POST | `/products` | Create product |
 | GET | `/products/:productId` | Get product by ID |
 | PATCH | `/products/:productId` | Update product |
 | DELETE | `/products/:productId` | Archive product |
+
+Admin listing query parameters:
+
+| Parameter | Purpose | Validation/default |
+|---|---|---|
+| `page` | Page number | Integer, minimum 1, default 1 |
+| `limit` | Results per page | Integer, 1–50, default 12 |
+| `search` | Product-name search | Trimmed string, max 120 |
+| `status` | Filter product status | `DRAFT`, `ACTIVE` or `ARCHIVED`; omitted returns all statuses |
+| `sortBy` | Sort order | `newest`, `name_asc` or `name_desc`; default `newest` |
+
+The admin list returns product category and artisan summaries, primary image (when present), variant/image counts and pagination metadata. It is separate from the public catalogue because public catalogue queries return only `ACTIVE` products.
 
 Behavior:
 - Product slugs are generated from names when omitted and must be unique.

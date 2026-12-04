@@ -24,6 +24,11 @@ router.post(
 );
 
 router.get(
+  "/admin",
+  productController.listAdmin,
+);
+
+router.get(
   "/:productId",
   productController.getById,
 );

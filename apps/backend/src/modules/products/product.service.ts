@@ -6,6 +6,7 @@ import type { z } from "zod";
 import type {
   createProductSchema,
   updateProductSchema,
+  adminProductListQuerySchema
 } from "./product.validation.js";
 import { invalidateVersionedCache } from "../../shared/cache/redis-cache.js";
 
@@ -14,6 +15,9 @@ import { writeAuditLog } from "../../shared/audit/audit-log.js";
 
 type CreateProductInput = z.infer<typeof createProductSchema>;
 type UpdateProductInput = z.infer<typeof updateProductSchema>;
+type AdminProductListQuery = z.infer<
+  typeof adminProductListQuerySchema
+>;
 
 const productInclude = {
   category: {
@@ -222,4 +226,81 @@ export async function archiveProduct(productId: string, actor: AuditActor) {
 
     throw error;
   }
+}
+
+
+export async function listAdminProducts(
+  query: AdminProductListQuery,
+) {
+  const {
+    page,
+    limit,
+    search,
+    status,
+    sortBy,
+  } = query;
+
+  const where = {
+    ...(search
+      ? {
+          name: {
+            contains: search,
+            mode: "insensitive" as const,
+          },
+        }
+      : {}),
+    ...(status ? { status } : {}),
+  };
+
+  const orderBy =
+    sortBy === "name_asc"
+      ? { name: "asc" as const }
+      : sortBy === "name_desc"
+        ? { name: "desc" as const }
+        : { createdAt: "desc" as const };
+
+  const skip = (page - 1) * limit;
+
+  const [total, products] = await Promise.all([
+    prisma.product.count({ where }),
+
+    prisma.product.findMany({
+      where,
+      include: {
+        ...productInclude,
+
+        images: {
+          where: { isPrimary: true },
+          take: 1,
+          select: {
+            id: true,
+            url: true,
+            altText: true,
+          },
+        },
+
+        _count: {
+          select: {
+            variants: true,
+            images: true,
+          },
+        },
+      },
+      orderBy,
+      skip,
+      take: limit,
+    }),
+  ]);
+
+  return {
+    products,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      hasNextPage: page * limit < total,
+      hasPreviousPage: page > 1,
+    },
+  };
 }

@@ -1,11 +1,6 @@
-
 import { z } from "zod";
 
-const productStatusSchema = z.enum([
-  "DRAFT",
-  "ACTIVE",
-  "ARCHIVED",
-]);
+const productStatusSchema = z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]);
 
 const productFields = {
   categoryId: z.string().uuid(),
@@ -26,9 +21,11 @@ const productFields = {
   isFeatured: z.boolean().optional(),
 };
 
-export const createProductSchema = z.object({
-  ...productFields,
-}).strict();
+export const createProductSchema = z
+  .object({
+    ...productFields,
+  })
+  .strict();
 
 export const updateProductSchema = z
   .object({
@@ -44,11 +41,23 @@ export const updateProductSchema = z
     isFeatured: productFields.isFeatured,
   })
   .strict()
-  .refine(
-    (data) => Object.values(data).some((value) => value !== undefined),
-    { message: "Provide at least one field to update" },
-  );
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: "Provide at least one field to update",
+  });
 
 export const productIdSchema = z.object({
   productId: z.string().uuid(),
 });
+
+export const adminProductListQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(12),
+
+    search: z.string().trim().max(120).optional(),
+
+    status: productStatusSchema.optional(),
+
+    sortBy: z.enum(["newest", "name_asc", "name_desc"]).default("newest"),
+  })
+  .strict();

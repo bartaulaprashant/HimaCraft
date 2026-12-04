@@ -5,8 +5,8 @@
 ## Current position
 
 - **Current phase:** Phase 14 — Frontend implementation and API integration (in progress).
-- **Current task:** Complete the authentication frontend module, then proceed to customer profile and address management.
-- **Last completed milestone:** Phase 14 authentication frontend: frontend foundation, login, registration, session restoration, logout, forgot-password and reset-password pages; lint/build and relevant browser/API flows confirmed by the user.
+- **Current task:** Phase 14.8 — Admin product management frontend. Backend admin product listing endpoint is implemented and typecheck passes; manual endpoint verification and frontend work remain.
+- **Last completed milestone:** Phase 14.7 — ADMIN/STAFF category management frontend, with category endpoints and test cases verified by the user. Phase 14.6 customer profile/address UI and earlier authentication/routing work are also complete.
 - **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
@@ -446,77 +446,80 @@ Allowed transitions:
 
 <badge color="warning">In progress</badge>
 
-### 14.1 Frontend foundation
-- [x] React 19 + TypeScript frontend workspace retained and configured with Vite.
+### 14.1 Frontend foundation — complete
+- [x] React 19 + TypeScript + Vite frontend workspace.
 - [x] Tailwind CSS v4 integrated through the Vite plugin.
-- [x] React Router configured with a browser router.
-- [x] TanStack Query provider configured (60-second stale time, one retry, refetch on window focus, no mutation retries).
-- [x] Axios API client configured with `VITE_API_BASE_URL`, JSON headers and `withCredentials: true`.
-- [x] Axios 401 response handling attempts a cookie-based session refresh and retries the original request; concurrent refresh attempts are deduplicated.
-- [x] Frontend `.env.example` and local `.env.local` API-base-url configuration added. Do not commit `.env.local`.
-- [x] Frontend lint and production build passed after the foundation and authentication-page batches.
+- [x] React Router browser router and TanStack Query provider.
+- [x] Axios API client configured with `VITE_API_BASE_URL` and `withCredentials: true`.
+- [x] Deduplicated cookie-based refresh/retry for eligible 401 responses.
+- [x] Frontend lint/build passed for completed batches.
 
-### 14.2 Authentication frontend
-- [x] Shared `AuthLayout` for authentication pages.
-- [x] Login page with Zod validation, password visibility toggle, pending/error states and redirect after success.
-- [x] Registration page with first/last name, email, optional phone, password and confirmation validation.
-- [x] Forgot-password page connected to `POST /api/v1/auth/forgot-password`.
-- [x] Reset-password page connected to `POST /api/v1/auth/reset-password`, including six-digit OTP and password-confirmation validation.
-- [x] Session query using `GET /api/v1/auth/me`, started at the application router level and shared through the React Query cache.
-- [x] Login and registration populate the session cache; logout clears it after successful API logout.
-- [x] Home placeholder displays session state, signed-in user details and logout action.
-- [x] Browser-managed HTTP-only cookies are used; access/refresh tokens are not stored in localStorage or sessionStorage.
-- [x] User confirmed login, registration, reload/session restoration, logout, forgot-password and reset-password flows and corresponding endpoints work.
-- [x] Frontend lint and production build passed for the implemented authentication batches.
+### 14.2–14.5 Authentication and routing — complete
+- [x] Login and registration pages with Zod validation and mutation states.
+- [x] Forgot-password and reset-password pages using existing backend APIs.
+- [x] Session restoration through `GET /auth/me`, shared query cache and logout.
+- [x] Change-password page using the existing API endpoint.
+- [x] Protected routes and role-based route access for CUSTOMER, STAFF and ADMIN.
+- [x] Login remains accessible while authenticated to support account switching.
+- [x] User manually verified the relevant authentication flows and endpoints.
 
-### Current frontend structure (implemented files)
-```text
-apps/frontend/src/
-├── app/
-│   ├── providers/app-providers.tsx
-│   └── router/index.tsx
-├── features/
-│   ├── auth/
-│   │   ├── api/auth.api.ts
-│   │   ├── components/auth-layout.tsx
-│   │   ├── hooks/use-auth.ts
-│   │   ├── hooks/use-session.ts
-│   │   ├── pages/
-│   │   │   ├── login-page.tsx
-│   │   │   ├── register-page.tsx
-│   │   │   ├── forgot-password-page.tsx
-│   │   │   └── reset-password-page.tsx
-│   │   ├── schemas/auth.schemas.ts
-│   │   └── types/auth.types.ts
-│   └── home/pages/home-page.tsx
-├── lib/api/client.ts
-├── lib/api/errors.ts
-├── App.tsx
-├── index.css
-├── main.tsx
-└── vite-env.d.ts
-```
+### 14.6 Customer profile and address management — complete
+- [x] Customer profile display and profile update UI.
+- [x] Address listing, creation, editing and deletion.
+- [x] Default-address behavior reflected in the UI and backend contract.
+- [x] User confirmed endpoint verification.
 
-Other frontend assets and the Vite configuration remain in their existing locations. The source tree above lists the feature files relevant to the implemented foundation/authentication scope.
+### 14.7 Admin category management — complete
+- [x] ADMIN/STAFF category listing and management UI at `/admin/categories`.
+- [x] Create and edit categories, including optional slug, description and image URL.
+- [x] Parent/child hierarchy with self/descendant exclusion when choosing a parent.
+- [x] Sort order and activate/deactivate controls.
+- [x] Delete handling and backend conflict errors.
+- [x] User confirmed all category endpoints and test cases pass.
 
-### Not yet implemented in the frontend
-- [ ] Change-password page (backend endpoint, API function and mutation hook already exist).
-- [ ] Protected route component and role-based route guards (`CUSTOMER`, `STAFF`, `ADMIN`).
-- [ ] Customer profile and address UI.
-- [ ] Storefront shell, category/product catalogue and product detail pages.
+### 14.8 Admin product management — in progress
+- [x] Existing backend product create, get, update and archive operations inspected; no need to recreate them.
+- [x] Existing backend product image endpoints and Cloudinary upload contract inspected.
+- [x] Added ADMIN/STAFF `GET /api/v1/products/admin` for listing all product statuses, with pagination, product-name search, status filtering and sorting (`newest`, `name_asc`, `name_desc`).
+- [x] Backend TypeScript typecheck passes after adding the admin listing endpoint.
+- [ ] Manually verify `GET /api/v1/products/admin` for ADMIN, STAFF, CUSTOMER and unauthenticated access, plus pagination/search/status/sort.
+- [ ] Implement frontend product types, schemas, API functions and React Query hooks.
+- [ ] Implement admin product listing with status/search/sort/pagination.
+- [ ] Implement product create/edit/archive UI.
+- [ ] Implement product image upload and image management UI.
+
+### 14.9 Product variants and inventory frontend — pending
+- [ ] Variant list/create/update/deactivate UI.
+- [ ] Variant SKU, price, compare-at price, currency, size/color and active state.
+- [ ] Inventory display and stock adjustment UI using existing backend contracts.
+
+### 14.10–14.12 Customer catalogue — pending
+- [ ] Customer category browsing.
+- [ ] Customer product catalogue with search/filter/sort/pagination.
+- [ ] Product detail page with images, variants and availability.
+
+### Remaining Phase 14 work
 - [ ] Wishlist and cart UI.
-- [ ] Checkout, order history/detail and order-management UI.
-- [ ] Admin dashboard and administration interfaces.
-- [ ] Browser service worker, permission UX and push-notification client integration.
-- [ ] Final responsive/animation polish and end-to-end frontend review.
+- [ ] Checkout, order history/detail and customer order actions.
+- [ ] Admin order management and remaining admin interfaces.
+- [ ] Browser service worker, permission UX and push-notification client integration (intentionally deferred).
+- [ ] Final responsive/animation polish and frontend review.
+
+### Current frontend structure (implemented feature areas)
+- `features/auth`: authentication API/types/schemas/hooks and login/register/forgot/reset/change-password pages.
+- `features/customer`: profile and address API/types/schemas/hooks/components/pages.
+- `features/categories`: category API/types/schemas/hooks/form and ADMIN/STAFF category page.
+- `features/home`: temporary session-verification page; not the final storefront.
+- `app/providers`, `app/router`, `lib/api`: application providers, route configuration and credentialed API client.
 
 ### Phase 14 implementation rules
-- Build one functional module at a time; inspect the existing backend contract and current frontend source before implementation.
-- Integrate and manually verify the corresponding endpoints as part of each module before moving on.
-- Use `npm run lint -w frontend` and `npm run build -w frontend` for frontend quality checks.
+- Implement one functional module at a time; inspect existing backend contracts and frontend conventions first.
+- Reuse existing endpoints and components; do not duplicate backend functionality.
+- Manually verify relevant endpoints and browser flows before marking a module complete.
+- Use `npm run lint -w frontend` and `npm run build -w frontend`; run backend typecheck when backend files change.
 - Automated tests remain deferred by user preference.
-- Do not store authentication tokens in browser-accessible storage. Use HTTP-only cookies and credentialed API requests.
-- Keep the login route accessible while already authenticated; successful login with another account replaces the current browser session, while a failed attempt should not clear the existing session.
+- Never store auth tokens in localStorage/sessionStorage; use HTTP-only cookies and credentialed requests.
+- Preserve existing database data and avoid unnecessary architecture changes.
 
 ## Verification policy
 

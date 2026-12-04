@@ -1,5 +1,14 @@
 # HimaCraft — Development Log
 
+## 2026-12-04 — Phase 14.2–14.7 frontend account and category modules; Phase 14.8 handoff
+
+- Completed authentication UI including change-password, session restoration/logout and protected/role-based route guards. User confirmed relevant authentication flows and endpoints.
+- Implemented customer profile and address management UI using existing customer APIs. User confirmed endpoint verification.
+- Implemented ADMIN/STAFF category management UI with create/edit, hierarchy, sort order, activation/deactivation and deletion handling. User confirmed category endpoints and test cases pass.
+- Phase 14.8 backend preparation: inspected existing product CRUD/archive, variant, image and artisan contracts. Added `GET /api/v1/products/admin` to the existing ADMIN/STAFF product router; it supports pagination, name search, status filtering and newest/name sorting, and returns category/artisan summaries, primary image and variant/image counts.
+- Backend TypeScript typecheck passes after the admin product-list endpoint addition. Manual endpoint verification remains pending. Frontend admin product management has not started.
+- No Prisma schema change was made for this endpoint. Phase 14.9 variants/inventory UI remains separate from Phase 14.8.
+
 ## 2026-12-04 — Phase 14 frontend foundation and authentication flows
 
 - Configured the React/TypeScript frontend with Vite, Tailwind CSS v4, React Router, TanStack Query, Axios, Zod and Lucide React; Framer Motion and GSAP are installed for later UI work.

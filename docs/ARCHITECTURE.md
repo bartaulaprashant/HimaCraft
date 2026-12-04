@@ -41,7 +41,9 @@ The frontend is a React + TypeScript single-page application in `apps/frontend`,
 
 - `app/providers/app-providers.tsx` owns the TanStack Query provider and shared query defaults.
 - `app/router/index.tsx` defines routes through React Router.
-- `features/auth` owns authentication API functions, Zod schemas, types, React Query mutations/session hooks, shared auth layout and login/register/forgot/reset pages.
+- `features/auth` owns authentication API functions, Zod schemas, types, React Query mutations/session hooks, shared auth layout and login/register/forgot/reset/change-password pages.
+- `features/customer` owns customer profile and address API/types/schemas/hooks/components/pages.
+- `features/categories` owns category API/types/schemas/hooks, category form and ADMIN/STAFF category management page.
 - `features/home` currently contains a temporary home/session-verification page; it is not yet the final storefront.
 - `lib/api/client.ts` owns the Axios instance and credentialed API transport; `lib/api/errors.ts` normalizes API errors.
 - Tailwind CSS v4 is integrated through the Vite plugin. Framer Motion and GSAP are installed for later interaction/animation work; no claim is made that the full motion system is implemented.
@@ -55,7 +57,7 @@ The frontend is a React + TypeScript single-page application in `apps/frontend`,
 - Login remains accessible while authenticated to permit account switching. A successful login replaces the current cookie session; a failed login must not clear the existing session.
 - The Vite dev server uses `http://localhost:5173`, matching the configured backend frontend origin for CORS and trusted-origin validation. The API base URL is configured with `VITE_API_BASE_URL`; frontend-exposed env variables must never contain secrets.
 
-Protected route and role-based route guards are not implemented yet. Backend authorization remains authoritative regardless of frontend route visibility.
+Protected route and role-based route guards are implemented in the frontend router. They improve navigation and user experience only; backend authentication and authorization remain authoritative regardless of frontend route visibility.
 
 ## Backend module conventions
 
@@ -66,7 +68,7 @@ Current relevant modules include:
 - `modules/customers` — customer profiles and addresses.
 - `modules/categories` — category management.
 - `modules/artisans` — artisan management.
-- `modules/products` — products, variants, images, public catalogue and product recommendations.
+- `modules/products` — products, variants, images, public catalogue and product recommendations. The ADMIN/STAFF product router also exposes a paginated admin list that includes DRAFT, ACTIVE and ARCHIVED products; the public catalogue remains ACTIVE-only.
 - `modules/reviews` — customer product reviews, eligibility and ownership rules.
 - `modules/inventory` — inventory records, adjustments, movements and stock reservations.
 - `modules/cart` — authenticated customer cart operations.
