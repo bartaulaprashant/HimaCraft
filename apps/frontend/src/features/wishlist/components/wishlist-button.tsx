@@ -1,4 +1,6 @@
+
 import { Link } from "react-router-dom";
+import { HiHeart, HiOutlineHeart } from "react-icons/hi2";
 
 import { useSession } from "../../auth/hooks/use-session";
 import {
@@ -23,16 +25,19 @@ export function WishlistButton({
   const removeMutation = useRemoveWishlistItem();
 
   if (status === "checking") {
-    return <p className="text-xs text-stone-500">Checking account...</p>;
+    return (
+      <span className="text-xs text-muted">Checking account...</span>
+    );
   }
 
   if (status === "unauthenticated") {
     return (
       <Link
         to="/login"
-        className="text-sm font-semibold text-amber-800 hover:text-amber-900"
+        className="inline-flex items-center gap-2 rounded-full border border-stone-200 px-3 py-2 text-xs font-medium text-brand-800 transition hover:border-brand-600 hover:bg-brand-50"
       >
-        Sign in to save this item
+        <HiOutlineHeart size={17} />
+        Sign in to save
       </Link>
     );
   }
@@ -40,17 +45,21 @@ export function WishlistButton({
   if (!isCustomer) return null;
 
   if (wishlistQuery.isPending) {
-    return <p className="text-xs text-stone-500">Loading wishlist...</p>;
+    return (
+      <span className="text-xs text-muted">Loading wishlist...</span>
+    );
   }
 
   if (wishlistQuery.isError) {
     return (
       <div>
-        <p className="text-xs text-red-700">Unable to check wishlist.</p>
+        <p className="text-xs text-red-700">
+          Unable to check wishlist.
+        </p>
         <button
           type="button"
           onClick={() => void wishlistQuery.refetch()}
-          className="mt-1 text-xs font-semibold text-amber-800 hover:text-amber-900"
+          className="mt-1 text-xs font-semibold text-brand-700 hover:underline"
         >
           Try again
         </button>
@@ -84,14 +93,25 @@ export function WishlistButton({
             ? `Remove ${productName} from wishlist`
             : `Add ${productName} to wishlist`
         }
-        disabled={addMutation.isPending || removeMutation.isPending}
+        title={isSaved ? "Remove from wishlist" : "Add to wishlist"}
+        disabled={isPending}
         onClick={handleToggle}
+        className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          isSaved
+            ? "border-earth-200 bg-earth-50 text-earth-700 hover:bg-earth-100"
+            : "border-stone-200 bg-white text-brand-800 hover:border-brand-500 hover:bg-brand-50"
+        }`}
       >
-        {isSaved ? "♥ Remove from wishlist" : "♡ Add to wishlist"}
+        {isSaved ? (
+          <HiHeart size={17} aria-hidden="true" />
+        ) : (
+          <HiOutlineHeart size={17} aria-hidden="true" />
+        )}
+        {isPending ? "Updating..." : isSaved ? "Saved" : "Save"}
       </button>
 
       {addMutation.isError && (
-        <p role="alert" className="mt-1 text-xs text-red-700">
+        <p role="alert" className="mt-2 text-xs text-red-700">
           {addMutation.error instanceof Error
             ? addMutation.error.message
             : "Unable to save this item."}
@@ -99,7 +119,7 @@ export function WishlistButton({
       )}
 
       {removeMutation.isError && (
-        <p role="alert" className="mt-1 text-xs text-red-700">
+        <p role="alert" className="mt-2 text-xs text-red-700">
           {removeMutation.error instanceof Error
             ? removeMutation.error.message
             : "Unable to remove this item."}
