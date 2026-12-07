@@ -1,16 +1,10 @@
+
+import { Link } from 'react-router-dom'
 import type { PublicProduct } from '../types/catalog.types'
 
 interface PublicProductCardProps {
   product: PublicProduct
 }
-
-// function formatPrice(amount: number, currency: string) {
-//   return new Intl.NumberFormat('en-NP', {
-//     style: 'currency',
-//     currency,
-//     maximumFractionDigits: 0,
-//   }).format(amount)
-// }
 
 export function PublicProductCard({
   product,
@@ -20,10 +14,15 @@ export function PublicProductCard({
   )[0]
 
   const primaryImage = product.images[0]
+  const productUrl = `/products/${product.slug}`
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-      <div className="aspect-[4/3] overflow-hidden bg-stone-100">
+      <Link
+        to={productUrl}
+        aria-label={`View ${product.name}`}
+        className="block aspect-[4/3] overflow-hidden bg-stone-100"
+      >
         {primaryImage ? (
           <img
             src={primaryImage.url}
@@ -36,7 +35,7 @@ export function PublicProductCard({
             Image coming soon
           </div>
         )}
-      </div>
+      </Link>
 
       <div className="p-4">
         <p className="text-xs font-medium uppercase tracking-wider text-amber-800">
@@ -44,7 +43,12 @@ export function PublicProductCard({
         </p>
 
         <h3 className="mt-2 line-clamp-2 font-semibold text-stone-900">
-          {product.name}
+          <Link
+            to={productUrl}
+            className="transition hover:text-amber-800"
+          >
+            {product.name}
+          </Link>
         </h3>
 
         {product.material && (

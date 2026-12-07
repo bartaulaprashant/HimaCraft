@@ -46,6 +46,8 @@ export interface CatalogProductImage {
 
 export interface CatalogProductVariant {
   id: string
+  name: string
+  sku: string
   price: number
   compareAtPrice: number | null
   currency: string
@@ -78,17 +80,16 @@ export interface ProductCatalogResponse {
   pagination: ProductPagination
 }
 
-export interface CatalogProductVariant {
-  id: string
-  name: string
-  sku: string
-  price: number
-  compareAtPrice: number | null
-  currency: string
-  size: string | null
-  color: string | null
-  inventory: {
-    quantity: number
-    reserved: number
-  } | null
+export interface ProductDetailArtisan extends CatalogProductArtisan {
+  bio: string | null
+  location: string | null
+  imageUrl: string | null
+  isVerified: boolean
+}
+
+export type ProductDetailVariant = CatalogProductVariant
+
+export interface PublicProductDetail extends Omit<PublicProduct, 'artisan' | 'variants'> {
+  artisan: ProductDetailArtisan | null
+  variants: ProductDetailVariant[]
 }

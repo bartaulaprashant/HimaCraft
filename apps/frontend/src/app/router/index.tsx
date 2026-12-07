@@ -16,6 +16,8 @@ import AdminProductImagesPage from "../../features/products/pages/admin-product-
 import { AdminInventoryPage } from "../../features/inventory/pages/admin-inventory-page";
 import { CategoryBrowsePage } from "../../features/categories/pages/category-browse-page";
 import { CategoryDetailPage } from "../../features/categories/pages/category-detail-page";
+import { ProductCatalogPage } from "../../features/products/pages/product-catalog-page";
+import { ProductDetailPage } from "../../features/products/pages/product-detail-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -126,4 +128,7 @@ export const router = createBrowserRouter([
     path: "/categories/:slug",
     element: <CategoryDetailPage />,
   },
+  { path: "/products", element: <ProductCatalogPage /> },
+  { path: "/products", element: <ProductCatalogPage /> },
+{ path: "/products/:slug", element: <ProductDetailPage /> },
 ]);
