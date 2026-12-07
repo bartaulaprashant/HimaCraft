@@ -1,31 +1,36 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
 
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-
-import { useSession } from '../../auth/hooks/use-session'
-import { useAddCartItem } from '../../cart/hooks/use-cart'
-import { usePublicProduct } from '../hook/use-catalog'
-import type { PublicProductDetail } from '../types/catalog.types'
+import { useSession } from "../../auth/hooks/use-session";
+import { useAddCartItem } from "../../cart/hooks/use-cart";
+import { usePublicProduct } from "../hook/use-catalog";
+import { WishlistButton } from '../../wishlist/components/wishlist-button'
+import type { PublicProductDetail } from "../types/catalog.types";
 
 function formatPrice(amount: number, currency: string) {
-  return new Intl.NumberFormat('en-NP', {
-    style: 'currency',
+  return new Intl.NumberFormat("en-NP", {
+    style: "currency",
     currency,
     maximumFractionDigits: 0,
-  }).format(amount)
+  }).format(amount);
 }
 
 export function ProductDetailPage() {
-  const { slug = '' } = useParams()
-  const { data: product, isLoading, isError, error, refetch } =
-    usePublicProduct(slug)
+  const { slug = "" } = useParams();
+  const {
+    data: product,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = usePublicProduct(slug);
 
   if (isLoading) {
     return (
       <main className="min-h-screen bg-stone-50 px-6 py-20 text-center text-stone-500">
         Loading product...
       </main>
-    )
+    );
   }
 
   if (isError || !product) {
@@ -37,7 +42,7 @@ export function ProductDetailPage() {
         <p className="mt-3 text-sm text-red-700">
           {error instanceof Error
             ? error.message
-            : 'This product may not exist or is unavailable.'}
+            : "This product may not exist or is unavailable."}
         </p>
         <button
           type="button"
@@ -47,73 +52,61 @@ export function ProductDetailPage() {
           Try again
         </button>
         <div className="mt-5">
-          <Link
-            to="/products"
-            className="text-sm font-medium text-amber-800"
-          >
+          <Link to="/products" className="text-sm font-medium text-amber-800">
             Browse products
           </Link>
         </div>
       </main>
-    )
+    );
   }
 
-  return <ProductDetailContent key={product.id} product={product} />
+  return <ProductDetailContent key={product.id} product={product} />;
 }
 
-function ProductDetailContent({
-  product,
-}: {
-  product: PublicProductDetail
-}) {
-  const [selectedVariantId, setSelectedVariantId] = useState('')
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
-  const [quantity, setQuantity] = useState(1)
+function ProductDetailContent({ product }: { product: PublicProductDetail }) {
+  const [selectedVariantId, setSelectedVariantId] = useState("");
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [quantity, setQuantity] = useState(1);
 
-  const { user, status } = useSession()
-  const addToCart = useAddCartItem()
+  const { user, status } = useSession();
+  const addToCart = useAddCartItem();
 
   const selectedVariant =
-    product.variants.find(
-      (variant) => variant.id === selectedVariantId,
-    ) ?? product.variants[0]
+    product.variants.find((variant) => variant.id === selectedVariantId) ??
+    product.variants[0];
 
   const availableStock = selectedVariant?.inventory
     ? Math.max(
         0,
-        selectedVariant.inventory.quantity -
-          selectedVariant.inventory.reserved,
+        selectedVariant.inventory.quantity - selectedVariant.inventory.reserved,
       )
-    : 0
+    : 0;
 
-  const isInStock = availableStock > 0
-  const primaryImage = product.images[selectedImageIndex]
+  const isInStock = availableStock > 0;
+  const primaryImage = product.images[selectedImageIndex];
 
   const canAddToCart =
-    user?.role === 'CUSTOMER' &&
+    user?.role === "CUSTOMER" &&
     selectedVariant !== undefined &&
     isInStock &&
     quantity >= 1 &&
     quantity <= availableStock &&
-    !addToCart.isPending
+    !addToCart.isPending;
 
   function handleAddToCart() {
-    if (!selectedVariant || !canAddToCart) return
+    if (!selectedVariant || !canAddToCart) return;
 
     addToCart.mutate({
       variantId: selectedVariant.id,
       quantity,
-    })
+    });
   }
 
   return (
     <main className="min-h-screen bg-stone-50">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto max-w-7xl px-6 py-5">
-          <Link
-            to="/"
-            className="text-sm font-semibold text-amber-800"
-          >
+          <Link to="/" className="text-sm font-semibold text-amber-800">
             HimaCraft
           </Link>
           <span className="mx-3 text-stone-300">/</span>
@@ -159,8 +152,8 @@ function ProductDetailContent({
                     aria-pressed={selectedImageIndex === index}
                     className={`aspect-square overflow-hidden rounded-lg border-2 ${
                       selectedImageIndex === index
-                        ? 'border-amber-800'
-                        : 'border-transparent'
+                        ? "border-amber-800"
+                        : "border-transparent"
                     }`}
                   >
                     <img
@@ -208,8 +201,7 @@ function ProductDetailContent({
                   </p>
 
                   {selectedVariant.compareAtPrice !== null &&
-                    selectedVariant.compareAtPrice >
-                      selectedVariant.price && (
+                    selectedVariant.compareAtPrice > selectedVariant.price && (
                       <p className="mt-1 text-sm text-stone-400 line-through">
                         {formatPrice(
                           selectedVariant.compareAtPrice,
@@ -219,9 +211,7 @@ function ProductDetailContent({
                     )}
                 </>
               ) : (
-                <p className="text-sm text-stone-500">
-                  Price unavailable
-                </p>
+                <p className="text-sm text-stone-500">Price unavailable</p>
               )}
             </div>
 
@@ -233,8 +223,7 @@ function ProductDetailContent({
               {product.variants.length > 0 ? (
                 <div className="mt-3 flex flex-wrap gap-3">
                   {product.variants.map((variant) => {
-                    const isSelected =
-                      selectedVariant?.id === variant.id
+                    const isSelected = selectedVariant?.id === variant.id;
 
                     const stock = variant.inventory
                       ? Math.max(
@@ -242,22 +231,22 @@ function ProductDetailContent({
                           variant.inventory.quantity -
                             variant.inventory.reserved,
                         )
-                      : 0
+                      : 0;
 
                     return (
                       <button
                         key={variant.id}
                         type="button"
                         onClick={() => {
-                          setSelectedVariantId(variant.id)
-                          setQuantity(1)
-                          addToCart.reset()
+                          setSelectedVariantId(variant.id);
+                          setQuantity(1);
+                          addToCart.reset();
                         }}
                         aria-pressed={isSelected}
                         className={`rounded-lg border px-4 py-3 text-left transition ${
                           isSelected
-                            ? 'border-amber-800 bg-amber-50 text-amber-900'
-                            : 'border-stone-300 bg-white text-stone-700 hover:border-stone-500'
+                            ? "border-amber-800 bg-amber-50 text-amber-900"
+                            : "border-stone-300 bg-white text-stone-700 hover:border-stone-500"
                         }`}
                       >
                         <span className="block text-sm font-medium">
@@ -267,14 +256,14 @@ function ProductDetailContent({
                           <span className="mt-1 block text-xs text-stone-500">
                             {[variant.size, variant.color]
                               .filter(Boolean)
-                              .join(' / ')}
+                              .join(" / ")}
                           </span>
                         )}
                         <span className="mt-1 block text-xs text-stone-500">
-                          {stock > 0 ? `${stock} available` : 'Out of stock'}
+                          {stock > 0 ? `${stock} available` : "Out of stock"}
                         </span>
                       </button>
-                    )
+                    );
                   })}
                 </div>
               ) : (
@@ -287,15 +276,26 @@ function ProductDetailContent({
             {selectedVariant && (
               <div className="mt-6">
                 <p className="text-sm font-medium text-stone-700">
-                  Availability:{' '}
-                  <span className={isInStock ? 'text-green-700' : 'text-red-700'}>
-                    {isInStock ? `${availableStock} in stock` : 'Out of stock'}
+                  Availability:{" "}
+                  <span
+                    className={isInStock ? "text-green-700" : "text-red-700"}
+                  >
+                    {isInStock ? `${availableStock} in stock` : "Out of stock"}
                   </span>
                 </p>
               </div>
             )}
 
-            {user?.role === 'CUSTOMER' && selectedVariant && isInStock && (
+            {selectedVariant && (
+              <div className="mt-4">
+                <WishlistButton
+                  variantId={selectedVariant.id}
+                  productName={product.name}
+                />
+              </div>
+            )}
+
+            {user?.role === "CUSTOMER" && selectedVariant && isInStock && (
               <div className="mt-6 flex flex-wrap items-end gap-4">
                 <div>
                   <label
@@ -311,12 +311,12 @@ function ProductDetailContent({
                     max={Math.min(99, availableStock)}
                     value={quantity}
                     onChange={(event) => {
-                      const value = Number(event.target.value)
+                      const value = Number(event.target.value);
                       setQuantity(
                         Number.isInteger(value) && value >= 1
                           ? Math.min(value, 99, availableStock)
                           : 1,
-                      )
+                      );
                     }}
                     className="w-24 rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm outline-none focus:border-amber-800"
                   />
@@ -328,30 +328,30 @@ function ProductDetailContent({
                   onClick={handleAddToCart}
                   className="rounded-lg bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {addToCart.isPending ? 'Adding...' : 'Add to cart'}
+                  {addToCart.isPending ? "Adding..." : "Add to cart"}
                 </button>
               </div>
             )}
 
-            {status === 'checking' && (
+            {status === "checking" && (
               <p className="mt-6 text-sm text-stone-500">
                 Checking your account...
               </p>
             )}
 
-            {status === 'unauthenticated' && (
+            {status === "unauthenticated" && (
               <p className="mt-6 text-sm text-stone-600">
                 <Link
                   to="/login"
                   className="font-semibold text-amber-800 hover:text-amber-900"
                 >
                   Sign in
-                </Link>{' '}
+                </Link>{" "}
                 as a customer to add this product to your cart.
               </p>
             )}
 
-            {user && user.role !== 'CUSTOMER' && (
+            {user && user.role !== "CUSTOMER" && (
               <p className="mt-6 text-sm text-stone-500">
                 Cart purchases are available to customer accounts.
               </p>
@@ -367,7 +367,7 @@ function ProductDetailContent({
               <p className="mt-4 text-sm text-red-700">
                 {addToCart.error instanceof Error
                   ? addToCart.error.message
-                  : 'Unable to add this item to your cart.'}
+                  : "Unable to add this item to your cart."}
               </p>
             )}
 
@@ -408,5 +408,5 @@ function ProductDetailContent({
         </div>
       </section>
     </main>
-  )
+  );
 }

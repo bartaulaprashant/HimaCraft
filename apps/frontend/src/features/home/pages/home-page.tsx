@@ -91,6 +91,24 @@ export function HomePage() {
               {user.role}
             </p>
 
+            {user.role === "CUSTOMER" && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  to="/cart"
+                  className="inline-flex rounded-lg bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-900"
+                >
+                  View shopping cart
+                </Link>
+
+                <Link
+                  to="/wishlist"
+                  className="inline-flex rounded-lg border border-stone-300 px-5 py-2.5 text-sm font-semibold text-stone-800 transition hover:bg-stone-100"
+                >
+                  My wishlist
+                </Link>
+              </div>
+            )}
+
             {logoutMutation.isError && (
               <p className="mt-4 text-sm text-red-700">
                 {logoutMutation.error instanceof Error

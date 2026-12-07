@@ -18,6 +18,8 @@ import { CategoryBrowsePage } from "../../features/categories/pages/category-bro
 import { CategoryDetailPage } from "../../features/categories/pages/category-detail-page";
 import { ProductCatalogPage } from "../../features/products/pages/product-catalog-page";
 import { ProductDetailPage } from "../../features/products/pages/product-detail-page";
+import { CartPage } from "../../features/cart/pages/cart-page";
+import { WishlistPage } from "../../features/wishlist/pages/wishlist-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -130,5 +132,21 @@ export const router = createBrowserRouter([
   },
   { path: "/products", element: <ProductCatalogPage /> },
   { path: "/products", element: <ProductCatalogPage /> },
-{ path: "/products/:slug", element: <ProductDetailPage /> },
+  { path: "/products/:slug", element: <ProductDetailPage /> },
+  {
+    path: "/cart",
+    element: (
+      <RequireAuth allowedRoles={["CUSTOMER"]}>
+        <CartPage />
+      </RequireAuth>
+    ),
+  },
+  {
+  path: "/wishlist",
+  element: (
+    <RequireAuth allowedRoles={["CUSTOMER"]}>
+      <WishlistPage />
+    </RequireAuth>
+  ),
+},
 ]);
