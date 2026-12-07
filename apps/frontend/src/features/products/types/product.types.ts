@@ -89,3 +89,71 @@ export interface AdminArtisan {
   name: string
   slug: string
 }
+
+export interface ProductVariantInventory {
+  id: string
+  variantId: string
+  quantity: number
+  reserved: number
+  updatedAt: string
+}
+
+export interface ProductVariant {
+  id: string
+  productId: string
+  sku: string
+  name: string
+  size: string | null
+  color: string | null
+  price: number
+  compareAtPrice: number | null
+  currency: string
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+  inventory: ProductVariantInventory | null
+}
+
+export interface CreateVariantInput {
+  sku: string
+  name: string
+  size?: string | null
+  color?: string | null
+  price: number
+  compareAtPrice?: number | null
+  currency?: string
+}
+
+export interface UpdateVariantInput {
+  sku?: string
+  name?: string
+  size?: string | null
+  color?: string | null
+  price?: number
+  compareAtPrice?: number | null
+  currency?: string
+  isActive?: boolean
+}
+
+
+export interface ProductImage {
+  id: string
+  productId: string
+  url: string
+  publicId: string
+  altText: string | null
+  sortOrder: number
+  isPrimary: boolean
+}
+
+export interface UploadProductImageInput {
+  file: File
+  altText?: string
+  sortOrder?: number
+  isPrimary?: boolean
+}
+
+export interface UpdateProductImageInput {
+  altText?: string | null
+  sortOrder?: number
+}

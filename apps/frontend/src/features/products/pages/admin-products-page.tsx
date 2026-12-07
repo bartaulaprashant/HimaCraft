@@ -32,7 +32,7 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-      <div className="aspect-[16/9] bg-stone-100">
+      <div className="aspect-video bg-stone-100">
         {primaryImage ? (
           <img
             src={primaryImage.url}

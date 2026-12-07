@@ -11,6 +11,7 @@ import { AdminCategoriesPage } from "../../features/categories/pages/admin-categ
 import { AdminProductsPage } from "../../features/products/pages/admin-products-page";
 import AdminCreateProductPage from "../../features/products/pages/admin-create-product-page";
 import AdminEditProductPage from "../../features/products/pages/admin-edit-product-page";
+import AdminProductVariantsPage from "../../features/products/pages/admin-product-variants-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -86,6 +87,14 @@ export const router = createBrowserRouter([
     element: (
       <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
         <AdminEditProductPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/admin/products/:productId/variants",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminProductVariantsPage />
       </RequireAuth>
     ),
   },
