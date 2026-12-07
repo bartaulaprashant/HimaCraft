@@ -13,6 +13,7 @@ import AdminCreateProductPage from "../../features/products/pages/admin-create-p
 import AdminEditProductPage from "../../features/products/pages/admin-edit-product-page";
 import AdminProductVariantsPage from "../../features/products/pages/admin-product-variants-page";
 import AdminProductImagesPage from "../../features/products/pages/admin-product-images-page";
+import { AdminInventoryPage } from "../../features/inventory/pages/admin-inventory-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -100,11 +101,19 @@ export const router = createBrowserRouter([
     ),
   },
   {
-  path: "/admin/products/:productId/images",
-  element: (
-    <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-      <AdminProductImagesPage />
-    </RequireAuth>
-  ),
-},
+    path: "/admin/products/:productId/images",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminProductImagesPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/admin/inventory",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminInventoryPage />
+      </RequireAuth>
+    ),
+  },
 ]);
