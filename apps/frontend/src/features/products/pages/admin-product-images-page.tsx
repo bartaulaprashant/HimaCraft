@@ -133,7 +133,7 @@ export default function AdminProductImagesPage() {
     }
 
     const parsedSortOrder =
-      sortOrder.trim() === "" ? undefined : Number(sortOrder);
+      sortOrder.trim() === "" ? images.length : Number(sortOrder);
 
     if (
       parsedSortOrder !== undefined &&
@@ -149,9 +149,7 @@ export default function AdminProductImagesPage() {
       {
         file,
         ...(altText.trim() ? { altText: altText.trim() } : {}),
-        ...(parsedSortOrder !== undefined
-          ? { sortOrder: parsedSortOrder }
-          : {}),
+        sortOrder: parsedSortOrder,
         ...(isPrimary ? { isPrimary: true } : {}),
       },
       {
@@ -373,7 +371,7 @@ export default function AdminProductImagesPage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {images.map((image) => (
                 <ProductImageCard
-                  key={`${image.id}-${image.altText ?? ""}-${image.sortOrder}`}
+                  key={image.id}
                   image={image}
                   onSave={handleUpdate}
                   onSetPrimary={handleSetPrimary}
@@ -386,15 +384,23 @@ export default function AdminProductImagesPage() {
             </div>
           )}
 
-          {(updateMutation.isError ||
-            setPrimaryMutation.isError ||
-            deleteMutation.isError) && (
+          {updateMutation.isError && (
             <p role="alert" className="text-sm text-red-700">
-              {getErrorMessage(
-                updateMutation.error ??
-                  setPrimaryMutation.error ??
-                  deleteMutation.error,
-              )}
+              Failed to update image details:{" "}
+              {getErrorMessage(updateMutation.error)}
+            </p>
+          )}
+
+          {setPrimaryMutation.isError && (
+            <p role="alert" className="text-sm text-red-700">
+              Failed to set primary image:{" "}
+              {getErrorMessage(setPrimaryMutation.error)}
+            </p>
+          )}
+
+          {deleteMutation.isError && (
+            <p role="alert" className="text-sm text-red-700">
+              Failed to delete image: {getErrorMessage(deleteMutation.error)}
             </p>
           )}
         </section>

@@ -1,23 +1,23 @@
 
-import {useState } from 'react'
+import { useState } from "react";
 
 import type {
   ProductImage,
   UpdateProductImageInput,
-} from '../types/product.types'
+} from "../types/product.types";
 
 interface ProductImageCardProps {
-  image: ProductImage
-  onSave: (imageId: string, input: UpdateProductImageInput) => void
-  onSetPrimary: (imageId: string) => void
-  onDelete: (image: ProductImage) => void
-  isSaving: boolean
-  isSettingPrimary: boolean
-  isDeleting: boolean
+  image: ProductImage;
+  onSave: (imageId: string, input: UpdateProductImageInput) => void;
+  onSetPrimary: (imageId: string) => void;
+  onDelete: (image: ProductImage) => void;
+  isSaving: boolean;
+  isSettingPrimary: boolean;
+  isDeleting: boolean;
 }
 
 const inputClassName =
-  'w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10'
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10";
 
 export function ProductImageCard({
   image,
@@ -28,38 +28,43 @@ export function ProductImageCard({
   isSettingPrimary,
   isDeleting,
 }: ProductImageCardProps) {
-  const [altText, setAltText] = useState(image.altText ?? '')
-  const [sortOrder, setSortOrder] = useState(String(image.sortOrder))
-
-  
+  const [altText, setAltText] = useState(image.altText ?? "");
+  const [sortOrder, setSortOrder] = useState(String(image.sortOrder));
+  const [sortOrderError, setSortOrderError] = useState<string | null>(null);
 
   function handleSave() {
-    const parsedSortOrder = Number(sortOrder)
+    const parsedSortOrder = Number(sortOrder);
 
     if (
+      sortOrder.trim() === "" ||
       !Number.isInteger(parsedSortOrder) ||
       parsedSortOrder < 0 ||
       parsedSortOrder > 10000
     ) {
-      return
+      setSortOrderError(
+        "Sort order must be an integer between 0 and 10000.",
+      );
+      return;
     }
+
+    setSortOrderError(null);
 
     onSave(image.id, {
       altText: altText.trim() || null,
       sortOrder: parsedSortOrder,
-    })
+    });
   }
 
   const hasChanges =
-    altText !== (image.altText ?? '') ||
-    sortOrder !== String(image.sortOrder)
+    altText !== (image.altText ?? "") ||
+    sortOrder !== String(image.sortOrder);
 
   return (
     <article className="overflow-hidden rounded-xl border border-stone-200 bg-white">
       <div className="relative aspect-4/3 bg-stone-100">
         <img
           src={image.url}
-          alt={image.altText ?? 'Product image'}
+          alt={image.altText ?? "Product image"}
           className="h-full w-full object-contain"
         />
 
@@ -78,6 +83,7 @@ export function ProductImageCard({
           >
             Alt text
           </label>
+
           <input
             id={`image-alt-${image.id}`}
             value={altText}
@@ -95,6 +101,7 @@ export function ProductImageCard({
           >
             Sort order
           </label>
+
           <input
             id={`image-order-${image.id}`}
             type="number"
@@ -102,9 +109,26 @@ export function ProductImageCard({
             max="10000"
             step="1"
             value={sortOrder}
-            onChange={(event) => setSortOrder(event.target.value)}
+            onChange={(event) => {
+              setSortOrder(event.target.value);
+              setSortOrderError(null);
+            }}
+            aria-invalid={Boolean(sortOrderError)}
+            aria-describedby={
+              sortOrderError ? `image-order-error-${image.id}` : undefined
+            }
             className={inputClassName}
           />
+
+          {sortOrderError && (
+            <p
+              id={`image-order-error-${image.id}`}
+              role="alert"
+              className="mt-1.5 text-xs text-red-700"
+            >
+              {sortOrderError}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-4">
@@ -114,7 +138,7 @@ export function ProductImageCard({
             disabled={!hasChanges || isSaving}
             className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isSaving ? 'Saving...' : 'Save details'}
+            {isSaving ? "Saving..." : "Save details"}
           </button>
 
           {!image.isPrimary && (
@@ -124,7 +148,7 @@ export function ProductImageCard({
               disabled={isSettingPrimary}
               className="text-sm font-semibold text-amber-800 underline disabled:opacity-50"
             >
-              {isSettingPrimary ? 'Updating...' : 'Set as primary'}
+              {isSettingPrimary ? "Updating..." : "Set as primary"}
             </button>
           )}
 
@@ -134,10 +158,10 @@ export function ProductImageCard({
             disabled={isDeleting}
             className="text-sm font-semibold text-red-700 underline disabled:opacity-50"
           >
-            {isDeleting ? 'Deleting...' : 'Delete'}
+            {isDeleting ? "Deleting..." : "Delete"}
           </button>
         </div>
       </div>
     </article>
-  )
+  );
 }
