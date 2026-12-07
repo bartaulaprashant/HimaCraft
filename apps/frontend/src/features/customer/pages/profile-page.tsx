@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { updateProfileSchema } from "../schemas/customer.schemas";
 import {
@@ -28,13 +28,6 @@ function ProfileForm({ profile }: ProfileFormProps) {
 
   const updateMutation = useUpdateCustomerProfile();
 
-  useEffect(() => {
-    setValues({
-      firstName: profile.firstName,
-      lastName: profile.lastName,
-      phone: profile.phone ?? "",
-    });
-  }, [profile]);
 
   function handleChange(field: keyof ProfileFormValues, value: string) {
     setValues((current) => ({

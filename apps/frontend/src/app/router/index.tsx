@@ -8,6 +8,9 @@ import { ChangePasswordPage } from "../../features/auth/pages/change-password.pa
 import { ProfilePage } from "../../features/customer/pages/profile-page";
 import { AddressesPage } from "../../features/customer/pages/address-page";
 import { AdminCategoriesPage } from "../../features/categories/pages/admin-categories-page";
+import { AdminProductsPage } from "../../features/products/pages/admin-products-page";
+import AdminCreateProductPage from "../../features/products/pages/admin-create-product-page";
+import AdminEditProductPage from "../../features/products/pages/admin-edit-product-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -59,6 +62,30 @@ export const router = createBrowserRouter([
     element: (
       <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
         <AdminCategoriesPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/admin/products",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminProductsPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/admin/products/new",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminCreateProductPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/admin/products/:productId/edit",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminEditProductPage />
       </RequireAuth>
     ),
   },
