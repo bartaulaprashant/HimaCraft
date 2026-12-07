@@ -45,3 +45,21 @@ export async function deleteCategory(
 
   return data.data
 }
+
+export async function getPublicCategories(): Promise<Category[]> {
+  const { data } = await api.get<
+    ApiResponse<{ categories: Category[] }>
+  >('/categories')
+
+  return data.data.categories
+}
+
+export async function getPublicCategoryBySlug(
+  slug: string,
+): Promise<Category> {
+  const { data } = await api.get<
+    ApiResponse<{ category: Category }>
+  >(`/categories/${slug}`)
+
+  return data.data.category
+}

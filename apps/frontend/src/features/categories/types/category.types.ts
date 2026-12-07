@@ -20,6 +20,7 @@ export interface Category {
     products: number
     children: number
   }
+  children?: CategoryChild[]
 }
 
 export interface CreateCategoryInput {
@@ -36,4 +37,10 @@ export type UpdateCategoryInput = Partial<CreateCategoryInput>
 
 export interface CategoryDeleteResponse {
   id: string
+}
+export interface CategoryChild {
+  id: string
+  name: string
+  slug: string
+  imageUrl: string | null
 }

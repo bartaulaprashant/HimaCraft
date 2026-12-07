@@ -1,20 +1,17 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { useLogout } from '../../auth/hooks/use-auth'
-import {
-  useSession,
-  useSessionActions,
-} from '../../auth/hooks/use-session'
+import { Link, useNavigate } from "react-router-dom";
+import { useLogout } from "../../auth/hooks/use-auth";
+import { useSession, useSessionActions } from "../../auth/hooks/use-session";
 
 export function HomePage() {
-  const navigate = useNavigate()
-  const { user, status, error } = useSession()
-  const { refreshUser } = useSessionActions()
-  const logoutMutation = useLogout()
+  const navigate = useNavigate();
+  const { user, status, error } = useSession();
+  const { refreshUser } = useSessionActions();
+  const logoutMutation = useLogout();
 
   function handleLogout() {
     logoutMutation.mutate(undefined, {
-      onSuccess: () => navigate('/login'),
-    })
+      onSuccess: () => navigate("/login"),
+    });
   }
 
   return (
@@ -31,19 +28,25 @@ export function HomePage() {
         <p className="mt-4 text-stone-600">
           Discover authentic Pashmina and Nepali handicrafts.
         </p>
+        <Link
+          to="/categories"
+          className="mt-6 inline-flex rounded-lg bg-amber-800 px-6 py-3 text-sm font-semibold text-white transition hover:bg-amber-900"
+        >
+          Explore collections
+        </Link>
 
-        {status === 'checking' && (
+        {status === "checking" && (
           <p className="mt-8 text-sm text-stone-500">
             Checking your session...
           </p>
         )}
 
-        {status === 'error' && (
+        {status === "error" && (
           <div className="mt-8">
             <p className="text-sm text-red-700">
               {error instanceof Error
                 ? error.message
-                : 'Unable to verify your session.'}
+                : "Unable to verify your session."}
             </p>
 
             <button
@@ -56,7 +59,7 @@ export function HomePage() {
           </div>
         )}
 
-        {status === 'unauthenticated' && (
+        {status === "unauthenticated" && (
           <div className="mt-8 flex justify-center gap-3">
             <Link
               to="/login"
@@ -74,7 +77,7 @@ export function HomePage() {
           </div>
         )}
 
-        {status === 'authenticated' && user && (
+        {status === "authenticated" && user && (
           <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 text-left shadow-sm">
             <p className="text-sm text-stone-500">Signed in as</p>
 
@@ -92,7 +95,7 @@ export function HomePage() {
               <p className="mt-4 text-sm text-red-700">
                 {logoutMutation.error instanceof Error
                   ? logoutMutation.error.message
-                  : 'Unable to sign out.'}
+                  : "Unable to sign out."}
               </p>
             )}
 
@@ -102,11 +105,11 @@ export function HomePage() {
               disabled={logoutMutation.isPending}
               className="mt-6 rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {logoutMutation.isPending ? 'Signing out...' : 'Sign out'}
+              {logoutMutation.isPending ? "Signing out..." : "Sign out"}
             </button>
           </div>
         )}
       </section>
     </main>
-  )
+  );
 }
