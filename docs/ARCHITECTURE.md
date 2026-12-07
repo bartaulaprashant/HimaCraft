@@ -43,7 +43,10 @@ The frontend is a React + TypeScript single-page application in `apps/frontend`,
 - `app/router/index.tsx` defines routes through React Router.
 - `features/auth` owns authentication API functions, Zod schemas, types, React Query mutations/session hooks, shared auth layout and login/register/forgot/reset/change-password pages.
 - `features/customer` owns customer profile and address API/types/schemas/hooks/components/pages.
-- `features/categories` owns category API/types/schemas/hooks, category form and ADMIN/STAFF category management page.
+- `features/categories` owns public category browsing and ADMIN/STAFF category management.
+- `features/products` owns the public catalogue and product detail pages, plus ADMIN/STAFF product, variant and image management.
+- `features/inventory` owns the admin inventory listing and stock adjustment UI.
+- `features/cart` currently contains cart types, the add-item API function and add-item mutation/cache integration. The full customer cart page and read/update/remove/clear flow are the next frontend task; backend cart endpoints already exist.
 - `features/home` currently contains a temporary home/session-verification page; it is not yet the final storefront.
 - `lib/api/client.ts` owns the Axios instance and credentialed API transport; `lib/api/errors.ts` normalizes API errors.
 - Tailwind CSS v4 is integrated through the Vite plugin. Framer Motion and GSAP are installed for later interaction/animation work; no claim is made that the full motion system is implemented.

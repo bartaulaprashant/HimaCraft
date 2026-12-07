@@ -1,3 +1,14 @@
+## 2026-12-07 — Phase 14.8–14.12 frontend completion; Phase 14.13 cart handoff
+
+- Completed Phase 14.8 admin product management, including product listing/search/status/sort/pagination, product create/edit, variant management and image upload/preview/metadata/primary/delete. Reused existing backend product, variant and Cloudinary image APIs.
+- Completed Phase 14.9 admin inventory listing and stock adjustment UI using existing inventory APIs.
+- Completed Phase 14.10 public category browsing (`/categories` and `/categories/:slug`) with child-category navigation and category-scoped product listing.
+- Completed Phase 14.11 public product catalogue (`/products`) with category/material/price/search/sort/pagination controls.
+- Completed Phase 14.12 public product details (`/products/:slug`) with gallery, variants, price, stock availability and customer add-to-cart. Corrected the frontend detail API path to the backend route `/products/slug/:slug`.
+- User confirmed the frontend flows. Frontend production build and lint passed for the completed batches. No Prisma schema change was required for these frontend phases.
+- Phase 14.13 customer cart frontend is next. Existing frontend cart work consists of cart types, add-item API and add-item mutation/cache integration; the cart read query and full cart page/update/remove/clear UI remain to be implemented. Existing backend cart endpoints should be reused. Phase 7 backend endpoint verification remains unconfirmed.
+- Documentation reconciled to reflect Phases 14.1–14.12 complete and Phase 14.13 next. Database and API contract docs were not changed because no schema/API contract changes were introduced by these frontend phases.
+
 # HimaCraft — Development Log
 
 ## 2026-12-07 — Phase 14.8 admin product frontend progress
