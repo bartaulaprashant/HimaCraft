@@ -1,5 +1,5 @@
+
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 
 import { CategoryForm } from '../components/category-form'
 import {
@@ -23,7 +23,6 @@ function getDescendantIds(
   categoryId: string,
 ): Set<string> {
   const descendants = new Set<string>([categoryId])
-
   let foundNewDescendant = true
 
   while (foundNewDescendant) {
@@ -62,60 +61,71 @@ function CategoryCard({
   isUpdating,
 }: CategoryCardProps) {
   return (
-    <article className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold text-stone-900">
-              {category.name}
-            </h3>
+    <article className="flex h-full flex-col rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm transition hover:border-stone-300 hover:shadow-md">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-semibold tracking-tight text-stone-900">
+            {category.name}
+          </h3>
 
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                category.isActive
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-stone-100 text-stone-600'
-              }`}
-            >
-              {category.isActive ? 'Active' : 'Inactive'}
-            </span>
-          </div>
-
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 truncate text-xs text-stone-500">
             /{category.slug}
           </p>
         </div>
 
-        <span className="text-xs text-stone-500">
-          Sort: {category.sortOrder}
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+            category.isActive
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-stone-100 text-stone-600'
+          }`}
+        >
+          {category.isActive ? 'Active' : 'Inactive'}
         </span>
       </div>
 
-      {category.description && (
-        <p className="mt-3 text-sm text-stone-600">
+      {category.description ? (
+        <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-stone-600">
           {category.description}
+        </p>
+      ) : (
+        <p className="mt-4 min-h-10 text-sm italic text-stone-400">
+          No description provided
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-500">
-        <span>
-          Parent: {category.parent?.name ?? 'None'}
-        </span>
+      <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-stone-50 p-3">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-stone-400">
+            Products
+          </p>
+          <p className="mt-1 text-sm font-semibold text-stone-800">
+            {category._count?.products ?? 0}
+          </p>
+        </div>
 
-        <span>
-          Products: {category._count?.products ?? 0}
-        </span>
-
-        <span>
-          Subcategories: {category._count?.children ?? 0}
-        </span>
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-stone-400">
+            Subcategories
+          </p>
+          <p className="mt-1 text-sm font-semibold text-stone-800">
+            {category._count?.children ?? 0}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-4 border-t border-stone-100 pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+        <span>
+          Parent: <span className="font-medium text-stone-700">{category.parent?.name ?? 'None'}</span>
+        </span>
+        <span>Sort: {category.sortOrder}</span>
+      </div>
+
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-stone-100 pt-4">
         <button
           type="button"
           onClick={onEdit}
-          className="text-sm font-semibold text-stone-800 hover:text-amber-800"
+          className="text-sm font-semibold text-stone-800 transition hover:text-amber-800"
         >
           Edit
         </button>
@@ -124,7 +134,7 @@ function CategoryCard({
           type="button"
           onClick={onToggleActive}
           disabled={isUpdating}
-          className="text-sm font-semibold text-amber-800 hover:text-amber-900 disabled:opacity-50"
+          className="text-sm font-semibold text-amber-800 transition hover:text-amber-900 disabled:opacity-50"
         >
           {isUpdating
             ? 'Updating...'
@@ -137,7 +147,7 @@ function CategoryCard({
           type="button"
           onClick={onDelete}
           disabled={isDeleting}
-          className="text-sm font-semibold text-red-700 hover:text-red-800 disabled:opacity-50"
+          className="text-sm font-semibold text-red-700 transition hover:text-red-800 disabled:opacity-50"
         >
           {isDeleting ? 'Deleting...' : 'Delete'}
         </button>
@@ -238,163 +248,167 @@ export function AdminCategoriesPage() {
   )
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-12">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <Link
-            to="/"
-            className="text-sm font-medium text-amber-800 hover:text-amber-900"
-          >
-            ← Back to home
-          </Link>
-
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-semibold tracking-tight text-stone-900">
-                Category management
-              </h1>
-
-              <p className="mt-2 text-sm text-stone-600">
-                Create and organize your product categories.
-              </p>
-            </div>
-
-            {!showCreateForm && !editingCategory && (
-              <button
-                type="button"
-                onClick={openCreateForm}
-                className="rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800"
-              >
-                Add category
-              </button>
-            )}
-          </div>
+    <main className="mx-auto w-full max-w-[1500px] space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
+            Store management
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+            Categories
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-stone-500">
+            Organize your products into clear categories and manage their hierarchy.
+          </p>
         </div>
 
-        {showCreateForm && (
-          <section className="mb-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="mb-6 text-lg font-semibold text-stone-900">
-              Create category
-            </h2>
-
-            <CategoryForm
-              onSubmit={handleCreate}
-              onCancel={closeForm}
-              parentOptions={parentOptions}
-              isPending={createMutation.isPending}
-              error={formError}
-            />
-          </section>
+        {!showCreateForm && !editingCategory && (
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="inline-flex items-center justify-center rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-700"
+          >
+            <span className="mr-2 text-lg leading-none">+</span>
+            Add category
+          </button>
         )}
+      </header>
 
-        {editingCategory && (
-          <section className="mb-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="mb-6 text-lg font-semibold text-stone-900">
-              Edit category
-            </h2>
-
-            <CategoryForm
-              key={editingCategory.id}
-              category={editingCategory}
-              parentOptions={parentOptions}
-              onSubmit={handleUpdate}
-              onCancel={closeForm}
-              isPending={updateMutation.isPending}
-              error={formError}
-            />
-          </section>
-        )}
-
-        {categoriesQuery.isPending && (
-          <p className="text-sm text-stone-500">
-            Loading categories...
-          </p>
-        )}
-
-        {categoriesQuery.isError && (
-          <div className="rounded-xl border border-red-200 bg-white p-6">
-            <p role="alert" className="text-sm text-red-700">
-              {getErrorMessage(categoriesQuery.error)}
-            </p>
-
-            <button
-              type="button"
-              onClick={() => void categoriesQuery.refetch()}
-              className="mt-4 text-sm font-semibold text-stone-900 underline"
-            >
-              Try again
-            </button>
-          </div>
-        )}
-
-        {categoriesQuery.isSuccess && categories.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
-            <h2 className="font-semibold text-stone-900">
-              No categories yet
-            </h2>
-
-            <p className="mt-2 text-sm text-stone-600">
-              Create your first category to organize your products.
-            </p>
-
-            <button
-              type="button"
-              onClick={openCreateForm}
-              className="mt-5 rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800"
-            >
-              Create first category
-            </button>
-          </div>
-        )}
-
-        {categoriesQuery.isSuccess && categories.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-stone-600">
-                {categories.length}{' '}
-                {categories.length === 1 ? 'category' : 'categories'}
+      {(showCreateForm || editingCategory) && (
+        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="mb-6 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
+                {editingCategory ? 'Update category' : 'New category'}
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-stone-900">
+                {editingCategory ? 'Edit category details' : 'Create a category'}
+              </h2>
+              <p className="mt-1 text-sm text-stone-500">
+                {editingCategory
+                  ? 'Update the category information and organization.'
+                  : 'Add a new category to organize your product catalog.'}
               </p>
             </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {categories.map((category) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                  onEdit={() => openEditForm(category)}
-                  onDelete={() => handleDelete(category)}
-                  onToggleActive={() =>
-                    handleToggleActive(category)
-                  }
-                  isDeleting={
-                    deleteMutation.isPending &&
-                    deleteMutation.variables === category.id
-                  }
-                  isUpdating={
-                    updateMutation.isPending &&
-                    updateMutation.variables?.categoryId ===
-                      category.id
-                  }
-                />
-              ))}
-            </div>
           </div>
-        )}
 
-        {updateMutation.isError &&
-          !editingCategory &&
-          !showCreateForm && (
-            <p role="alert" className="mt-5 text-sm text-red-700">
-              {getErrorMessage(updateMutation.error)}
-            </p>
-          )}
+          <CategoryForm
+            key={editingCategory?.id ?? 'new-category'}
+            category={editingCategory ?? undefined}
+            onSubmit={editingCategory ? handleUpdate : handleCreate}
+            onCancel={closeForm}
+            parentOptions={parentOptions}
+            isPending={
+              editingCategory
+                ? updateMutation.isPending
+                : createMutation.isPending
+            }
+            error={formError}
+          />
+        </section>
+      )}
 
-        {deleteMutation.isError && (
-          <p role="alert" className="mt-5 text-sm text-red-700">
-            {getErrorMessage(deleteMutation.error)}
+      {categoriesQuery.isPending && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-56 animate-pulse rounded-2xl border border-stone-200 bg-white p-5"
+            >
+              <div className="h-4 w-1/2 rounded bg-stone-100" />
+              <div className="mt-3 h-3 w-1/3 rounded bg-stone-100" />
+              <div className="mt-8 h-12 rounded-lg bg-stone-100" />
+              <div className="mt-4 h-10 rounded-lg bg-stone-100" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {categoriesQuery.isError && (
+        <div className="rounded-2xl border border-red-200 bg-white p-6">
+          <p role="alert" className="text-sm text-red-700">
+            {getErrorMessage(categoriesQuery.error)}
           </p>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={() => void categoriesQuery.refetch()}
+            className="mt-4 text-sm font-semibold text-stone-900 underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {categoriesQuery.isSuccess && categories.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 text-xl text-stone-500">
+            ◈
+          </div>
+          <h2 className="mt-4 font-semibold text-stone-900">
+            No categories yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-stone-500">
+            Create your first category to start organizing your product catalog.
+          </p>
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="mt-5 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700"
+          >
+            Create first category
+          </button>
+        </div>
+      )}
+
+      {categoriesQuery.isSuccess && categories.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-stone-900">
+                All categories
+              </h2>
+              <p className="mt-1 text-sm text-stone-500">
+                Manage category details, visibility, and hierarchy.
+              </p>
+            </div>
+            <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-600">
+              {categories.length} {categories.length === 1 ? 'category' : 'categories'}
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {categories.map((category) => (
+              <CategoryCard
+                key={category.id}
+                category={category}
+                onEdit={() => openEditForm(category)}
+                onDelete={() => handleDelete(category)}
+                onToggleActive={() => handleToggleActive(category)}
+                isDeleting={
+                  deleteMutation.isPending &&
+                  deleteMutation.variables === category.id
+                }
+                isUpdating={
+                  updateMutation.isPending &&
+                  updateMutation.variables?.categoryId === category.id
+                }
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {updateMutation.isError && !editingCategory && !showCreateForm && (
+        <p role="alert" className="text-sm text-red-700">
+          {getErrorMessage(updateMutation.error)}
+        </p>
+      )}
+
+      {deleteMutation.isError && (
+        <p role="alert" className="text-sm text-red-700">
+          {getErrorMessage(deleteMutation.error)}
+        </p>
+      )}
     </main>
   )
 }

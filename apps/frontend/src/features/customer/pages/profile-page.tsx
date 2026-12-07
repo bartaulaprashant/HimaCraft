@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { updateProfileSchema } from "../schemas/customer.schemas";
+import { LockKeyhole, ArrowRight } from "lucide-react";
 import {
   useCustomerProfile,
   useUpdateCustomerProfile,
@@ -27,7 +28,6 @@ function ProfileForm({ profile }: ProfileFormProps) {
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const updateMutation = useUpdateCustomerProfile();
-
 
   function handleChange(field: keyof ProfileFormValues, value: string) {
     setValues((current) => ({
@@ -269,9 +269,46 @@ export function ProfilePage() {
             <h2 className="mb-6 text-lg font-semibold text-stone-900">
               Personal information
             </h2>
-
             <ProfileForm key={profile.id} profile={profile} />
           </div>
+          
+            <div className="mt-10 border-t border-stone-200 pt-8">
+              <div className="mb-5">
+                <h2 className="text-lg font-semibold text-stone-900">
+                  Security
+                </h2>
+
+                <p className="mt-1 text-sm text-stone-500">
+                  Manage your account password and keep your account secure.
+                </p>
+              </div>
+
+              <Link
+                to="/change-password"
+                className="group flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50 p-5 transition hover:border-earth-300 hover:bg-earth-50"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-earth-700 shadow-sm">
+                    <LockKeyhole size={20} />
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-semibold text-stone-900">
+                      Change password
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-stone-500">
+                      Update your password to keep your account protected.
+                    </p>
+                  </div>
+                </div>
+
+                <ArrowRight
+                  size={18}
+                  className="shrink-0 text-stone-400 transition group-hover:translate-x-1 group-hover:text-earth-700"
+                />
+              </Link>
+            </div>
         </section>
       </div>
     </main>

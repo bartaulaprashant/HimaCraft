@@ -1,4 +1,6 @@
+
 import { useState, type FormEvent } from 'react'
+
 import {
   categorySchema,
   type CategoryFormInput,
@@ -37,7 +39,7 @@ function getInitialValues(category?: Category): FormValues {
 }
 
 const inputClassName =
-  'w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10'
+  'w-full rounded-xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 hover:border-stone-300 focus:border-amber-700 focus:bg-white focus:ring-4 focus:ring-amber-700/10'
 
 const labelClassName =
   'mb-2 block text-sm font-medium text-stone-700'
@@ -95,20 +97,17 @@ export function CategoryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-7">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="category-name" className={labelClassName}>
             Category name
           </label>
-
           <input
             id="category-name"
             className={inputClassName}
             value={values.name}
-            onChange={(event) =>
-              handleChange('name', event.target.value)
-            }
+            onChange={(event) => handleChange('name', event.target.value)}
             maxLength={120}
             required
             placeholder="e.g. Pashmina"
@@ -117,42 +116,32 @@ export function CategoryForm({
 
         <div>
           <label htmlFor="category-slug" className={labelClassName}>
-            Slug (optional)
+            Slug <span className="font-normal text-stone-400">(optional)</span>
           </label>
-
           <input
             id="category-slug"
             className={inputClassName}
             value={values.slug}
-            onChange={(event) =>
-              handleChange('slug', event.target.value)
-            }
+            onChange={(event) => handleChange('slug', event.target.value)}
             maxLength={120}
             placeholder="pashmina-products"
           />
-
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-2 text-xs text-stone-400">
             Leave empty to generate it from the category name.
           </p>
         </div>
       </div>
 
       <div>
-        <label
-          htmlFor="category-description"
-          className={labelClassName}
-        >
-          Description (optional)
+        <label htmlFor="category-description" className={labelClassName}>
+          Description <span className="font-normal text-stone-400">(optional)</span>
         </label>
-
         <textarea
           id="category-description"
-          className={inputClassName}
-          rows={4}
+          className={`${inputClassName} resize-y`}
+          rows={3}
           value={values.description}
-          onChange={(event) =>
-            handleChange('description', event.target.value)
-          }
+          onChange={(event) => handleChange('description', event.target.value)}
           maxLength={1000}
           placeholder="Describe this category..."
         />
@@ -160,40 +149,30 @@ export function CategoryForm({
 
       <div>
         <label htmlFor="category-image" className={labelClassName}>
-          Image URL (optional)
+          Image URL <span className="font-normal text-stone-400">(optional)</span>
         </label>
-
         <input
           id="category-image"
           type="url"
           className={inputClassName}
           value={values.imageUrl}
-          onChange={(event) =>
-            handleChange('imageUrl', event.target.value)
-          }
+          onChange={(event) => handleChange('imageUrl', event.target.value)}
           placeholder="https://example.com/category-image.jpg"
         />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label
-            htmlFor="category-parent"
-            className={labelClassName}
-          >
+          <label htmlFor="category-parent" className={labelClassName}>
             Parent category
           </label>
-
           <select
             id="category-parent"
             className={inputClassName}
             value={values.parentId}
-            onChange={(event) =>
-              handleChange('parentId', event.target.value)
-            }
+            onChange={(event) => handleChange('parentId', event.target.value)}
           >
             <option value="">No parent (top-level category)</option>
-
             {parentOptions.map((parent) => (
               <option key={parent.id} value={parent.id}>
                 {parent.name}
@@ -203,13 +182,9 @@ export function CategoryForm({
         </div>
 
         <div>
-          <label
-            htmlFor="category-sort-order"
-            className={labelClassName}
-          >
+          <label htmlFor="category-sort-order" className={labelClassName}>
             Sort order
           </label>
-
           <input
             id="category-sort-order"
             type="number"
@@ -217,29 +192,30 @@ export function CategoryForm({
             step={1}
             className={inputClassName}
             value={values.sortOrder}
-            onChange={(event) =>
-              handleChange('sortOrder', event.target.value)
-            }
+            onChange={(event) => handleChange('sortOrder', event.target.value)}
             required
           />
         </div>
       </div>
 
-      <label className="flex items-center gap-3 text-sm text-stone-700">
-        <input
-          type="checkbox"
-          checked={values.isActive}
-          onChange={(event) =>
-            handleChange('isActive', event.target.checked)
-          }
-          className="h-4 w-4 rounded border-stone-300 accent-stone-900"
-        />
-        Active category
-      </label>
-
-      <p className="text-xs text-stone-500">
-        Inactive categories are hidden from public category browsing.
-      </p>
+      <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={values.isActive}
+            onChange={(event) => handleChange('isActive', event.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-stone-900"
+          />
+          <span>
+            <span className="block text-sm font-medium text-stone-800">
+              Active category
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-stone-500">
+              Inactive categories are hidden from public category browsing.
+            </span>
+          </span>
+        </label>
+      </div>
 
       {validationError && (
         <p role="alert" className="text-sm text-red-700">
@@ -253,11 +229,11 @@ export function CategoryForm({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 border-t border-stone-100 pt-5">
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending
             ? 'Saving...'
@@ -270,7 +246,7 @@ export function CategoryForm({
           type="button"
           onClick={onCancel}
           disabled={isPending}
-          className="rounded-lg border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-60"
+          className="rounded-xl border border-stone-200 px-5 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-60"
         >
           Cancel
         </button>

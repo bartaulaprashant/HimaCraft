@@ -1,3 +1,5 @@
+import { Navigate } from "react-router-dom";
+import { AdminLayout } from "../layouts/admin-layout";
 
 import { createBrowserRouter } from "react-router-dom";
 import { StorefrontLayout } from "../layouts/storefront-layout";
@@ -167,5 +169,51 @@ export const router = createBrowserRouter([
         <AdminArtisansPage />
       </RequireAuth>
     ),
+  },
+  {
+    path: "/admin",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminLayout />
+      </RequireAuth>
+    ),
+    children: [
+      {
+        index: true,
+        element: <Navigate to="products" replace />,
+      },
+      {
+        path: "categories",
+        element: <AdminCategoriesPage />,
+      },
+      {
+        path: "products",
+        element: <AdminProductsPage />,
+      },
+      {
+        path: "products/new",
+        element: <AdminCreateProductPage />,
+      },
+      {
+        path: "products/:productId/edit",
+        element: <AdminEditProductPage />,
+      },
+      {
+        path: "products/:productId/variants",
+        element: <AdminProductVariantsPage />,
+      },
+      {
+        path: "products/:productId/images",
+        element: <AdminProductImagesPage />,
+      },
+      {
+        path: "inventory",
+        element: <AdminInventoryPage />,
+      },
+      {
+        path: "artisans",
+        element: <AdminArtisansPage />,
+      },
+    ],
   },
 ]);
