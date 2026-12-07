@@ -141,7 +141,7 @@ Catalogue behavior:
 - Price filters operate against active variants.
 - Product listing includes category, artisan, primary image, active variants and inventory information.
 - Product detail lookup by slug includes category, artisan, images and active variants.
-- Price sorting currently sorts matching products in application code before pagination; see `ARCHITECTURE.md` and `PROGRESS.md` for the optimization note.
+- Price sorting is performed in parameterized PostgreSQL SQL before pagination. The implementation preserves the catalogue filters, deterministic ordering and pagination.
 
 ### Product administration endpoints
 

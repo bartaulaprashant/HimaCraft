@@ -1,5 +1,15 @@
 # HimaCraft — Development Log
 
+## 2026-12-07 — Phase 14.8 admin product frontend progress
+
+- Implemented the ADMIN/STAFF product listing UI with search, status filtering, sorting and pagination using the dedicated admin product-list endpoint.
+- Implemented product create and edit pages using the existing product APIs.
+- Implemented product variant management UI using the existing variant endpoints.
+- User confirmed the product listing, create/edit and variant-management flows. Frontend production build and lint passed for the completed batch.
+- Product image management is the remaining part of this Phase 14.8 batch. The backend image endpoints and Cloudinary contract already exist; frontend image management is being completed and still requires manual verification.
+- No backend schema or Prisma changes were required for this frontend work. Automated tests remain deferred.
+- Next: finish and verify image upload, preview, metadata editing, primary-image selection and deletion. Inventory frontend work follows as Phase 14.9.
+
 ## 2026-12-04 — Phase 14.2–14.7 frontend account and category modules; Phase 14.8 handoff
 
 - Completed authentication UI including change-password, session restoration/logout and protected/role-based route guards. User confirmed relevant authentication flows and endpoints.
@@ -123,7 +133,7 @@ Append concise entries in reverse chronological order. Record meaningful changes
 - Public catalogue exposes ACTIVE products only.
 - User manually verified the endpoint groups and confirmed backend TypeScript typecheck passes.
 - No new schema migration was required for the catalogue implementation described above.
-- Known follow-up: catalogue price sorting currently loads matching products and sorts in application code before pagination. Optimize when appropriate.
+- At the time of this entry, catalogue price sorting still ran in application code before pagination; this was subsequently replaced by parameterized PostgreSQL ordering in the Phase 13 work recorded below.
 - Known follow-up: Cloudinary cleanup is best-effort and may leave orphaned assets if provider cleanup fails.
 - Updated existing documentation files; no phase-specific documentation directory is used.
 

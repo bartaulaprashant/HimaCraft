@@ -5,14 +5,14 @@
 ## Current position
 
 - **Current phase:** Phase 14 — Frontend implementation and API integration (in progress).
-- **Current task:** Phase 14.8 — Admin product management frontend. Backend admin product listing endpoint is implemented and typecheck passes; manual endpoint verification and frontend work remain.
-- **Last completed milestone:** Phase 14.7 — ADMIN/STAFF category management frontend, with category endpoints and test cases verified by the user. Phase 14.6 customer profile/address UI and earlier authentication/routing work are also complete.
+- **Current task:** Phase 14.8 — Admin product management frontend, currently completing product image management. Admin product listing, create/edit and variant management UI are implemented and manually verified; frontend build and lint have passed for the completed product-management batch.
+- **Last completed milestone:** Phase 14.8 admin product listing, create/edit and variant management UI; the user confirmed the relevant UI/API flows. Phase 14.7 ADMIN/STAFF category management, Phase 14.6 customer profile/address UI and earlier authentication/routing work are also complete.
 - **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
 - Coupons, discounts and promotional pricing are excluded from the project scope.
 - Automated tests are deferred by user preference.
 - Phase 6 endpoint verification was intentionally skipped. Phase 7 endpoint verification remains unconfirmed.
 - Phase 8 customer order endpoints were manually verified by the user; admin/staff endpoints were marked verified per user confirmation. The coupon/discount removal migration was applied, Prisma Client regenerated and backend TypeScript typecheck passed.
-- Production build status for the latest Phase 5 batch has not been confirmed.
+- The Phase 5 production-build status was not separately recorded; the current Phase 14 frontend product-management build and lint have passed.
 
 ## Phase overview
 
@@ -31,7 +31,7 @@
 | 11 | Notifications and browser push | Verified complete — backend; browser service worker deferred |
 | 12 | Admin operations and analytics | Verified complete |
 | 13 | Backend hardening and performance | Selected scope complete; API security audit deferred |
-| 14 | Frontend implementation and integration | In progress — authentication frontend implemented and manually verified; account-management UI remains |
+| 14 | Frontend implementation and integration | In progress — authentication, customer account, categories, admin product listing/create/edit and variant management implemented; image management in progress |
 | 15 | Production deployment and CI/CD | Not started |
 
 ## Phase 1 — Setup
@@ -154,7 +154,7 @@
 - [ ] Production build result recorded.
 
 Known follow-up items:
-- Optimize price sorting, which currently loads matching products and sorts in application code before pagination.
+- [x] Optimize public catalogue price sorting with parameterized PostgreSQL ordering before pagination (completed in Phase 13).
 - Consider stronger image validation using actual file content rather than trusting MIME metadata.
 - Consider a database-level strategy to guarantee at most one primary image per product under concurrent writes.
 - Monitor and clean up orphaned Cloudinary assets when provider cleanup fails.
@@ -478,20 +478,21 @@ Allowed transitions:
 - [x] User confirmed all category endpoints and test cases pass.
 
 ### 14.8 Admin product management — in progress
-- [x] Existing backend product create, get, update and archive operations inspected; no need to recreate them.
-- [x] Existing backend product image endpoints and Cloudinary upload contract inspected.
-- [x] Added ADMIN/STAFF `GET /api/v1/products/admin` for listing all product statuses, with pagination, product-name search, status filtering and sorting (`newest`, `name_asc`, `name_desc`).
-- [x] Backend TypeScript typecheck passes after adding the admin listing endpoint.
-- [ ] Manually verify `GET /api/v1/products/admin` for ADMIN, STAFF, CUSTOMER and unauthenticated access, plus pagination/search/status/sort.
-- [ ] Implement frontend product types, schemas, API functions and React Query hooks.
-- [ ] Implement admin product listing with status/search/sort/pagination.
-- [ ] Implement product create/edit/archive UI.
-- [ ] Implement product image upload and image management UI.
+- [x] Existing backend product create, get, update and archive operations inspected and reused.
+- [x] Existing backend product image endpoints and Cloudinary upload contract inspected and reused.
+- [x] Added ADMIN/STAFF `GET /api/v1/products/admin` for all product statuses, with pagination, product-name search, status filtering and sorting (`newest`, `name_asc`, `name_desc`).
+- [x] Backend TypeScript typecheck passed after adding the admin listing endpoint.
+- [x] Admin product listing UI with search, status filtering, sorting and pagination.
+- [x] Product create and edit UI using existing backend endpoints.
+- [x] Product variant list/create/update/deactivate UI using existing backend endpoints.
+- [x] Frontend production build and lint passed for the implemented product-management batch.
+- [x] User manually verified the admin product listing, product create/edit and variant-management flows.
+- [ ] Complete and manually verify product image upload and image-management UI (upload, preview, metadata, primary selection and deletion).
+- [ ] Confirm final Phase 14.8 verification and update this section when image management is complete.
 
-### 14.9 Product variants and inventory frontend — pending
-- [ ] Variant list/create/update/deactivate UI.
-- [ ] Variant SKU, price, compare-at price, currency, size/color and active state.
+### 14.9 Inventory frontend — pending
 - [ ] Inventory display and stock adjustment UI using existing backend contracts.
+- [ ] Reservation/availability information where appropriate for admin workflows.
 
 ### 14.10–14.12 Customer catalogue — pending
 - [ ] Customer category browsing.
@@ -499,6 +500,8 @@ Allowed transitions:
 - [ ] Product detail page with images, variants and availability.
 
 ### Remaining Phase 14 work
+- [ ] Complete product image management UI and its manual verification.
+- [ ] Customer category browsing, catalogue and product detail pages.
 - [ ] Wishlist and cart UI.
 - [ ] Checkout, order history/detail and customer order actions.
 - [ ] Admin order management and remaining admin interfaces.
@@ -509,6 +512,7 @@ Allowed transitions:
 - `features/auth`: authentication API/types/schemas/hooks and login/register/forgot/reset/change-password pages.
 - `features/customer`: profile and address API/types/schemas/hooks/components/pages.
 - `features/categories`: category API/types/schemas/hooks/form and ADMIN/STAFF category page.
+- `features/products`: product and variant types, API functions, React Query hooks, schemas, forms and ADMIN/STAFF product/variant pages; image-management UI is in progress.
 - `features/home`: temporary session-verification page; not the final storefront.
 - `app/providers`, `app/router`, `lib/api`: application providers, route configuration and credentialed API client.
 

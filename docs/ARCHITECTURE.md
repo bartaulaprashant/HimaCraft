@@ -192,7 +192,7 @@ reservation expiry logic inside HTTP controllers or the worker.
 - Product image files are stored in Cloudinary; image metadata and Cloudinary public IDs are stored in PostgreSQL.
 - Image database operations use transactions where multiple image records must change together.
 - Cloudinary cleanup is best-effort. Failed cleanup can leave orphaned assets.
-- Catalogue price sorting currently loads matching products and sorts in application code before pagination. This is correct for the current implementation but should be optimized before the catalogue grows significantly.
+- Catalogue price sorting uses parameterized PostgreSQL SQL to order matching product IDs before fetching the requested page. Filters and deterministic tie-breakers are preserved; this was implemented and manually verified in Phase 13.
 
 
 ## Redis application cache (Phase 13)
