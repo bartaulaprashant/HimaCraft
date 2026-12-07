@@ -141,7 +141,7 @@ export function StorefrontLayout() {
 
                 <Link
                   to="/register"
-                  className="flex items-center gap-2 rounded-full bg-brand-900 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-brand-800"
+                  className="flex items-center gap-2 rounded-full bg-brand-900 px-5 py-2.5 text-sm font-semibold !text-white transition-all hover:bg-brand-800"
                 >
                   Create account
                   <ArrowRight size={15} />
