@@ -77,6 +77,12 @@ export default function AdminEditProductPage() {
           >
             Manage variants →
           </Link>
+          <Link
+            to={`/admin/products/${product.id}/images`}
+            className="mt-3 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100"
+          >
+            Manage images →
+          </Link>
         </div>
 
         <section className="rounded-xl border border-stone-200 bg-white p-6">
