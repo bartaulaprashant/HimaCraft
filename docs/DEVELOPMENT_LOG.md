@@ -201,3 +201,16 @@ Append concise entries in reverse chronological order. Record meaningful changes
 - User decided to pause feature integration and checkout. New priority: Phase 15 comprehensive storefront UI/UX redesign, followed by Phase 16 Dockerized production deployment, CI/CD, safe releases, fallback UX and operations.
 - Existing documented work remains available for later integration: customer/admin orders (Phase 8), notification client/push UX (Phase 11), admin dashboard/analytics (Phase 12), reviews/recommendations (Phase 10), and paused payment/refund work (Phase 9).
 - No source code, backend API or database schema changed as part of this documentation update.
+
+
+## 2026-12-08 — Phase 15 storefront UI/UX redesign progress
+
+- Established the approved visual system in the frontend global stylesheet: warm ivory/cream, forest green, terracotta/earth accents, wool neutrals, Cormorant Garamond display typography and DM Sans body typography. Added Fontsource font packages.
+- Redesigned the shared storefront layout and connected storefront/customer routes through it. The shell includes responsive navigation, announcement bar, account/cart/wishlist affordances, role-aware admin entry, mobile navigation and footer.
+- Redesigned the home page as a real storefront using existing public category/product data hooks; updated public catalogue and category browse/detail presentation while preserving existing filtering, sorting, pagination and API behavior.
+- Refined public product cards through multiple visual iterations; the image treatment remains visible by default with subtle hover motion. User considered the product detail page acceptable.
+- Redesigned cart and wishlist presentation while retaining existing operations. A cart UI type mismatch caused by accessing a category field absent from the cart product type was corrected; final build verification remains part of the Phase 15 closeout.
+- Supplied a redesigned shared AuthLayout and login/register pages. The user has not yet reported the resulting build/manual verification; do not mark this batch verified.
+- Remaining immediate work: redesign forgot-password/reset-password/change-password pages; add a Security / Change password link to the existing profile page pointing to `/change-password` (the user requested this and otherwise considers profile/address pages acceptable); then improve ADMIN/STAFF pages.
+- No backend/API/schema changes were made as part of this UI pass. Customer checkout remains deferred. Automated tests remain deferred.
+- Phase 15 remains in progress. Run final frontend build/lint and user-led responsive/manual verification before marking complete. See `PROGRESS.md` and `AI_CONTEXT.md` for the current continuation instructions.

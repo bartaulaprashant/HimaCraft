@@ -35,7 +35,7 @@ React + TypeScript browser application
 - `packages/shared`: genuinely shared types, schemas or constants. Avoid coupling it to server-only code.
 - `docs`: project context, progress, architecture, database, API, decisions and development history.
 
-## Frontend architecture (Phase 14)
+## Frontend architecture (Phase 14 implementation; Phase 15 presentation pass)
 
 The frontend is a React + TypeScript single-page application in `apps/frontend`, organized by application infrastructure and business features.
 
@@ -49,7 +49,7 @@ The frontend is a React + TypeScript single-page application in `apps/frontend`,
 - `features/cart` owns the customer cart page and cart API/query/mutation integration.
 - `features/wishlist` owns customer wishlist UI and API integration.
 - `features/artisans` owns ADMIN/STAFF artisan management at `/admin/artisans`.
-- `features/home` currently remains a simple session-aware landing page and is scheduled for replacement with a full storefront during Phase 15.
+- `features/home` has been redesigned as a session-aware storefront landing page using existing public category/product hooks.
 - `lib/api/client.ts` owns the Axios instance and credentialed API transport; `lib/api/errors.ts` normalizes API errors.
 - Tailwind CSS v4 is integrated through the Vite plugin. Framer Motion and GSAP are installed for later interaction/animation work; no claim is made that the full motion system is implemented.
 
@@ -301,9 +301,13 @@ Coupons, discounts and promotional pricing are excluded. Stripe payment processi
 - Popular, related and personalized recommendation endpoints reuse existing catalogue and delivered-order data. No recently-viewed tracking exists.
 
 
-## Phase 15 — UI/UX direction
+## Phase 15 — UI/UX direction and current design system
 
-The current frontend is functionally integrated but is not yet considered a finished e-commerce storefront. Phase 15 prioritizes visual cohesion and customer experience without broad backend/API changes. Establish shared design tokens and reusable layout primitives, a responsive storefront shell, real content-driven home page, coherent catalogue/category/product/cart/wishlist/account flows, and consistent admin screens. Use real API data and product imagery; do not invent product claims, stock, reviews or artisan provenance. Motion must be purposeful, performant and respect reduced-motion preferences. Include accessible focus states, semantic controls, keyboard support, contrast and responsive layouts. Inspect existing components before extracting shared abstractions.
+Phase 15 is an active presentation and usability pass; it does not introduce a new frontend architecture or change backend contracts. The approved visual direction is HimaCraft's Nepalese Pashmina/handicraft identity: warm ivory and cream surfaces, deep Himalayan forest green, terracotta/earth accents and wool-inspired neutrals. Cormorant Garamond is used for brand/display/editorial headings; DM Sans is used for body text, navigation, forms and product information. These tokens and font imports are established in `apps/frontend/src/index.css`.
+
+The shared storefront shell, home page and several customer-facing catalogue/category/product/cart/wishlist screens have been redesigned using existing data hooks and APIs. The current pass continues through authentication pages, a small profile security-navigation addition, and the ADMIN/STAFF experience. Refer to `PROGRESS.md` for the exact in-progress checklist and verification caveats. Do not assume all recent visual changes have passed final build/lint/manual verification.
+
+Use real API data and product imagery; do not invent product claims, stock, reviews or artisan provenance. Motion must be purposeful, performant and respect reduced-motion preferences. Include accessible focus states, semantic controls, keyboard support, contrast and responsive layouts. Inspect existing components before extracting shared abstractions. Preserve working business logic, routes, hooks and API contracts; avoid backend/schema changes during this phase unless a concrete blocker is discussed.
 
 ## Production deployment and runtime model (Phase 16 target)
 

@@ -236,3 +236,14 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Constraints:** Preserve existing Phase 14 and Phase 8/9/11/12 backlog structure; do not invent duplicate feature phases. Do not claim production deployment, CI/CD, monitoring, backups or rollback are complete until implemented and verified. Automated tests remain deferred. Checkout remains deferred until requested.
 
 **Release principle:** Each future feature should be a focused change, validated by CI, built as an immutable artifact, deployed through a controlled release, smoke-checked and monitored, with a documented rollback path. Use backward-compatible API/schema changes and expand-and-contract migrations to keep existing users operating during updates where the deployment topology permits.
+
+
+## D-032 — HimaCraft Phase 15 visual direction and implementation constraints
+
+**Date:** 2026-12-08
+
+**Decision:** Use a warm, craft-focused visual system for the Phase 15 frontend redesign: ivory/cream surfaces, Himalayan forest green as the primary brand color, terracotta/earth accents and wool-inspired neutrals. Use Cormorant Garamond for display/editorial headings and DM Sans for body, navigation, forms and product information.
+
+**Implementation constraints:** Continue from the existing visual foundation and redesigned screens rather than restarting them. Preserve current routes, business logic, API hooks/contracts and data behavior. Inspect each page before editing. Use React Icons for wishlist hearts and appropriate interface icons. Keep profile and address pages largely unchanged; add only a visible Security / Change password link from profile management to the existing `/change-password` route. Customer checkout remains deferred.
+
+**Verification:** UI changes are not considered complete until the frontend build/lint and relevant manual responsive/functional checks are confirmed by the user. The current login/register/AuthLayout redesign is awaiting that confirmation.
