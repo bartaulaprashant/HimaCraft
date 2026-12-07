@@ -1,30 +1,82 @@
+
 import { createBrowserRouter } from "react-router-dom";
+import { StorefrontLayout } from "../layouts/storefront-layout";
+
 import { HomePage } from "../../features/home/pages/home-page";
 import { LoginPage } from "../../features/auth/pages/login-page";
 import { RegisterPage } from "../../features/auth/pages/register-page";
 import { ForgotPasswordPage } from "../../features/auth/pages/forgot-password.page";
 import { ResetPasswordPage } from "../../features/auth/pages/reset-password.page";
 import { ChangePasswordPage } from "../../features/auth/pages/change-password.page";
+
 import { ProfilePage } from "../../features/customer/pages/profile-page";
 import { AddressesPage } from "../../features/customer/pages/address-page";
+
 import { AdminCategoriesPage } from "../../features/categories/pages/admin-categories-page";
+import { CategoryBrowsePage } from "../../features/categories/pages/category-browse-page";
+import { CategoryDetailPage } from "../../features/categories/pages/category-detail-page";
+
 import { AdminProductsPage } from "../../features/products/pages/admin-products-page";
 import AdminCreateProductPage from "../../features/products/pages/admin-create-product-page";
 import AdminEditProductPage from "../../features/products/pages/admin-edit-product-page";
 import AdminProductVariantsPage from "../../features/products/pages/admin-product-variants-page";
 import AdminProductImagesPage from "../../features/products/pages/admin-product-images-page";
-import { AdminInventoryPage } from "../../features/inventory/pages/admin-inventory-page";
-import { CategoryBrowsePage } from "../../features/categories/pages/category-browse-page";
-import { CategoryDetailPage } from "../../features/categories/pages/category-detail-page";
 import { ProductCatalogPage } from "../../features/products/pages/product-catalog-page";
 import { ProductDetailPage } from "../../features/products/pages/product-detail-page";
+
+import { AdminInventoryPage } from "../../features/inventory/pages/admin-inventory-page";
 import { CartPage } from "../../features/cart/pages/cart-page";
 import { WishlistPage } from "../../features/wishlist/pages/wishlist-page";
 import { AdminArtisansPage } from "../../features/artisans/pages/admin-artisans-page";
+
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
-  { path: "/", element: <HomePage /> },
+  {
+    path: "/",
+    element: <StorefrontLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "categories", element: <CategoryBrowsePage /> },
+      { path: "categories/:slug", element: <CategoryDetailPage /> },
+      { path: "products", element: <ProductCatalogPage /> },
+      { path: "products/:slug", element: <ProductDetailPage /> },
+
+      {
+        path: "profile",
+        element: (
+          <RequireAuth allowedRoles={["CUSTOMER"]}>
+            <ProfilePage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "addresses",
+        element: (
+          <RequireAuth allowedRoles={["CUSTOMER"]}>
+            <AddressesPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "cart",
+        element: (
+          <RequireAuth allowedRoles={["CUSTOMER"]}>
+            <CartPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "wishlist",
+        element: (
+          <RequireAuth allowedRoles={["CUSTOMER"]}>
+            <WishlistPage />
+          </RequireAuth>
+        ),
+      },
+    ],
+  },
+
   {
     path: "/login",
     element: (
@@ -51,22 +103,7 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
   },
-  {
-    path: "/profile",
-    element: (
-      <RequireAuth>
-        <ProfilePage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/addresses",
-    element: (
-      <RequireAuth>
-        <AddressesPage />
-      </RequireAuth>
-    ),
-  },
+
   {
     path: "/admin/categories",
     element: (
@@ -120,33 +157,6 @@ export const router = createBrowserRouter([
     element: (
       <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
         <AdminInventoryPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/categories",
-    element: <CategoryBrowsePage />,
-  },
-  {
-    path: "/categories/:slug",
-    element: <CategoryDetailPage />,
-  },
-  { path: "/products", element: <ProductCatalogPage /> },
-  { path: "/products", element: <ProductCatalogPage /> },
-  { path: "/products/:slug", element: <ProductDetailPage /> },
-  {
-    path: "/cart",
-    element: (
-      <RequireAuth allowedRoles={["CUSTOMER"]}>
-        <CartPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/wishlist",
-    element: (
-      <RequireAuth allowedRoles={["CUSTOMER"]}>
-        <WishlistPage />
       </RequireAuth>
     ),
   },
