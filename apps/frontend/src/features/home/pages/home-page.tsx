@@ -109,6 +109,17 @@ export function HomePage() {
               </div>
             )}
 
+            {(user.role === "ADMIN" || user.role === "STAFF") && (
+              <div className="mt-5">
+                <Link
+                  to="/admin/artisans"
+                  className="inline-flex rounded-lg bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-900"
+                >
+                  Manage artisans
+                </Link>
+              </div>
+            )}
+
             {logoutMutation.isError && (
               <p className="mt-4 text-sm text-red-700">
                 {logoutMutation.error instanceof Error

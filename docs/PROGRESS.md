@@ -4,35 +4,162 @@
 
 ## Current position
 
-- **Current phase:** Phase 14 — Frontend implementation and API integration (in progress).
-- **Current task:** Phase 14.13 — Customer shopping cart frontend. The cart feature currently has its TypeScript models, add-item API function and add-item mutation/cache integration; the cart read query, cart page and remaining cart mutations/UI are not yet implemented.
-- **Last completed milestone:** Phase 14.12 — Customer product detail page, manually verified. Phases 14.8–14.11 are also complete, including admin product image management, inventory frontend, customer category browsing and product catalogue.
-- **Paused phase:** Phase 9 — Payments and Stripe webhooks (partially implemented; remaining work deliberately deferred).
-- Coupons, discounts and promotional pricing are excluded from the project scope.
-- Automated tests are deferred by user preference.
-- Phase 6 endpoint verification was intentionally skipped. Phase 7 endpoint verification remains unconfirmed; Phase 14.13 will build on the existing backend cart contract.
-- Phase 8 customer order endpoints were manually verified by the user; admin/staff endpoints were marked verified per user confirmation. The coupon/discount removal migration was applied, Prisma Client regenerated and backend TypeScript typecheck passed.
-- Frontend builds and lint passed for the completed Phase 14.8–14.12 batches. The user manually verified the corresponding UI flows.
+- **Current priority:** Phase 15 — Storefront UI/UX redesign and frontend quality pass. Pause new feature/API integration while the existing frontend is transformed from a collection of working feature pages into a coherent, customer-ready e-commerce storefront.
+- **Next after UI/UX:** Phase 16 — Production deployment foundation, Dockerized application runtime, CI/CD and operational deployment practices.
+- **Feature integration status:** Phase 14 remains open but is paused. Resume its documented remaining work after the first production deployment workflow is established; every resumed feature must pass CI/CD and be deployed through the release process.
+- **Latest verified frontend work:** Phase 14.13 customer cart, Phase 14.14 customer wishlist and Phase 14.15 admin artisan management. The user confirmed builds/lint and manual functionality for the latest work. The admin artisan route is `/admin/artisans`, restricted to ADMIN/STAFF, and the home page exposes the link to those roles.
+- **Previous frontend work:** Phases 14.1–14.12 remain complete as recorded below. Do not treat the older handoff text as current.
+- **Paused phase:** Phase 9 — Stripe/payment completion and refund reconciliation remain intentionally paused.
+- Coupons, discounts and promotional pricing are excluded from scope.
+- Automated tests remain deferred by user preference; do not introduce them without asking. Continue with build/lint, manual verification and progressively add CI checks that are already agreed.
+- Phase 6 endpoint verification was intentionally skipped; Phase 7 backend endpoint verification remains unconfirmed. Do not retroactively claim those checks were performed.
+- Backend checkout/order APIs exist. Customer checkout UI is explicitly deferred; existing orders can be used to build and test other order interfaces where available.
+- The user wants a realistic production workflow: feature branch/change, CI checks, build immutable Docker image, deploy controlled release, run migrations safely when required, health checks, monitor logs/metrics, and rollback to a known-good release if needed.
 
 ## Phase overview
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Repository and project setup | Completed |
-| 2 | Backend foundation and infrastructure | Completed |
-| 3 | Authentication and authorization | Completed |
-| 4 | Customer profile and address management | Completed |
-| 5 | Product catalogue, categories and artisans | Completed |
-| 6 | Inventory and stock reservations | Completed — endpoint verification skipped |
-| 7 | Cart and wishlist | Backend implemented — endpoint verification unconfirmed |
-| 8 | Checkout, shipping and order lifecycle | Completed |
-| 9 | Payments and Stripe webhooks | In progress — paused / incomplete |
-| 10 | Reviews and product recommendations | Verified complete |
-| 11 | Notifications and browser push | Verified complete — backend; browser service worker deferred |
-| 12 | Admin operations and analytics | Verified complete |
-| 13 | Backend hardening and performance | Selected scope complete; API security audit deferred |
-| 14 | Frontend implementation and integration | In progress — frontend Phases 14.1–14.12 complete; customer cart frontend next |
-| 15 | Production deployment and CI/CD | Not started |
+| 1–5 | Setup, backend foundation, auth, customer profile, catalogue/categories/artisans | Completed |
+| 6 | Inventory and stock reservations | Implemented — endpoint verification skipped |
+| 7 | Cart and wishlist backend | Implemented — endpoint verification unconfirmed |
+| 8 | Checkout, shipping and order lifecycle backend | Completed; frontend interfaces remain |
+| 9 | Payments and Stripe webhooks | Paused / incomplete |
+| 10 | Reviews and product recommendations backend | Verified complete |
+| 11 | Notifications and browser push backend | Verified backend; browser client integration deferred |
+| 12 | Admin operations and analytics backend | Verified complete |
+| 13 | Selected backend hardening and performance | Selected scope complete; API security audit deferred |
+| 14 | Frontend feature implementation/API integration | In progress but intentionally paused after 14.15 |
+| 15 | Storefront UI/UX redesign and frontend quality | Next — not started |
+| 16 | Dockerized production deployment, CI/CD and operations | Planned — not started |
+
+## Phase 14 — Frontend implementation and API integration
+
+Phases 14.1–14.15 are complete to the extent described below. This phase is intentionally paused while UI/UX and deployment take priority.
+
+### 14.1–14.5 Frontend foundation, authentication and routing — verified complete
+- [x] React/TypeScript/Vite, Tailwind, React Router, TanStack Query and credentialed Axios API client.
+- [x] Login/register, forgot/reset/change password, session restoration, logout and role-protected routes.
+
+### 14.6 Customer profile and address management — verified complete
+- [x] Profile display/update and address listing/create/edit/delete/default-address behavior.
+
+### 14.7 Admin category management — verified complete
+- [x] ADMIN/STAFF category management at `/admin/categories`, including hierarchy and category lifecycle operations.
+
+### 14.8 Admin product and image management — verified complete
+- [x] Product listing/create/edit, variant management, image upload and management.
+
+### 14.9 Admin inventory frontend — verified complete
+- [x] Inventory listing and stock adjustment UI.
+
+### 14.10 Customer category browsing — verified complete
+- [x] Public category overview and category detail/product listing.
+
+### 14.11 Customer product catalogue — verified complete
+- [x] Search, filters, sorting, pagination and product grid.
+
+### 14.12 Customer product details — verified complete
+- [x] Product detail, gallery, variants, stock availability and add-to-cart.
+
+### 14.13 Customer shopping cart — verified complete
+- [x] Cart read/display, quantity updates, item removal and clear-cart flow using existing backend contract.
+- [x] User confirmed build/lint and manual functionality.
+
+### 14.14 Customer wishlist — verified complete
+- [x] Wishlist display and existing wishlist actions integrated with backend.
+- [x] User confirmed build/lint and manual functionality.
+
+### 14.15 Admin artisan management — verified complete
+- [x] ADMIN/STAFF artisan listing, create/edit and activate/deactivate controls.
+- [x] Protected `/admin/artisans` route and role-aware home-page entry point.
+- [x] User confirmed build/lint and manual functionality.
+
+### Remaining Phase 14 work — deferred until after Phase 16 foundation
+- [ ] Customer order history, order detail and supported customer order actions.
+- [ ] Admin/STAFF order management: list/filter, detail, allowed status transitions and shipping tracking.
+- [ ] Frontend integration for Phase 12 admin dashboard, sales analytics and inventory insights.
+- [ ] Notification center: list, unread/read state and mark-read interactions using existing notification APIs.
+- [ ] Browser service worker, push permission UX, subscribe/unsubscribe and real-browser delivery verification (Phase 11).
+- [ ] Reviews UI: product review listing and eligible customer submission/update/delete; verify existing delivered-order eligibility.
+- [ ] Product recommendation sections using existing recommendation endpoints.
+- [ ] Payment administration/refund UI only after Phase 9 is explicitly resumed and backend refund/webhook work is completed.
+- [ ] Customer checkout UI, address/payment selection and order placement. Explicitly deferred; do not start during Phase 15/16.
+- [ ] Any further admin navigation/dashboard shell work discovered during source inspection.
+
+## Phase 15 — Storefront UI/UX redesign (next)
+
+**Goal:** Turn the current functional frontend into a cohesive, credible e-commerce website, not merely a set of feature pages. This is a presentation, usability, responsive design and accessibility phase; avoid new backend/API features unless a verified UI blocker requires discussion.
+
+Suggested work sequence (inspect current source before each change):
+1. Define a consistent visual direction for HimaCraft: Nepali craft/Pashmina identity, typography, color, spacing, surfaces, borders, shadows, iconography and reusable design tokens.
+2. Replace the temporary home/session-verification page with a real storefront landing page: navigation, announcement/brand header, hero, category discovery, curated products, artisan/storytelling content, trust information and footer. Use real API data where available; do not invent inventory or claims.
+3. Build shared storefront shell: responsive header/navigation, search entry point, category navigation, cart/wishlist affordances, account menu, mobile navigation and footer.
+4. Improve catalogue/category/product cards and detail pages: consistent imagery/aspect ratios, hierarchy, pricing, variant selection, stock messaging, loading/empty/error states and clear calls to action.
+5. Improve cart, wishlist, authentication, profile/address and all admin screens for consistent layout, form feedback, tables/cards, responsive behavior and accessible controls.
+6. Add deliberate motion only where it improves feedback or storytelling; respect reduced-motion preferences and avoid animation overload.
+7. Audit responsive behavior at mobile/tablet/desktop sizes, keyboard navigation, focus visibility, contrast, semantic HTML, labels, alt text and error feedback.
+8. Establish reusable components/tokens only when repeated patterns justify them; do not introduce a new UI framework or rewrite working business logic unnecessarily.
+9. Run frontend build/lint and manually verify every changed user flow. Keep API contracts and backend behavior unchanged unless separately agreed.
+
+Phase 15 exit criteria: coherent brand/storefront; shared responsive shell; key customer journeys visually consistent; admin screens usable; loading/empty/error/success states; accessibility/responsive pass; production build and lint pass; user manually verifies changes.
+
+## Phase 16 — Production deployment foundation (planned)
+
+**Goal:** Deploy the current partially completed system as a real application and establish a repeatable release process before resuming feature integration.
+
+### 16.1 Deployment discovery and architecture
+- [ ] Inspect current Dockerfiles, Compose files, scripts, environment loading, worker entry point, health endpoints, storage dependencies and current Ubuntu host/network setup.
+- [ ] Choose a safe deployment topology for frontend, API, worker, PostgreSQL, Redis and Nginx. Decide which services are containers and which stateful services need persistent storage/backups.
+- [ ] Separate local development, staging and production configuration. Keep secrets outside images and source control; document required environment variables without values.
+
+### 16.2 Containerization
+- [ ] Production Dockerfiles for frontend/API/worker as appropriate, using multi-stage builds, non-root runtime users, pinned/controlled dependencies and minimal runtime images.
+- [ ] Production Compose topology with service health checks, restart policies, internal networks, persistent database/Redis data and explicit resource/configuration boundaries.
+- [ ] Ensure frontend static assets are served correctly and API requests/reverse proxy paths, cookies, CORS and trusted origins work under the real domain/HTTPS.
+- [ ] Keep local development Compose separate or compatible without breaking current workflows.
+
+### 16.3 CI pipeline
+- [ ] GitHub Actions on pull requests and main branch: install with lockfile, lint, frontend build, backend typecheck/build and container build.
+- [ ] Add automated tests only after user approval; until then clearly label the pipeline as build/lint/typecheck validation, not comprehensive test coverage.
+- [ ] Build immutable, versioned container images and retain release metadata; never deploy an unbuilt working tree directly.
+
+### 16.4 CD and release safety
+- [ ] Deploy only from an approved branch/tag or successful main-branch pipeline, using protected secrets and least-privilege deployment credentials.
+- [ ] Use health checks/readiness checks and wait for API/worker/database dependencies before switching traffic.
+- [ ] Run Prisma migrations as an explicit, serialized release step (`prisma migrate deploy` after reviewing migration safety); never run development migrations or reset production data.
+- [ ] Use a rolling/blue-green or equivalent low-downtime strategy appropriate to the single-host setup. Keep previous image/release available for rollback.
+- [ ] Verify release smoke checks and monitor logs before declaring deployment successful.
+
+### 16.5 Operations, maintenance and failure handling
+- [ ] Nginx reverse proxy, TLS/HTTPS renewal, security headers and sensible request/body/time limits.
+- [ ] Persistent PostgreSQL backups, backup retention and a documented restore drill; Redis persistence/role appropriate to its cache/queue use.
+- [ ] Centralized structured logs, uptime/health monitoring, resource/disk monitoring and alerting for API/worker/database failures.
+- [ ] User-facing fallback pages: not-found, unauthorized/forbidden, maintenance, service unavailable and unexpected error. Avoid exposing stack traces or secrets. Provide retry/support guidance and correlation/request ID where available.
+- [ ] Define incident response: detect, communicate status, mitigate/rollback, preserve data, investigate logs, fix forward, verify and document.
+- [ ] Define safe schema and application compatibility: expand-and-contract migrations, backward-compatible API changes, deploy compatible code before removing old fields, drain old workers and maintain queue payload compatibility.
+- [ ] Document routine release, rollback, backup/restore and emergency maintenance procedures.
+
+Phase 16 exit criteria: reproducible production images; CI pipeline; controlled CD; HTTPS deployment; persistent data; health checks; backups/restore process; rollback path; graceful error/fallback UX; release and incident runbooks. The application may be described as partially completed/production-deployed only after an actual successful deployment and verification.
+
+## Resume feature integration after deployment
+
+After Phase 16, resume the deferred Phase 14 items one at a time. Each feature follows: inspect current backend/API and frontend source; implement only missing UI; run local build/lint/manual checks; create a focused change/PR; CI validates it; deploy to staging or a safe preview; manually verify; promote the same immutable image/release to production; monitor and retain rollback. Do not bundle unrelated features into one deployment.
+
+## Verification policy
+
+- Use frontend build/lint and backend typecheck/build as applicable.
+- Manually verify relevant browser/API flows before marking work complete.
+- Automated tests remain deferred until user explicitly changes that preference.
+- Mark features `Verified complete` only after user confirms relevant verification.
+
+## Important cautions
+
+- Never commit or share `.env`, credentials, signing keys or tokens.
+- Never reset production database/volumes to resolve an issue.
+- Preserve existing database data; back up before risky migrations or maintenance.
+- Inspect current source and environment before changing deployment architecture.
+- Do not claim CI/CD, production deployment, backups, monitoring or rollback are implemented until actually configured and verified.
 
 ## Phase 1 — Setup
 
@@ -442,113 +569,3 @@ Allowed transitions:
 - [x] Redis category cache endpoints and invalidation behavior verified by user.
 - [x] Redis-unavailable fallback verified by user.
 
-## Phase 14 — Frontend implementation and API integration
-
-<badge color="warning">In progress</badge>
-
-### 14.1 Frontend foundation — verified complete
-- [x] React 19 + TypeScript + Vite frontend workspace.
-- [x] Tailwind CSS v4 integrated through the Vite plugin.
-- [x] React Router browser router and TanStack Query provider.
-- [x] Axios API client configured with `VITE_API_BASE_URL` and `withCredentials: true`.
-- [x] Deduplicated cookie-based refresh/retry for eligible 401 responses.
-
-### 14.2–14.5 Authentication and routing — verified complete
-- [x] Login and registration pages with Zod validation and mutation states.
-- [x] Forgot-password, reset-password and change-password pages using existing backend APIs.
-- [x] Session restoration through `GET /auth/me`, shared query cache and logout.
-- [x] Protected routes and role-based route access for CUSTOMER, STAFF and ADMIN.
-- [x] User manually verified the relevant authentication flows and endpoints.
-
-### 14.6 Customer profile and address management — verified complete
-- [x] Customer profile display and profile update UI.
-- [x] Address listing, creation, editing and deletion.
-- [x] Default-address behavior reflected in the UI and backend contract.
-- [x] User confirmed endpoint verification.
-
-### 14.7 Admin category management — verified complete
-- [x] ADMIN/STAFF category listing and management UI at `/admin/categories`.
-- [x] Create/edit categories, parent/child hierarchy, sort order, activation/deactivation and delete handling.
-- [x] User confirmed category endpoint and UI verification.
-
-### 14.8 Admin product and image management — verified complete
-- [x] ADMIN/STAFF `GET /api/v1/products/admin` with pagination, product-name search, status filtering and sorting (`newest`, `name_asc`, `name_desc`).
-- [x] Product listing, create/edit and variant list/create/update/deactivate UI.
-- [x] Product image upload with preview, image listing, alt-text/sort-order editing, primary-image selection and deletion.
-- [x] Reused existing backend product, variant and Cloudinary image endpoints; no Prisma schema change was needed for the frontend work.
-- [x] Frontend production build and lint passed; user manually verified the product-management flows.
-
-### 14.9 Admin inventory frontend — verified complete
-- [x] Inventory listing and stock adjustment UI using existing backend inventory contracts.
-- [x] Inventory information is presented in the admin workflow; reserved stock is not treated as an editable quantity.
-- [x] Frontend build and lint passed; user confirmed the phase verification.
-
-### 14.10 Customer category browsing — verified complete
-- [x] Public `/categories` overview and `/categories/:slug` category detail pages.
-- [x] Active child-category navigation and category-scoped product listing.
-- [x] Search, sorting, pagination and loading/error/empty states.
-- [x] User manually verified the flow.
-
-### 14.11 Customer product catalogue — verified complete
-- [x] Public `/products` catalogue with category, material, min/max price, search, sort and pagination controls.
-- [x] Responsive product grid and loading/error/empty states.
-- [x] Uses the existing public catalogue API; no admin-only artisan filter is exposed.
-- [x] User manually verified the flow; frontend build and lint passed.
-
-### 14.12 Customer product details — verified complete
-- [x] Public `/products/:slug` detail page using the backend `GET /products/slug/:slug` endpoint.
-- [x] Product image gallery, category, artisan, description, variants, pricing and stock availability.
-- [x] Add-to-cart action for authenticated CUSTOMER accounts; guests are directed to sign in.
-- [x] User manually verified the flow; frontend build and lint passed.
-
-### 14.13 Customer shopping cart — next / not yet implemented
-- [ ] Add cart read query and page at `/cart` using the existing authenticated customer cart API.
-- [ ] Display product image, variant details, unit price, quantity, line total and cart subtotal.
-- [ ] Implement quantity updates, individual item removal and clear-cart behavior.
-- [ ] Reflect availability/unavailable items and enforce the backend's stock/quantity rules.
-- [ ] Add loading, error, empty and mutation feedback states.
-- [ ] Inspect current router, session behavior and cart source before implementation; preserve the existing `['cart']` query-cache contract used by add-to-cart.
-- [ ] Build/lint and manually verify the browser flow. Do not assume Phase 7 endpoint verification has been completed retroactively.
-
-### Remaining Phase 14 work
-- [ ] Wishlist frontend.
-- [ ] Checkout UI integrated with the existing order checkout contract.
-- [ ] Customer order history/detail and customer order actions.
-- [ ] Admin/staff order management frontend and remaining admin interfaces.
-- [ ] Browser service worker, permission UX and push-notification client integration (intentionally deferred).
-- [ ] Final responsive/animation polish and frontend review.
-
-### Current frontend structure (implemented feature areas)
-- `features/auth`: authentication API/types/schemas/hooks and login/register/forgot/reset/change-password pages.
-- `features/customer`: profile and address API/types/schemas/hooks/components/pages.
-- `features/categories`: public category browsing and ADMIN/STAFF category management.
-- `features/products`: public catalogue and product details, plus ADMIN/STAFF product/variant/image management.
-- `features/inventory`: admin inventory listing and stock adjustment UI.
-- `features/cart`: cart types, add-item API function and add-item mutation/cache integration; full cart page/read/update/remove/clear flow remains next.
-- `features/home`: temporary home/session-verification page; not the final storefront.
-- `app/providers`, `app/router`, `lib/api`: application providers, route configuration and credentialed API client.
-
-### Phase 14 implementation rules
-- Implement one functional module at a time; inspect existing backend contracts and frontend conventions first.
-- Reuse existing endpoints and components; do not duplicate backend functionality.
-- Manually verify relevant browser flows before marking a module complete.
-- Frontend commands: `npm run build --workspace=apps/frontend` and `npm run lint --workspace=apps/frontend`. There is no frontend `typecheck` script; build runs `tsc -b` before Vite.
-- Run backend typecheck when backend files change.
-- Automated tests remain deferred by user preference.
-- Never store auth tokens in localStorage/sessionStorage; use HTTP-only cookies and credentialed requests.
-- Preserve existing database data and avoid unnecessary architecture changes.
-
-## Verification policy
-
-- Use TypeScript typecheck and production build.
-- Verify API behavior manually with Postman or an equivalent API client.
-- Automated tests are deferred by user preference.
-- Mark features `Verified complete` only after the relevant verification is confirmed by the user.
-
-## Important cautions
-
-- Never commit or share `.env`.
-- Never expose passwords, JWT secrets, SMTP credentials or tokens.
-- Do not reset Docker volumes to fix database issues.
-- Preserve existing database data.
-- Inspect existing schema and code before adding or changing models, routes or services.

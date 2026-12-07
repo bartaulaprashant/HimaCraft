@@ -20,6 +20,7 @@ import { ProductCatalogPage } from "../../features/products/pages/product-catalo
 import { ProductDetailPage } from "../../features/products/pages/product-detail-page";
 import { CartPage } from "../../features/cart/pages/cart-page";
 import { WishlistPage } from "../../features/wishlist/pages/wishlist-page";
+import { AdminArtisansPage } from "../../features/artisans/pages/admin-artisans-page";
 import { GuestOnly, RequireAuth } from "./route-guards";
 
 export const router = createBrowserRouter([
@@ -142,11 +143,19 @@ export const router = createBrowserRouter([
     ),
   },
   {
-  path: "/wishlist",
-  element: (
-    <RequireAuth allowedRoles={["CUSTOMER"]}>
-      <WishlistPage />
-    </RequireAuth>
-  ),
-},
+    path: "/wishlist",
+    element: (
+      <RequireAuth allowedRoles={["CUSTOMER"]}>
+        <WishlistPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: "/admin/artisans",
+    element: (
+      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
+        <AdminArtisansPage />
+      </RequireAuth>
+    ),
+  },
 ]);

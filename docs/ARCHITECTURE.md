@@ -46,8 +46,10 @@ The frontend is a React + TypeScript single-page application in `apps/frontend`,
 - `features/categories` owns public category browsing and ADMIN/STAFF category management.
 - `features/products` owns the public catalogue and product detail pages, plus ADMIN/STAFF product, variant and image management.
 - `features/inventory` owns the admin inventory listing and stock adjustment UI.
-- `features/cart` currently contains cart types, the add-item API function and add-item mutation/cache integration. The full customer cart page and read/update/remove/clear flow are the next frontend task; backend cart endpoints already exist.
-- `features/home` currently contains a temporary home/session-verification page; it is not yet the final storefront.
+- `features/cart` owns the customer cart page and cart API/query/mutation integration.
+- `features/wishlist` owns customer wishlist UI and API integration.
+- `features/artisans` owns ADMIN/STAFF artisan management at `/admin/artisans`.
+- `features/home` currently remains a simple session-aware landing page and is scheduled for replacement with a full storefront during Phase 15.
 - `lib/api/client.ts` owns the Axios instance and credentialed API transport; `lib/api/errors.ts` normalizes API errors.
 - Tailwind CSS v4 is integrated through the Vite plugin. Framer Motion and GSAP are installed for later interaction/animation work; no claim is made that the full motion system is implemented.
 
@@ -297,3 +299,31 @@ Coupons, discounts and promotional pricing are excluded. Stripe payment processi
 - Review and recommendation features are implemented. The user confirmed endpoint verification.
 - Review eligibility requires a delivered purchase; ratings are 1–5; reviews are immediately public and owner-managed.
 - Popular, related and personalized recommendation endpoints reuse existing catalogue and delivered-order data. No recently-viewed tracking exists.
+
+
+## Phase 15 — UI/UX direction
+
+The current frontend is functionally integrated but is not yet considered a finished e-commerce storefront. Phase 15 prioritizes visual cohesion and customer experience without broad backend/API changes. Establish shared design tokens and reusable layout primitives, a responsive storefront shell, real content-driven home page, coherent catalogue/category/product/cart/wishlist/account flows, and consistent admin screens. Use real API data and product imagery; do not invent product claims, stock, reviews or artisan provenance. Motion must be purposeful, performant and respect reduced-motion preferences. Include accessible focus states, semantic controls, keyboard support, contrast and responsive layouts. Inspect existing components before extracting shared abstractions.
+
+## Production deployment and runtime model (Phase 16 target)
+
+The intended production system is a modular monolith API plus a separate BullMQ worker process, frontend static assets, PostgreSQL, Redis and Nginx/TLS. Exact placement (containerized versus managed stateful services) must be decided after inspecting the current Ubuntu host and repository. Production configuration and secrets must be injected at runtime, never baked into images. Stateful PostgreSQL data must use persistent storage and verified backups. Redis persistence/availability must be selected based on its cache and queue responsibilities.
+
+### Safe release lifecycle
+
+1. Develop a focused change on a branch and open a pull request.
+2. CI installs from lockfile and runs lint, typecheck/build and container build. Automated tests are currently deferred by user choice; pipeline status must not imply test coverage.
+3. Merge/approve and build immutable versioned images. Promote the same artifact through environments rather than rebuilding differently for production.
+4. Back up/confirm recovery before schema changes; review migration SQL and run serialized `prisma migrate deploy` as a release step. Prefer expand-and-contract changes that remain compatible with old and new app versions.
+5. Start new API/worker containers, wait for readiness and run smoke checks before routing traffic. Use a controlled switch/rolling or blue-green approach suitable to the host.
+6. Monitor health, logs, error rates and resource usage. Retain previous image/configuration and document rollback. Database rollback is not equivalent to application rollback; prefer forward-compatible migrations and restore only under a rehearsed recovery plan.
+
+### Failure handling and user experience
+
+Provide deliberate fallback routes/pages for not-found, forbidden, maintenance/service-unavailable and unexpected errors. Never expose stack traces, secrets or internal service details. Show a useful explanation, retry action when safe, and support/status guidance. For deployments or incidents, communicate planned maintenance, detect failures through health checks/monitoring, stop or roll back the release, preserve data, investigate correlated logs, restore service and document the incident. Keep API error envelopes consistent and attach a request/correlation identifier where supported.
+
+### Compatibility while users remain active
+
+Treat deployments as compatibility exercises: avoid destructive schema changes; add nullable/new fields first, deploy code that can read old and new shapes, backfill safely, then remove old fields in a later release. Keep API contracts backward compatible where possible. Drain old workers before incompatible queue payload changes; version job payloads when necessary. Use readiness checks and graceful shutdown so in-flight requests/jobs can finish. For a single-host deployment, true zero downtime may not be guaranteed; describe and design the actual interruption window honestly.
+
+No CI/CD pipeline, production Docker release, monitoring, backup/restore or rollback process should be described as implemented until it has been configured and tested.

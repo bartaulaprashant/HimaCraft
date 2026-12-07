@@ -223,3 +223,16 @@ Record durable technical decisions here. Add new decisions with a date, context,
 **Reason:** The user chose to avoid expanding the current hardening batch and proceed after implementing a limited Redis cache target.
 
 **Consequences:** Queue submission failure can leave an in-app notification persisted without its push/email job. Remaining security review areas must be revisited before describing the API as fully audited or production-hardened.
+
+
+## D-031 — Pause feature integration for UI/UX and deployment
+
+**Date:** 2026-12-07
+
+**Decision:** After frontend Phase 14.15, pause new backend/frontend feature integration and customer checkout. Prioritize Phase 15 comprehensive frontend UI/UX redesign, then Phase 16 Dockerized production deployment, CI/CD and operational readiness. Resume the existing Phase 14 deferred feature list only after those foundations are established.
+
+**Reason:** The application has substantial backend and frontend functionality, but the current UI is still a collection of functional feature screens rather than a cohesive e-commerce storefront. The user wants a credible partially completed project that can be deployed and then evolved through a realistic release pipeline.
+
+**Constraints:** Preserve existing Phase 14 and Phase 8/9/11/12 backlog structure; do not invent duplicate feature phases. Do not claim production deployment, CI/CD, monitoring, backups or rollback are complete until implemented and verified. Automated tests remain deferred. Checkout remains deferred until requested.
+
+**Release principle:** Each future feature should be a focused change, validated by CI, built as an immutable artifact, deployed through a controlled release, smoke-checked and monitored, with a documented rollback path. Use backward-compatible API/schema changes and expand-and-contract migrations to keep existing users operating during updates where the deployment topology permits.

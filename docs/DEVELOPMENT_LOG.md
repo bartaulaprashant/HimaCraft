@@ -190,3 +190,14 @@ Append concise entries in reverse chronological order. Record meaningful changes
 - For each module: inspect existing backend endpoints and frontend conventions; implement the UI and its data/mutation integration; manually test the complete module flow against the API; fix frontend/backend issues; then proceed to the next module.
 - Keep explanations concise and implementation-focused. The user will ask for teaching/explanations when needed.
 - Preserve backend-first source inspection and do not assume endpoint contracts; use `docs/API.md` and current controllers/services as sources of truth.
+
+
+## 2026-12-07 — Phase 14.13–14.15 completion and roadmap priority change
+
+- Customer cart frontend (14.13) completed and user-confirmed, including build/lint and manual functionality.
+- Customer wishlist frontend (14.14) completed and user-confirmed, including build/lint and manual functionality.
+- ADMIN/STAFF artisan management frontend (14.15) completed: artisan list/create/edit/activate/deactivate, protected `/admin/artisans` route and role-aware home-page entry point. User confirmed build/lint and manual functionality.
+- Documentation was found stale: it still identified Phase 14.13 cart as the next task. Reconciled the documented current state and deferred Phase 14 backlog.
+- User decided to pause feature integration and checkout. New priority: Phase 15 comprehensive storefront UI/UX redesign, followed by Phase 16 Dockerized production deployment, CI/CD, safe releases, fallback UX and operations.
+- Existing documented work remains available for later integration: customer/admin orders (Phase 8), notification client/push UX (Phase 11), admin dashboard/analytics (Phase 12), reviews/recommendations (Phase 10), and paused payment/refund work (Phase 9).
+- No source code, backend API or database schema changed as part of this documentation update.
