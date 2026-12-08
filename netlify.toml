@@ -1,0 +1,19 @@
+[build]
+  command = "npm ci && npm run build --workspace=frontend"
+  publish = "apps/frontend/dist"
+
+[build.environment]
+  VITE_API_BASE_URL = "/api/v1"
+
+# Replace the placeholder with the actual Render URL before deploying.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-RENDER-SERVICE.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# React Router SPA fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
