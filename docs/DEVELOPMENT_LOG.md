@@ -214,3 +214,17 @@ Append concise entries in reverse chronological order. Record meaningful changes
 - Remaining immediate work: redesign forgot-password/reset-password/change-password pages; add a Security / Change password link to the existing profile page pointing to `/change-password` (the user requested this and otherwise considers profile/address pages acceptable); then improve ADMIN/STAFF pages.
 - No backend/API/schema changes were made as part of this UI pass. Customer checkout remains deferred. Automated tests remain deferred.
 - Phase 15 remains in progress. Run final frontend build/lint and user-led responsive/manual verification before marking complete. See `PROGRESS.md` and `AI_CONTEXT.md` for the current continuation instructions.
+
+
+## 2026-12-08 — Phase 15 authentication and admin UI progress; dashboard handoff
+
+- Completed the authentication UI redesign across login, registration, forgot password, reset password and change password. User confirmed the authentication work.
+- Added the requested Security / Change password entry to the existing customer profile page, linking to `/change-password` and preserving the existing password implementation.
+- Implemented the shared responsive ADMIN/STAFF layout with grouped navigation and a Dashboard entry. Resolved a TypeScript issue involving optional navigation `end` properties; user reported the build passes.
+- Redesigned the admin Products listing page and standardized the create, edit, variants and images subroutes. Product form, variant form and image-card styling were aligned with the established HimaCraft design system; user confirmed the relevant changes and checks.
+- The user deferred further styling work on Categories, Inventory and Artisans pages. Do not continue those sections unless requested.
+- The existing `/admin` overview remains a management/navigation page. The next Phase 15 task is a real analytics dashboard.
+- Dashboard planning: Recharts is preferred but not installed. First inspect backend order/admin and inventory routes, services, validation and Prisma models. Decide whether a dedicated aggregate analytics endpoint is needed. Do not assume an existing analytics endpoint is available or use fabricated data.
+- Candidate dashboard metrics are revenue trend, order volume/status, top-selling products, inventory/low-stock summary and recent orders, subject to actual API support. Revenue must be based on successful payments and existing refund semantics.
+- No backend API, database schema or payment behavior was changed as part of this UI work. Customer checkout remains deferred. Automated tests remain deferred.
+- Phase 15 remains in progress. Final dashboard implementation, frontend build/lint and responsive/manual verification are still required.

@@ -1,4 +1,3 @@
-import { Navigate } from "react-router-dom";
 import { AdminLayout } from "../layouts/admin-layout";
 
 import { createBrowserRouter } from "react-router-dom";
@@ -30,6 +29,7 @@ import { AdminInventoryPage } from "../../features/inventory/pages/admin-invento
 import { CartPage } from "../../features/cart/pages/cart-page";
 import { WishlistPage } from "../../features/wishlist/pages/wishlist-page";
 import { AdminArtisansPage } from "../../features/artisans/pages/admin-artisans-page";
+import { AdminOverviewPage } from "../../features/admin/pages/admin-overview-page";
 
 import { GuestOnly, RequireAuth } from "./route-guards";
 
@@ -105,71 +105,6 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
   },
-
-  {
-    path: "/admin/categories",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminCategoriesPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/products",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminProductsPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/products/new",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminCreateProductPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/products/:productId/edit",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminEditProductPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/products/:productId/variants",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminProductVariantsPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/products/:productId/images",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminProductImagesPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/inventory",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminInventoryPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/admin/artisans",
-    element: (
-      <RequireAuth allowedRoles={["ADMIN", "STAFF"]}>
-        <AdminArtisansPage />
-      </RequireAuth>
-    ),
-  },
   {
     path: "/admin",
     element: (
@@ -180,7 +115,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="products" replace />,
+        element: <AdminOverviewPage />,
       },
       {
         path: "categories",

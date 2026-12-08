@@ -43,9 +43,10 @@ const initialValues: FormValues = {
 };
 
 const inputClassName =
-  "w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10";
+  "w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 disabled:cursor-not-allowed disabled:bg-stone-50";
 
-const labelClassName = "mb-2 block text-sm font-medium text-stone-700";
+const labelClassName =
+  "mb-2 block text-sm font-semibold text-stone-700";
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
@@ -62,9 +63,9 @@ export function ProductForm({
   isEditing = false,
 }: ProductFormProps) {
   const [values, setValues] = useState<FormValues>(() => ({
-    ...defaultFormValues,
-    ...initialValues,
-  }));
+  ...initialValues,
+  ...defaultFormValues,
+}));
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const categoriesQuery = useAdminCategories();
@@ -123,7 +124,7 @@ export function ProductForm({
     categories.length === 0;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-7">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="product-name" className={labelClassName}>
@@ -322,12 +323,12 @@ export function ProductForm({
         </p>
       </div>
 
-      <label className="flex items-center gap-3 text-sm text-stone-700">
+      <label className="flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-sm font-medium text-stone-700">
         <input
           type="checkbox"
           checked={values.isFeatured}
           onChange={(event) => handleChange("isFeatured", event.target.checked)}
-          className="h-4 w-4 rounded border-stone-300 accent-stone-900"
+          className="h-4 w-4 rounded border-stone-300 accent-brand-900"
         />
         Featured product
       </label>
@@ -348,7 +349,7 @@ export function ProductForm({
         <button
           type="submit"
           disabled={isPending || isCategoryUnavailable}
-          className="rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-brand-900 px-6 py-3 text-sm font-semibold !text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isPending
             ? isEditing
@@ -363,7 +364,7 @@ export function ProductForm({
           type="button"
           onClick={onCancel}
           disabled={isPending}
-          className="rounded-lg border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-60"
+          className="rounded-xl border border-stone-200 bg-white px-6 py-3 text-sm font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Cancel
         </button>

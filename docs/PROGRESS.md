@@ -4,11 +4,11 @@
 
 ## Current position
 
-- **Current priority:** Phase 15 — comprehensive frontend UI/UX redesign is in progress. The visual foundation, storefront shell, home page, public catalogue/category/product presentation and customer cart/wishlist presentation have been worked on. Authentication pages are currently being redesigned; the remaining password flows, profile security link and admin screens are still pending.
-- **Next after UI/UX:** Phase 16 — Production deployment foundation, Dockerized application runtime, CI/CD and operational deployment practices.
-- **Feature integration status:** Phase 14 remains open but is paused. Resume its documented remaining work after the first production deployment workflow is established; every resumed feature must pass CI/CD and be deployed through the release process.
-- **Latest verified feature milestone:** Phase 14.13 customer cart, Phase 14.14 customer wishlist and Phase 14.15 admin artisan management were user-verified before Phase 15. Phase 15 UI changes are a separate presentation pass; do not infer that every recent redesign has passed build/lint/manual verification. The most recent login/register/AuthLayout replacements are awaiting the user's build and manual verification.
-- **Previous frontend work:** Phases 14.1–14.12 remain complete as recorded below. Do not treat the older handoff text as current.
+- **Current priority:** Phase 15 — Admin analytics dashboard. The storefront design foundation, customer/authentication redesign, profile Security navigation, shared admin layout/navigation and product-management UI improvements have been implemented. The current `/admin` overview is still a navigation page; analytics dashboard work is next.
+- **Next after Phase 15:** Phase 16 — Production deployment foundation, Dockerized application runtime, CI/CD and operational deployment practices.
+- **Feature integration status:** Phase 14 remains open but paused. Resume its documented remaining work after the first production deployment workflow is established; every resumed feature must pass CI/CD and be deployed through the release process.
+- **Latest verified feature milestone:** Phase 14.13 customer cart, Phase 14.14 customer wishlist and Phase 14.15 admin artisan management were user-verified before Phase 15. During Phase 15, the user confirmed the authentication/password flows, profile Change password navigation, admin layout build correction and product-management UI batches as described in `AI_CONTEXT.md` and the Phase 15 log entry. Do not infer that every modified working-tree file or the entire Phase 15 redesign has passed final verification.
+- **Previous frontend work:** Phases 14.1–14.12 remain complete as recorded below. Do not treat older handoff text as current.
 - **Paused phase:** Phase 9 — Stripe/payment completion and refund reconciliation remain intentionally paused.
 - Coupons, discounts and promotional pricing are excluded from scope.
 - Automated tests remain deferred by user preference; do not introduce them without asking. Continue with build/lint, manual verification and progressively add CI checks that are already agreed.
@@ -87,35 +87,49 @@ Phases 14.1–14.15 are complete to the extent described below. This phase is in
 - [ ] Customer checkout UI, address/payment selection and order placement. Explicitly deferred; do not start during Phase 15/16.
 - [ ] Any further admin navigation/dashboard shell work discovered during source inspection.
 
-## Phase 15 — Storefront UI/UX redesign (in progress)
+## Phase 15 — Storefront and admin UI/UX redesign (in progress)
 
-**Goal:** Turn the current functional frontend into a cohesive, credible e-commerce website, not merely a set of feature pages. This is a presentation, usability, responsive design and accessibility phase; avoid new backend/API features unless a verified UI blocker requires discussion.
+**Goal:** Turn the functional frontend into a cohesive, credible e-commerce experience. This is a presentation, usability, responsive-design and accessibility phase. Preserve existing business logic, API contracts, routes and hooks. Avoid backend/API changes unless a verified UI requirement justifies them.
 
-### Current progress and next work
+### Completed or implemented
 
-The following Phase 15 work has been implemented or substantially redesigned in the current working tree, but the final Phase 15 build/lint and full responsive/manual audit have not yet been completed:
 - [x] Established the HimaCraft visual direction and global design tokens in `apps/frontend/src/index.css`: warm ivory/cream backgrounds, Himalayan forest-green primary colors, terracotta/earth accents, wool-inspired neutrals, Cormorant Garamond display typography and DM Sans body typography. Fontsource packages were added.
 - [x] Redesigned the shared storefront shell with responsive navigation, announcement bar, account/cart/wishlist affordances, role-aware admin entry, mobile navigation and footer.
-- [x] Updated the router to use the shared storefront layout for storefront/customer routes while keeping authentication and admin routes in their intended route groups.
-- [x] Redesigned the home page around a real HimaCraft storefront with category discovery, featured/latest products, craft storytelling and session-aware behavior using existing API hooks.
-- [x] Redesigned public catalogue and category browse/detail experiences while preserving existing search, filters, sorting, pagination and API hooks.
-- [x] Refined public product cards through multiple visual iterations; the final direction keeps the image treatment visible by default, with subtle hover motion.
-- [x] Product detail page was reviewed by the user and considered visually acceptable.
-- [x] Cart and wishlist page presentation was redesigned while preserving existing cart/wishlist actions. A cart type mismatch was corrected by removing an unsupported `product.category` access; verify the final build before closing the phase.
-- [ ] Complete the current login/register/AuthLayout redesign: the latest replacement code has been supplied, but the user has not yet reported build/lint or manual verification.
-- [ ] Redesign forgot-password, reset-password and change-password pages using the shared authentication layout, preserving existing hooks, validation, query parameters and navigation.
-- [ ] Add a visible Security section/action on the existing customer profile management page linking to the existing `/change-password` route. The user requested this; do not rebuild the otherwise acceptable profile page or alter password logic.
-- [ ] Profile and address pages were considered acceptable by the user; keep them largely unchanged apart from the requested profile security link.
-- [ ] Redesign the ADMIN/STAFF interface pages and navigation, inspecting each existing page before changing it.
-- [ ] Run the final frontend production build and lint, then manually verify changed flows at mobile/tablet/desktop sizes, including auth, cart/wishlist, navigation, admin access and accessibility states.
+- [x] Updated router integration for storefront/customer routes and the separate authentication/admin route groups.
+- [x] Redesigned the home page around real category/product data and existing API hooks.
+- [x] Redesigned public catalogue and category browse/detail experiences while preserving search, filters, sorting, pagination and API behavior.
+- [x] Refined public product cards. Product detail was reviewed by the user and considered visually acceptable.
+- [x] Redesigned cart and wishlist presentation while preserving existing operations. A cart type mismatch caused by accessing an unsupported `product.category` field was corrected.
+- [x] Redesigned login, registration, forgot-password, reset-password and change-password experiences. User confirmed the authentication redesign work.
+- [x] Added the requested Security / Change password navigation on the customer profile page, linking to the existing `/change-password` route without changing password logic.
+- [x] Implemented the shared responsive ADMIN/STAFF `AdminLayout` with grouped navigation, Dashboard entry, mobile navigation, user identity and logout. The user confirmed the build correction.
+- [x] Redesigned the admin Products listing page. Product creation, editing, variants and image-management subroutes were standardized to match the established visual system. User confirmed the relevant product UI changes and build checks.
 
-### Design direction
+### Current next work
+
+- [ ] **Build the admin analytics dashboard at `/admin`.** The current `AdminOverviewPage` is a management/navigation overview, not an analytics dashboard.
+- [ ] Inspect actual backend admin order routes/controllers/services/validation, inventory APIs, route registration and Prisma models before deciding which dashboard metrics are supported.
+- [ ] Determine whether a dedicated aggregated analytics endpoint is needed. Do not assume an analytics endpoint exists based on older Phase 12 documentation. The latest frontend search found no order/payment feature directory or order hooks.
+- [ ] Add Recharts only after checking dependencies. It was recommended but is not currently listed in `apps/frontend/package.json`.
+- [ ] Planned dashboard metrics, subject to real API support: revenue trend, order volume and status distribution, top-selling products, inventory/low-stock overview and recent orders. Revenue must be based on successful payments and respect the existing refund model. Never fabricate values or calculate metrics from incomplete paginated lists.
+- [ ] Add date-range filtering only when supported by the backend query and its semantics are clear.
+- [ ] Complete final frontend build/lint and responsive/manual verification after dashboard implementation.
+
+### Explicitly deferred during this pass
+
+- Further visual polishing of Categories, Inventory and Artisans pages. Some working-tree styling changes exist, but the user asked to leave these sections for now.
+- Customer checkout UI and the broader paused Phase 14 feature-integration backlog.
+- Phase 9 refund administration and webhook reconciliation.
+
+### Design direction and constraints
+
 - Warm ivory/cream page surfaces; deep Himalayan forest green for primary actions and brand surfaces; terracotta/earth accents; natural wool neutrals.
 - Cormorant Garamond for brand/display/editorial headings; DM Sans for navigation, forms, body copy and product information.
-- React Icons are preferred for wishlist hearts and places where interface icons are needed; avoid mixing icon libraries unnecessarily where existing usage is adequate.
+- Do not introduce additional fonts or restart the approved design foundation.
 - Motion should be subtle and purposeful. Preserve reduced-motion support and visible keyboard focus states.
+- Inspect existing source before edits. Preserve existing functionality and avoid unnecessary refactors. Automated tests remain deferred by user preference.
 
-Phase 15 exit criteria: coherent brand/storefront; shared responsive shell; key customer journeys visually consistent; admin screens usable; loading/empty/error/success states; accessibility/responsive pass; production build and lint pass; user manually verifies changes. Do not mark Phase 15 complete until the pending items above are resolved and verified.
+Phase 15 exit criteria: coherent storefront and admin experience; dashboard backed by real data; consistent loading/empty/error/success states; responsive/accessibility review; frontend production build and lint pass; user manually verifies changed flows. Do not mark Phase 15 complete until these are resolved and verified.
 
 ## Phase 16 — Production deployment foundation (planned)
 

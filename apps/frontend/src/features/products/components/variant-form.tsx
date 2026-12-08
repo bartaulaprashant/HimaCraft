@@ -17,9 +17,10 @@ interface VariantFormProps {
 }
 
 const inputClassName =
-  'w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10'
+  'w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 disabled:cursor-not-allowed disabled:bg-stone-50'
 
-const labelClassName = 'mb-2 block text-sm font-medium text-stone-700'
+const labelClassName =
+  'mb-2 block text-sm font-semibold text-stone-700'
 
 export function VariantForm({
   initialVariant,
@@ -76,7 +77,7 @@ export function VariantForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-7">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="variant-sku" className={labelClassName}>

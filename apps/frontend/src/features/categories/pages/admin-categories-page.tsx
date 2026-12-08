@@ -1,32 +1,31 @@
+import { useState } from "react";
 
-import { useState } from 'react'
-
-import { CategoryForm } from '../components/category-form'
+import { CategoryForm } from "../components/category-form";
 import {
   useAdminCategories,
   useCreateCategory,
   useDeleteCategory,
   useUpdateCategory,
-} from '../hooks/use-categories'
+} from "../hooks/use-categories";
 
-import type { CategoryFormInput } from '../schemas/category.schemas'
-import type { Category } from '../types/category.types'
+import type { CategoryFormInput } from "../schemas/category.schemas";
+import type { Category } from "../types/category.types";
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
-    : 'Something went wrong. Please try again.'
+    : "Something went wrong. Please try again.";
 }
 
 function getDescendantIds(
   categories: Category[],
   categoryId: string,
 ): Set<string> {
-  const descendants = new Set<string>([categoryId])
-  let foundNewDescendant = true
+  const descendants = new Set<string>([categoryId]);
+  let foundNewDescendant = true;
 
   while (foundNewDescendant) {
-    foundNewDescendant = false
+    foundNewDescendant = false;
 
     for (const category of categories) {
       if (
@@ -34,22 +33,22 @@ function getDescendantIds(
         descendants.has(category.parentId) &&
         !descendants.has(category.id)
       ) {
-        descendants.add(category.id)
-        foundNewDescendant = true
+        descendants.add(category.id);
+        foundNewDescendant = true;
       }
     }
   }
 
-  return descendants
+  return descendants;
 }
 
 interface CategoryCardProps {
-  category: Category
-  onEdit: () => void
-  onDelete: () => void
-  onToggleActive: () => void
-  isDeleting: boolean
-  isUpdating: boolean
+  category: Category;
+  onEdit: () => void;
+  onDelete: () => void;
+  onToggleActive: () => void;
+  isDeleting: boolean;
+  isUpdating: boolean;
 }
 
 function CategoryCard({
@@ -76,11 +75,11 @@ function CategoryCard({
         <span
           className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
             category.isActive
-              ? 'bg-emerald-50 text-emerald-700'
-              : 'bg-stone-100 text-stone-600'
+              ? "bg-emerald-50 text-emerald-700"
+              : "bg-stone-100 text-stone-600"
           }`}
         >
-          {category.isActive ? 'Active' : 'Inactive'}
+          {category.isActive ? "Active" : "Inactive"}
         </span>
       </div>
 
@@ -116,7 +115,10 @@ function CategoryCard({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
         <span>
-          Parent: <span className="font-medium text-stone-700">{category.parent?.name ?? 'None'}</span>
+          Parent:{" "}
+          <span className="font-medium text-stone-700">
+            {category.parent?.name ?? "None"}
+          </span>
         </span>
         <span>Sort: {category.sortOrder}</span>
       </div>
@@ -125,7 +127,7 @@ function CategoryCard({
         <button
           type="button"
           onClick={onEdit}
-          className="text-sm font-semibold text-stone-800 transition hover:text-amber-800"
+          className="text-sm font-semibold text-brand-800 transition hover:text-brand-900"
         >
           Edit
         </button>
@@ -134,13 +136,13 @@ function CategoryCard({
           type="button"
           onClick={onToggleActive}
           disabled={isUpdating}
-          className="text-sm font-semibold text-amber-800 transition hover:text-amber-900 disabled:opacity-50"
+          className="text-sm font-semibold text-brand-800 transition hover:text-brand-900 disabled:opacity-50"
         >
           {isUpdating
-            ? 'Updating...'
+            ? "Updating..."
             : category.isActive
-              ? 'Deactivate'
-              : 'Activate'}
+              ? "Deactivate"
+              : "Activate"}
         </button>
 
         <button
@@ -149,55 +151,54 @@ function CategoryCard({
           disabled={isDeleting}
           className="text-sm font-semibold text-red-700 transition hover:text-red-800 disabled:opacity-50"
         >
-          {isDeleting ? 'Deleting...' : 'Delete'}
+          {isDeleting ? "Deleting..." : "Delete"}
         </button>
       </div>
     </article>
-  )
+  );
 }
 
 export function AdminCategoriesPage() {
-  const categoriesQuery = useAdminCategories()
+  const categoriesQuery = useAdminCategories();
 
-  const createMutation = useCreateCategory()
-  const updateMutation = useUpdateCategory()
-  const deleteMutation = useDeleteCategory()
+  const createMutation = useCreateCategory();
+  const updateMutation = useUpdateCategory();
+  const deleteMutation = useDeleteCategory();
 
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [editingCategory, setEditingCategory] =
-    useState<Category | null>(null)
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
-  const categories = categoriesQuery.data ?? []
+  const categories = categoriesQuery.data ?? [];
 
   function closeForm() {
-    setShowCreateForm(false)
-    setEditingCategory(null)
-    createMutation.reset()
-    updateMutation.reset()
+    setShowCreateForm(false);
+    setEditingCategory(null);
+    createMutation.reset();
+    updateMutation.reset();
   }
 
   function openCreateForm() {
-    createMutation.reset()
-    updateMutation.reset()
-    setEditingCategory(null)
-    setShowCreateForm(true)
+    createMutation.reset();
+    updateMutation.reset();
+    setEditingCategory(null);
+    setShowCreateForm(true);
   }
 
   function openEditForm(category: Category) {
-    createMutation.reset()
-    updateMutation.reset()
-    setShowCreateForm(false)
-    setEditingCategory(category)
+    createMutation.reset();
+    updateMutation.reset();
+    setShowCreateForm(false);
+    setEditingCategory(category);
   }
 
   function handleCreate(input: CategoryFormInput) {
     createMutation.mutate(input, {
       onSuccess: closeForm,
-    })
+    });
   }
 
   function handleUpdate(input: CategoryFormInput) {
-    if (!editingCategory) return
+    if (!editingCategory) return;
 
     updateMutation.mutate(
       {
@@ -207,28 +208,28 @@ export function AdminCategoriesPage() {
       {
         onSuccess: closeForm,
       },
-    )
+    );
   }
 
   function handleDelete(category: Category) {
     const confirmed = window.confirm(
       `Delete "${category.name}"? This action cannot be undone.`,
-    )
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    deleteMutation.mutate(category.id)
+    deleteMutation.mutate(category.id);
   }
 
   function handleToggleActive(category: Category) {
-    updateMutation.reset()
+    updateMutation.reset();
 
     updateMutation.mutate({
       categoryId: category.id,
       input: {
         isActive: !category.isActive,
       },
-    })
+    });
   }
 
   const formError = showCreateForm
@@ -237,18 +238,18 @@ export function AdminCategoriesPage() {
       : null
     : updateMutation.isError && editingCategory
       ? getErrorMessage(updateMutation.error)
-      : null
+      : null;
 
   const excludedParentIds = editingCategory
     ? getDescendantIds(categories, editingCategory.id)
-    : new Set<string>()
+    : new Set<string>();
 
   const parentOptions = categories.filter(
     (category) => !excludedParentIds.has(category.id),
-  )
+  );
 
   return (
-    <main className="mx-auto w-full max-w-[1500px] space-y-8">
+    <main className="mx-auto w-full max-w-[1500px] space-y-8 px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
@@ -258,7 +259,8 @@ export function AdminCategoriesPage() {
             Categories
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-stone-500">
-            Organize your products into clear categories and manage their hierarchy.
+            Organize your products into clear categories and manage their
+            hierarchy.
           </p>
         </div>
 
@@ -266,7 +268,7 @@ export function AdminCategoriesPage() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center justify-center rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-700"
+            className="inline-flex items-center justify-center rounded-xl bg-brand-900 px-5 py-3 text-sm font-semibold !text-white shadow-sm transition hover:bg-brand-800"
           >
             <span className="mr-2 text-lg leading-none">+</span>
             Add category
@@ -275,25 +277,27 @@ export function AdminCategoriesPage() {
       </header>
 
       {(showCreateForm || editingCategory) && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7">
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                {editingCategory ? 'Update category' : 'New category'}
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-800">
+                {editingCategory ? "Update category" : "New category"}
               </p>
               <h2 className="mt-1 text-lg font-semibold text-stone-900">
-                {editingCategory ? 'Edit category details' : 'Create a category'}
+                {editingCategory
+                  ? "Edit category details"
+                  : "Create a category"}
               </h2>
               <p className="mt-1 text-sm text-stone-500">
                 {editingCategory
-                  ? 'Update the category information and organization.'
-                  : 'Add a new category to organize your product catalog.'}
+                  ? "Update the category information and organization."
+                  : "Add a new category to organize your product catalog."}
               </p>
             </div>
           </div>
 
           <CategoryForm
-            key={editingCategory?.id ?? 'new-category'}
+            key={editingCategory?.id ?? "new-category"}
             category={editingCategory ?? undefined}
             onSubmit={editingCategory ? handleUpdate : handleCreate}
             onCancel={closeForm}
@@ -313,7 +317,7 @@ export function AdminCategoriesPage() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="h-56 animate-pulse rounded-2xl border border-stone-200 bg-white p-5"
+              className="h-56 animate-pulse rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm"
             >
               <div className="h-4 w-1/2 rounded bg-stone-100" />
               <div className="mt-3 h-3 w-1/3 rounded bg-stone-100" />
@@ -353,7 +357,7 @@ export function AdminCategoriesPage() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="mt-5 rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-700"
+            className="mt-5 rounded-xl bg-brand-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
           >
             Create first category
           </button>
@@ -372,7 +376,8 @@ export function AdminCategoriesPage() {
               </p>
             </div>
             <span className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-600">
-              {categories.length} {categories.length === 1 ? 'category' : 'categories'}
+              {categories.length}{" "}
+              {categories.length === 1 ? "category" : "categories"}
             </span>
           </div>
 
@@ -410,5 +415,5 @@ export function AdminCategoriesPage() {
         </p>
       )}
     </main>
-  )
+  );
 }

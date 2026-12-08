@@ -1,8 +1,8 @@
+
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ProductForm } from "../components/product-form";
 import { useAdminProduct, useUpdateProduct } from "../hook/use-products";
-
 import type { CreateProductInput } from "../types/product.types";
 
 function getErrorMessage(error: unknown): string {
@@ -10,6 +10,9 @@ function getErrorMessage(error: unknown): string {
     ? error.message
     : "Something went wrong. Please try again.";
 }
+
+const secondaryLinkClass =
+  "inline-flex items-center rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900";
 
 export default function AdminEditProductPage() {
   const { productId } = useParams<{ productId: string }>();
@@ -26,66 +29,96 @@ export default function AdminEditProductPage() {
     });
   }
 
+  const pageClass =
+    "min-w-0 px-4 py-8 sm:px-7 sm:py-10 lg:px-10";
+
   if (!productId) {
-    return <p className="p-6 text-red-700">Invalid product ID.</p>;
+    return (
+      <div className={pageClass}>
+        <p role="alert" className="text-sm text-red-700">
+          Invalid product ID.
+        </p>
+      </div>
+    );
   }
 
   if (productQuery.isPending) {
-    return <p className="p-6 text-stone-500">Loading product...</p>;
+    return (
+      <div className={pageClass}>
+        <p className="text-sm text-stone-500">Loading product...</p>
+      </div>
+    );
   }
 
   if (productQuery.isError) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <p role="alert" className="text-sm text-red-700">
-          {getErrorMessage(productQuery.error)}
-        </p>
-        <Link
-          to="/admin/products"
-          className="mt-4 inline-block text-sm font-semibold text-stone-900 underline"
-        >
-          Back to products
-        </Link>
-      </main>
+      <div className={pageClass}>
+        <div className="mx-auto max-w-[1500px] rounded-2xl border border-red-200 bg-white p-6">
+          <p role="alert" className="text-sm text-red-700">
+            {getErrorMessage(productQuery.error)}
+          </p>
+          <Link
+            to="/admin/products"
+            className="mt-4 inline-flex text-sm font-semibold text-brand-800 hover:text-brand-900"
+          >
+            Back to products
+          </Link>
+        </div>
+      </div>
     );
   }
 
   const product = productQuery.data;
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-12">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div>
+    <div className={pageClass}>
+      <div className="mx-auto max-w-[1500px] space-y-8">
+        <header>
           <Link
             to="/admin/products"
-            className="text-sm font-medium text-amber-800 hover:text-amber-900"
+            className="inline-flex items-center text-sm font-medium text-stone-500 transition hover:text-brand-800"
           >
             ← Back to products
           </Link>
 
-          <h1 className="mt-3 text-3xl font-semibold text-stone-900">
-            Edit product
-          </h1>
+          <div className="mt-5">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-700">
+              Catalog management
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+              Edit product
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-stone-500">
+              Update the details for {product.name}.
+            </p>
+          </div>
 
-          <p className="mt-2 text-sm text-stone-600">
-            Update the details for {product.name}.
-          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              to={`/admin/products/${product.id}/variants`}
+              className={secondaryLinkClass}
+            >
+              Manage variants →
+            </Link>
+            <Link
+              to={`/admin/products/${product.id}/images`}
+              className={secondaryLinkClass}
+            >
+              Manage images →
+            </Link>
+          </div>
+        </header>
 
-          <Link
-            to={`/admin/products/${product.id}/variants`}
-            className="mt-4 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100"
-          >
-            Manage variants →
-          </Link>
-          <Link
-            to={`/admin/products/${product.id}/images`}
-            className="mt-3 inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100"
-          >
-            Manage images →
-          </Link>
-        </div>
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7 lg:p-8">
+          <div className="mb-6 border-b border-stone-100 pb-5">
+            <h2 className="text-base font-semibold text-stone-900">
+              Product details
+            </h2>
+            <p className="mt-1 text-sm text-stone-500">
+              Update the information associated with this catalog item.
+            </p>
+          </div>
 
-        <section className="rounded-xl border border-stone-200 bg-white p-6">
           <ProductForm
             defaultFormValues={{
               categoryId: product.categoryId,
@@ -111,6 +144,6 @@ export default function AdminEditProductPage() {
           />
         </section>
       </div>
-    </main>
+    </div>
   );
 }

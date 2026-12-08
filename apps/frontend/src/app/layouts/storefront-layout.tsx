@@ -113,7 +113,7 @@ export function StorefrontLayout() {
                   </Link>
                 ) : (
                   <Link
-                    to="/admin/products"
+                    to="/admin"
                     className="text-sm font-semibold text-brand-700 transition-colors hover:text-brand-900"
                   >
                     Admin workspace
@@ -260,7 +260,7 @@ export function StorefrontLayout() {
 
               {user && user.role !== "CUSTOMER" && (
                 <Link
-                  to="/admin/products"
+                  to="/admin"
                   onClick={closeMobileMenu}
                   className="border-b border-stone-100 py-3 text-sm font-semibold text-brand-700"
                 >

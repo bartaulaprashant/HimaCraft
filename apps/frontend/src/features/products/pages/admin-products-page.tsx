@@ -187,7 +187,7 @@ export function AdminProductsPage() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
+    <div className="min-w-0 px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-[1500px]">
         {/* Page heading */}
         <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">

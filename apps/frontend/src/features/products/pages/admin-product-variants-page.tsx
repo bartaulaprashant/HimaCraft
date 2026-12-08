@@ -1,49 +1,49 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
 
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-
-import { VariantForm } from '../components/variant-form'
+import { VariantForm } from "../components/variant-form";
 
 import {
   useCreateProductVariant,
   useDeactivateProductVariant,
   useProductVariants,
   useUpdateProductVariant,
-} from '../hook/use-product-variants'
+} from "../hook/use-product-variants";
 
-import { useAdminProduct } from '../hook/use-products'
+import { useAdminProduct } from "../hook/use-products";
 
 import type {
   CreateVariantInput,
   ProductVariant,
-} from '../types/product.types'
+} from "../types/product.types";
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
-    : 'Something went wrong. Please try again.'
+    : "Something went wrong. Please try again.";
 }
 
 export default function AdminProductVariantsPage() {
-  const { productId } = useParams<{ productId: string }>()
+  const { productId } = useParams<{ productId: string }>();
 
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [editingVariant, setEditingVariant] =
-    useState<ProductVariant | null>(null)
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingVariant, setEditingVariant] = useState<ProductVariant | null>(
+    null,
+  );
 
-  const productQuery = useAdminProduct(productId ?? '')
-  const variantsQuery = useProductVariants(productId ?? '')
+  const productQuery = useAdminProduct(productId ?? "");
+  const variantsQuery = useProductVariants(productId ?? "");
 
-  const createMutation = useCreateProductVariant(productId ?? '')
-  const updateMutation = useUpdateProductVariant(productId ?? '')
-  const deactivateMutation = useDeactivateProductVariant(productId ?? '')
+  const createMutation = useCreateProductVariant(productId ?? "");
+  const updateMutation = useUpdateProductVariant(productId ?? "");
+  const deactivateMutation = useDeactivateProductVariant(productId ?? "");
 
   if (!productId) {
-    return <p className="p-6 text-red-700">Invalid product ID.</p>
+    return <p className="p-6 text-red-700">Invalid product ID.</p>;
   }
 
   if (productQuery.isPending) {
-    return <p className="p-6 text-stone-500">Loading product...</p>
+    return <p className="p-6 text-stone-500">Loading product...</p>;
   }
 
   if (productQuery.isError) {
@@ -59,22 +59,22 @@ export default function AdminProductVariantsPage() {
           Back to products
         </Link>
       </main>
-    )
+    );
   }
 
-  const product = productQuery.data
-  const variants = variantsQuery.data ?? []
+  const product = productQuery.data;
+  const variants = variantsQuery.data ?? [];
 
   function handleCreate(input: CreateVariantInput) {
     createMutation.mutate(input, {
       onSuccess: () => {
-        setShowCreateForm(false)
+        setShowCreateForm(false);
       },
-    })
+    });
   }
 
   function handleUpdate(input: CreateVariantInput) {
-    if (!editingVariant) return
+    if (!editingVariant) return;
 
     updateMutation.mutate(
       {
@@ -83,39 +83,42 @@ export default function AdminProductVariantsPage() {
       },
       {
         onSuccess: () => {
-          setEditingVariant(null)
+          setEditingVariant(null);
         },
       },
-    )
+    );
   }
 
   function handleDeactivate(variant: ProductVariant) {
     const confirmed = window.confirm(
       `Deactivate variant "${variant.name}" (${variant.sku})?`,
-    )
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    deactivateMutation.mutate(variant.id)
+    deactivateMutation.mutate(variant.id);
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-12">
-      <div className="mx-auto max-w-5xl space-y-8">
+    <div className="min-w-0 px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-[1500px] space-y-8">
         <header>
           <Link
             to={`/admin/products/${productId}/edit`}
-            className="text-sm font-medium text-amber-800 hover:text-amber-900"
+            className="inline-flex items-center text-sm font-medium text-stone-500 transition hover:text-brand-800"
           >
             ← Back to product
           </Link>
 
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-semibold text-stone-900">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-700">
+                Catalog management
+              </p>
+              <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
                 Product variants
               </h1>
-              <p className="mt-2 text-sm text-stone-600">
+              <p className="mt-2 text-sm leading-6 text-stone-500">
                 Manage variants for {product.name}.
               </p>
             </div>
@@ -124,7 +127,7 @@ export default function AdminProductVariantsPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateForm(true)}
-                className="rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800"
+                className="inline-flex items-center justify-center rounded-xl bg-brand-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 hover:shadow-md"
               >
                 Add variant
               </button>
@@ -133,7 +136,7 @@ export default function AdminProductVariantsPage() {
         </header>
 
         {showCreateForm && (
-          <section className="rounded-xl border border-stone-200 bg-white p-6">
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7">
             <h2 className="mb-5 text-lg font-semibold text-stone-900">
               Create variant
             </h2>
@@ -152,7 +155,7 @@ export default function AdminProductVariantsPage() {
         )}
 
         {editingVariant && (
-          <section className="rounded-xl border border-stone-200 bg-white p-6">
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7">
             <h2 className="mb-5 text-lg font-semibold text-stone-900">
               Edit variant
             </h2>
@@ -174,11 +177,11 @@ export default function AdminProductVariantsPage() {
 
         <section className="space-y-4">
           <div>
-            <h2 className="text-xl font-semibold text-stone-900">
+            <h2 className="text-lg font-semibold text-stone-900">
               Existing variants
             </h2>
             <p className="mt-1 text-sm text-stone-500">
-              {variants.length} variant{variants.length === 1 ? '' : 's'} total
+              {variants.length} variant{variants.length === 1 ? "" : "s"} total
             </p>
           </div>
 
@@ -203,9 +206,7 @@ export default function AdminProductVariantsPage() {
 
           {variantsQuery.isSuccess && variants.length === 0 && (
             <div className="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
-              <h3 className="font-semibold text-stone-900">
-                No variants yet
-              </h3>
+              <h3 className="font-semibold text-stone-900">No variants yet</h3>
               <p className="mt-2 text-sm text-stone-500">
                 Add the first variant for this product.
               </p>
@@ -217,7 +218,7 @@ export default function AdminProductVariantsPage() {
               {variants.map((variant) => (
                 <article
                   key={variant.id}
-                  className="rounded-xl border border-stone-200 bg-white p-5"
+                  className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -229,11 +230,11 @@ export default function AdminProductVariantsPage() {
                         <span
                           className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                             variant.isActive
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-stone-100 text-stone-600'
+                              ? "bg-green-100 text-green-800"
+                              : "bg-stone-100 text-stone-600"
                           }`}
                         >
-                          {variant.isActive ? 'Active' : 'Inactive'}
+                          {variant.isActive ? "Active" : "Inactive"}
                         </span>
                       </div>
 
@@ -242,10 +243,9 @@ export default function AdminProductVariantsPage() {
                       </p>
 
                       <p className="mt-2 text-sm text-stone-700">
-                        {[
-                          variant.size,
-                          variant.color,
-                        ].filter(Boolean).join(' · ') || 'No size or color specified'}
+                        {[variant.size, variant.color]
+                          .filter(Boolean)
+                          .join(" · ") || "No size or color specified"}
                       </p>
                     </div>
 
@@ -256,7 +256,7 @@ export default function AdminProductVariantsPage() {
 
                       {variant.compareAtPrice != null && (
                         <p className="text-sm text-stone-400 line-through">
-                          {variant.currency}{' '}
+                          {variant.currency}{" "}
                           {variant.compareAtPrice.toLocaleString()}
                         </p>
                       )}
@@ -291,12 +291,12 @@ export default function AdminProductVariantsPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setShowCreateForm(false)
-                        setEditingVariant(variant)
-                        updateMutation.reset()
+                        setShowCreateForm(false);
+                        setEditingVariant(variant);
+                        updateMutation.reset();
                       }}
                       disabled={deactivateMutation.isPending}
-                      className="text-sm font-semibold text-stone-800 underline disabled:opacity-50"
+                      className="rounded-lg border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900 disabled:opacity-50"
                     >
                       Edit
                     </button>
@@ -306,11 +306,11 @@ export default function AdminProductVariantsPage() {
                         type="button"
                         onClick={() => handleDeactivate(variant)}
                         disabled={deactivateMutation.isPending}
-                        className="text-sm font-semibold text-red-700 underline disabled:opacity-50"
+                        className="rounded-lg border border-red-100 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                       >
                         {deactivateMutation.isPending
-                          ? 'Deactivating...'
-                          : 'Deactivate'}
+                          ? "Deactivating..."
+                          : "Deactivate"}
                       </button>
                     )}
                   </div>
@@ -326,6 +326,6 @@ export default function AdminProductVariantsPage() {
           )}
         </section>
       </div>
-    </main>
-  )
+    </div>
+  );
 }

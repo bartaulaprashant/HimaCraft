@@ -1,31 +1,29 @@
+import { useState } from "react";
 
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-
-import { ArtisanForm } from '../components/artisan-form'
+import { ArtisanForm } from "../components/artisan-form";
 import {
   useArtisans,
   useCreateArtisan,
   useDeactivateArtisan,
   useUpdateArtisan,
-} from '../hooks/use-artisans'
+} from "../hooks/use-artisans";
 
-import type { ArtisanFormInput } from '../schemas/artisan.schemas'
-import type { Artisan } from '../types/artisan.types'
+import type { ArtisanFormInput } from "../schemas/artisan.schemas";
+import type { Artisan } from "../types/artisan.types";
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
-    : 'Something went wrong. Please try again.'
+    : "Something went wrong. Please try again.";
 }
 
 interface ArtisanCardProps {
-  artisan: Artisan
-  onEdit: () => void
-  onDeactivate: () => void
-  onToggleActive: () => void
-  isDeactivating: boolean
-  isUpdating: boolean
+  artisan: Artisan;
+  onEdit: () => void;
+  onDeactivate: () => void;
+  onToggleActive: () => void;
+  isDeactivating: boolean;
+  isUpdating: boolean;
 }
 
 function ArtisanCard({
@@ -53,9 +51,7 @@ function ArtisanCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold text-stone-900">
-              {artisan.name}
-            </h3>
+            <h3 className="font-semibold text-stone-900">{artisan.name}</h3>
 
             {artisan.isVerified && (
               <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
@@ -66,22 +62,18 @@ function ArtisanCard({
             <span
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
                 artisan.isActive
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-stone-100 text-stone-600'
+                  ? "bg-green-100 text-green-800"
+                  : "bg-stone-100 text-stone-600"
               }`}
             >
-              {artisan.isActive ? 'Active' : 'Inactive'}
+              {artisan.isActive ? "Active" : "Inactive"}
             </span>
           </div>
 
-          <p className="mt-1 text-xs text-stone-500">
-            /{artisan.slug}
-          </p>
+          <p className="mt-1 text-xs text-stone-500">/{artisan.slug}</p>
 
           {artisan.location && (
-            <p className="mt-2 text-sm text-stone-600">
-              {artisan.location}
-            </p>
+            <p className="mt-2 text-sm text-stone-600">{artisan.location}</p>
           )}
         </div>
       </div>
@@ -93,12 +85,8 @@ function ArtisanCard({
       )}
 
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-500">
-        <span>
-          Products: {artisan._count?.products ?? 0}
-        </span>
-        <span>
-          Created: {new Date(artisan.createdAt).toLocaleDateString()}
-        </span>
+        <span>Products: {artisan._count?.products ?? 0}</span>
+        <span>Created: {new Date(artisan.createdAt).toLocaleDateString()}</span>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-4 border-t border-stone-100 pt-4">
@@ -117,10 +105,10 @@ function ArtisanCard({
           className="text-sm font-semibold text-amber-800 hover:text-amber-900 disabled:opacity-50"
         >
           {isUpdating
-            ? 'Updating...'
+            ? "Updating..."
             : artisan.isActive
-              ? 'Deactivate'
-              : 'Activate'}
+              ? "Deactivate"
+              : "Activate"}
         </button>
 
         {artisan.isActive && (
@@ -130,56 +118,55 @@ function ArtisanCard({
             disabled={isDeactivating || isUpdating}
             className="text-sm font-semibold text-red-700 hover:text-red-800 disabled:opacity-50"
           >
-            {isDeactivating ? 'Deactivating...' : 'Deactivate permanently'}
+            {isDeactivating ? "Deactivating..." : "Deactivate permanently"}
           </button>
         )}
       </div>
     </article>
-  )
+  );
 }
 
 export function AdminArtisansPage() {
-  const artisansQuery = useArtisans()
+  const artisansQuery = useArtisans();
 
-  const createMutation = useCreateArtisan()
-  const updateMutation = useUpdateArtisan()
-  const deactivateMutation = useDeactivateArtisan()
+  const createMutation = useCreateArtisan();
+  const updateMutation = useUpdateArtisan();
+  const deactivateMutation = useDeactivateArtisan();
 
-  const [showCreateForm, setShowCreateForm] = useState(false)
-  const [editingArtisan, setEditingArtisan] =
-    useState<Artisan | null>(null)
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingArtisan, setEditingArtisan] = useState<Artisan | null>(null);
 
-  const artisans = artisansQuery.data ?? []
+  const artisans = artisansQuery.data ?? [];
 
   function closeForm() {
-    setShowCreateForm(false)
-    setEditingArtisan(null)
-    createMutation.reset()
-    updateMutation.reset()
+    setShowCreateForm(false);
+    setEditingArtisan(null);
+    createMutation.reset();
+    updateMutation.reset();
   }
 
   function openCreateForm() {
-    createMutation.reset()
-    updateMutation.reset()
-    setEditingArtisan(null)
-    setShowCreateForm(true)
+    createMutation.reset();
+    updateMutation.reset();
+    setEditingArtisan(null);
+    setShowCreateForm(true);
   }
 
   function openEditForm(artisan: Artisan) {
-    createMutation.reset()
-    updateMutation.reset()
-    setShowCreateForm(false)
-    setEditingArtisan(artisan)
+    createMutation.reset();
+    updateMutation.reset();
+    setShowCreateForm(false);
+    setEditingArtisan(artisan);
   }
 
   function handleCreate(input: ArtisanFormInput) {
     createMutation.mutate(input, {
       onSuccess: closeForm,
-    })
+    });
   }
 
   function handleUpdate(input: ArtisanFormInput) {
-    if (!editingArtisan) return
+    if (!editingArtisan) return;
 
     updateMutation.mutate(
       {
@@ -189,28 +176,28 @@ export function AdminArtisansPage() {
       {
         onSuccess: closeForm,
       },
-    )
+    );
   }
 
   function handleDeactivate(artisan: Artisan) {
     const confirmed = window.confirm(
       `Deactivate "${artisan.name}"? This will mark the artisan as inactive.`,
-    )
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    deactivateMutation.mutate(artisan.id)
+    deactivateMutation.mutate(artisan.id);
   }
 
   function handleToggleActive(artisan: Artisan) {
-    updateMutation.reset()
+    updateMutation.reset();
 
     updateMutation.mutate({
       artisanId: artisan.id,
       input: {
         isActive: !artisan.isActive,
       },
-    })
+    });
   }
 
   const formError = showCreateForm
@@ -219,20 +206,13 @@ export function AdminArtisansPage() {
       : null
     : updateMutation.isError && editingArtisan
       ? getErrorMessage(updateMutation.error)
-      : null
+      : null;
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-12">
-      <div className="mx-auto max-w-6xl">
+    <div className="min-w-0 px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-[1500px]">
         <div className="mb-8">
-          <Link
-            to="/"
-            className="text-sm font-medium text-amber-800 hover:text-amber-900"
-          >
-            ← Back to home
-          </Link>
-
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight text-stone-900">
                 Artisan management
@@ -288,9 +268,7 @@ export function AdminArtisansPage() {
         )}
 
         {artisansQuery.isPending && (
-          <p className="text-sm text-stone-500">
-            Loading artisans...
-          </p>
+          <p className="text-sm text-stone-500">Loading artisans...</p>
         )}
 
         {artisansQuery.isError && (
@@ -311,12 +289,11 @@ export function AdminArtisansPage() {
 
         {artisansQuery.isSuccess && artisans.length === 0 && (
           <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
-            <h2 className="font-semibold text-stone-900">
-              No artisans yet
-            </h2>
+            <h2 className="font-semibold text-stone-900">No artisans yet</h2>
 
             <p className="mt-2 text-sm text-stone-600">
-              Add your first artisan to showcase the people behind your products.
+              Add your first artisan to showcase the people behind your
+              products.
             </p>
 
             <button
@@ -332,8 +309,7 @@ export function AdminArtisansPage() {
         {artisansQuery.isSuccess && artisans.length > 0 && (
           <div className="space-y-4">
             <p className="text-sm text-stone-600">
-              {artisans.length}{' '}
-              {artisans.length === 1 ? 'artisan' : 'artisans'}
+              {artisans.length} {artisans.length === 1 ? "artisan" : "artisans"}
             </p>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -358,13 +334,11 @@ export function AdminArtisansPage() {
           </div>
         )}
 
-        {updateMutation.isError &&
-          !editingArtisan &&
-          !showCreateForm && (
-            <p role="alert" className="mt-5 text-sm text-red-700">
-              {getErrorMessage(updateMutation.error)}
-            </p>
-          )}
+        {updateMutation.isError && !editingArtisan && !showCreateForm && (
+          <p role="alert" className="mt-5 text-sm text-red-700">
+            {getErrorMessage(updateMutation.error)}
+          </p>
+        )}
 
         {deactivateMutation.isError && (
           <p role="alert" className="mt-5 text-sm text-red-700">
@@ -372,6 +346,6 @@ export function AdminArtisansPage() {
           </p>
         )}
       </div>
-    </main>
-  )
+    </div>
+  );
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
 import { useInventory } from "../hooks/use-inventory";
 
@@ -104,17 +103,11 @@ export function AdminInventoryPage() {
   const pagination = inventoryQuery.data?.pagination;
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-12">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-w-0 px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-[1500px]">
         <header className="mb-8">
-          <Link
-            to="/"
-            className="text-sm font-medium text-amber-800 hover:text-amber-900"
-          >
-            ← Back to home
-          </Link>
 
-          <div className="mt-5">
+          <div>
             <h1 className="text-3xl font-semibold tracking-tight text-stone-900">
               Inventory management
             </h1>
@@ -234,6 +227,6 @@ export function AdminInventoryPage() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }

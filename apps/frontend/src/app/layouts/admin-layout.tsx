@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Boxes,
   ChevronRight,
+  LayoutDashboard,
   LogOut,
   Menu,
   Package,
@@ -16,26 +17,59 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useSession } from "../../features/auth/hooks/use-session";
 import { useLogout } from "../../features/auth/hooks/use-auth";
 
-const navigation = [
+type NavigationItem = {
+  label: string;
+  to: string;
+  icon: typeof LayoutDashboard;
+  end?: boolean;
+};
+
+type NavigationGroup = {
+  label: string;
+  items: NavigationItem[];
+};
+
+const navigationGroups: NavigationGroup[] = [
   {
-    label: "Products",
-    to: "/admin/products",
-    icon: Package,
+    label: "Overview",
+    items: [
+      {
+        label: "Dashboard",
+        to: "/admin",
+        icon: LayoutDashboard,
+        end: true,
+      },
+    ],
   },
   {
-    label: "Categories",
-    to: "/admin/categories",
-    icon: Tags,
+    label: "Catalog management",
+    items: [
+      {
+        label: "Products",
+        to: "/admin/products",
+        icon: Package,
+      },
+      {
+        label: "Categories",
+        to: "/admin/categories",
+        icon: Tags,
+      },
+      {
+        label: "Artisans",
+        to: "/admin/artisans",
+        icon: Users,
+      },
+    ],
   },
   {
-    label: "Inventory",
-    to: "/admin/inventory",
-    icon: Boxes,
-  },
-  {
-    label: "Artisans",
-    to: "/admin/artisans",
-    icon: Users,
+    label: "Operations",
+    items: [
+      {
+        label: "Inventory",
+        to: "/admin/inventory",
+        icon: Boxes,
+      },
+    ],
   },
 ];
 
@@ -58,26 +92,37 @@ export function AdminLayout() {
     : "Admin";
 
   function renderNavigation() {
-    return navigation.map(({ label, to, icon: Icon }) => (
-      <NavLink
-        key={to}
-        to={to}
-        onClick={() => setMobileMenuOpen(false)}
-        className={({ isActive }) =>
-          `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-            isActive
-              ? "bg-brand-900 text-white shadow-sm"
-              : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
-          }`
-        }
-      >
-        <Icon size={19} />
-        <span>{label}</span>
-        <ChevronRight
-          size={16}
-          className="ml-auto opacity-50"
-        />
-      </NavLink>
+    return navigationGroups.map((group) => (
+      <div key={group.label}>
+        <p className="mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">
+          {group.label}
+        </p>
+
+        <nav className="space-y-1">
+          {group.items.map(({ label, to, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
+                  isActive
+                    ? "bg-brand-900 !text-white shadow-sm"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                }`
+              }
+            >
+              <Icon size={19} strokeWidth={1.8} />
+              <span>{label}</span>
+              <ChevronRight
+                size={16}
+                className="ml-auto opacity-50"
+              />
+            </NavLink>
+          ))}
+        </nav>
+      </div>
     ));
   }
 
@@ -96,14 +141,11 @@ export function AdminLayout() {
           </NavLink>
         </div>
 
-        <div className="px-4 py-7">
-          <p className="mb-4 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">
-            Workspace
-          </p>
-          <nav className="space-y-1">{renderNavigation()}</nav>
+        <div className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
+          {renderNavigation()}
         </div>
 
-        <div className="mt-auto border-t border-stone-100 p-5">
+        <div className="border-t border-stone-100 p-5">
           <NavLink
             to="/"
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
@@ -123,7 +165,9 @@ export function AdminLayout() {
               type="button"
               onClick={() => setMobileMenuOpen((open) => !open)}
               className="rounded-lg p-2 text-stone-600 transition hover:bg-stone-100 lg:hidden"
-              aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+              aria-label={
+                mobileMenuOpen ? "Close navigation" : "Open navigation"
+              }
               aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
@@ -173,15 +217,12 @@ export function AdminLayout() {
         {/* Mobile navigation */}
         {mobileMenuOpen && (
           <div className="border-b border-stone-200 bg-white px-4 py-5 lg:hidden">
-            <p className="mb-3 px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-stone-400">
-              Workspace
-            </p>
-            <nav className="space-y-1">{renderNavigation()}</nav>
+            <div className="space-y-6">{renderNavigation()}</div>
 
             <NavLink
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="mt-4 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-stone-500 hover:bg-stone-100"
+              className="mt-6 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-stone-500 hover:bg-stone-100"
             >
               <ArrowLeft size={18} />
               Back to storefront

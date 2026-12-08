@@ -190,43 +190,46 @@ export default function AdminProductImagesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-12">
-      <div className="mx-auto max-w-6xl space-y-8">
+    <div className="min-w-0 px-4 py-8 sm:px-7 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-[1500px] space-y-8">
         <header>
           <Link
             to={`/admin/products/${productId}/edit`}
-            className="text-sm font-medium text-amber-800 hover:text-amber-900"
+            className="inline-flex items-center text-sm font-medium text-stone-500 transition hover:text-brand-800"
           >
             ← Back to product
           </Link>
 
-          <div className="mt-4">
-            <h1 className="text-3xl font-semibold text-stone-900">
+          <div className="mt-5">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-700">
+              Catalog management
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
               Product images
             </h1>
-            <p className="mt-2 text-sm text-stone-600">
+            <p className="mt-2 text-sm leading-6 text-stone-500">
               Manage images for {product.name}.
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             <Link
               to={`/admin/products/${productId}/variants`}
-              className="inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100"
+              className="inline-flex items-center rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900"
             >
               Manage variants
             </Link>
             <Link
               to={`/admin/products/${productId}/edit`}
-              className="inline-flex rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100"
+              className="inline-flex items-center rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-900"
             >
               Edit product
             </Link>
           </div>
         </header>
 
-        <section className="rounded-xl border border-stone-200 bg-white p-6">
-          <h2 className="text-xl font-semibold text-stone-900">Upload image</h2>
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-7 lg:p-8">
+          <h2 className="text-lg font-semibold text-stone-900">Upload image</h2>
           <p className="mt-1 text-sm text-stone-500">
             JPEG, PNG, or WebP. Maximum file size: 5 MB.
           </p>
@@ -322,7 +325,7 @@ export default function AdminProductImagesPage() {
             <button
               type="submit"
               disabled={!file || uploadMutation.isPending}
-              className="rounded-lg bg-stone-900 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-brand-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
             >
               {uploadMutation.isPending ? "Uploading..." : "Upload image"}
             </button>
@@ -331,7 +334,7 @@ export default function AdminProductImagesPage() {
 
         <section className="space-y-4">
           <div>
-            <h2 className="text-xl font-semibold text-stone-900">
+            <h2 className="text-lg font-semibold text-stone-900">
               Existing images
             </h2>
             <p className="mt-1 text-sm text-stone-500">
@@ -405,6 +408,6 @@ export default function AdminProductImagesPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

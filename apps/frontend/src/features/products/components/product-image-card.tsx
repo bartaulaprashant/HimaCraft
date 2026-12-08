@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import type {
@@ -17,7 +16,7 @@ interface ProductImageCardProps {
 }
 
 const inputClassName =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/10";
+  "w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10";
 
 export function ProductImageCard({
   image,
@@ -41,9 +40,7 @@ export function ProductImageCard({
       parsedSortOrder < 0 ||
       parsedSortOrder > 10000
     ) {
-      setSortOrderError(
-        "Sort order must be an integer between 0 and 10000.",
-      );
+      setSortOrderError("Sort order must be an integer between 0 and 10000.");
       return;
     }
 
@@ -56,12 +53,11 @@ export function ProductImageCard({
   }
 
   const hasChanges =
-    altText !== (image.altText ?? "") ||
-    sortOrder !== String(image.sortOrder);
+    altText !== (image.altText ?? "") || sortOrder !== String(image.sortOrder);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-      <div className="relative aspect-4/3 bg-stone-100">
+    <article className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition-shadow hover:shadow-md">
+      <div className="relative aspect-4/3 bg-stone-50 p-3">
         <img
           src={image.url}
           alt={image.altText ?? "Product image"}
@@ -69,13 +65,13 @@ export function ProductImageCard({
         />
 
         {image.isPrimary && (
-          <span className="absolute left-3 top-3 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+          <span className="absolute left-3 top-3 rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-900">
             Primary image
           </span>
         )}
       </div>
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-5 p-5">
         <div>
           <label
             htmlFor={`image-alt-${image.id}`}
@@ -131,7 +127,7 @@ export function ProductImageCard({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-4">
+       <div className="flex flex-wrap items-center gap-3 border-t border-stone-100 pt-4">
           <button
             type="button"
             onClick={handleSave}

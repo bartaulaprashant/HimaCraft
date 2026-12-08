@@ -39,10 +39,10 @@ function getInitialValues(category?: Category): FormValues {
 }
 
 const inputClassName =
-  'w-full rounded-xl border border-stone-200 bg-stone-50/60 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 hover:border-stone-300 focus:border-amber-700 focus:bg-white focus:ring-4 focus:ring-amber-700/10'
+  'w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 disabled:cursor-not-allowed disabled:bg-stone-50'
 
 const labelClassName =
-  'mb-2 block text-sm font-medium text-stone-700'
+  'mb-2 block text-sm font-semibold text-stone-700'
 
 export function CategoryForm({
   category,
@@ -198,13 +198,13 @@ export function CategoryForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+     <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             checked={values.isActive}
             onChange={(event) => handleChange('isActive', event.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-stone-900"
+            className="mt-0.5 h-4 w-4 rounded border-stone-300 accent-brand-900"
           />
           <span>
             <span className="block text-sm font-medium text-stone-800">
@@ -233,7 +233,7 @@ export function CategoryForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-xl bg-stone-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-xl bg-brand-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isPending
             ? 'Saving...'
@@ -246,7 +246,7 @@ export function CategoryForm({
           type="button"
           onClick={onCancel}
           disabled={isPending}
-          className="rounded-xl border border-stone-200 px-5 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-60"
+          className="rounded-xl border border-stone-200 bg-white px-6 py-3 text-sm font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Cancel
         </button>
