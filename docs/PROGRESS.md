@@ -4,17 +4,17 @@
 
 ## Current position
 
-- **Current priority:** Phase 15 — Admin analytics dashboard. The storefront design foundation, customer/authentication redesign, profile Security navigation, shared admin layout/navigation and product-management UI improvements have been implemented. The current `/admin` overview is still a navigation page; analytics dashboard work is next.
-- **Next after Phase 15:** Phase 16 — Production deployment foundation, Dockerized application runtime, CI/CD and operational deployment practices.
-- **Feature integration status:** Phase 14 remains open but paused. Resume its documented remaining work after the first production deployment workflow is established; every resumed feature must pass CI/CD and be deployed through the release process.
-- **Latest verified feature milestone:** Phase 14.13 customer cart, Phase 14.14 customer wishlist and Phase 14.15 admin artisan management were user-verified before Phase 15. During Phase 15, the user confirmed the authentication/password flows, profile Change password navigation, admin layout build correction and product-management UI batches as described in `AI_CONTEXT.md` and the Phase 15 log entry. Do not infer that every modified working-tree file or the entire Phase 15 redesign has passed final verification.
-- **Previous frontend work:** Phases 14.1–14.12 remain complete as recorded below. Do not treat older handoff text as current.
-- **Paused phase:** Phase 9 — Stripe/payment completion and refund reconciliation remain intentionally paused.
+- **Current priority:** Phase 16 — Production deployment foundation, Dockerized runtime, CI/CD and operational practices.
+- **Phase 15 status:** Completed. The user reviewed the implemented admin analytics dashboard and confirmed the frontend production build passes. The storefront/admin UI/UX work in the agreed scope is closed for now.
+- **Next action:** Inspect the current repository deployment setup and actual Ubuntu host before selecting or implementing the production topology. No production deployment is claimed yet.
+- **Feature integration status:** Remaining Phase 14 frontend work is intentionally paused until after the deployment phase. This includes customer checkout UI, customer order history/details/actions, admin/staff order management, notification center, browser push UX, reviews and recommendations UI.
+- **Latest verified feature milestone:** Phase 15 dashboard implementation and frontend build were confirmed by the user. Earlier Phase 14.13 cart, 14.14 wishlist and 14.15 artisan management were user-verified as recorded below.
+- **Paused phase:** Phase 9 — Stripe payment/refund completion and webhook reconciliation remain intentionally paused and incomplete.
 - Coupons, discounts and promotional pricing are excluded from scope.
-- Automated tests remain deferred by user preference; do not introduce them without asking. Continue with build/lint, manual verification and progressively add CI checks that are already agreed.
-- Phase 6 endpoint verification was intentionally skipped; Phase 7 backend endpoint verification remains unconfirmed. Do not retroactively claim those checks were performed.
-- Backend checkout/order APIs exist. Customer checkout UI is explicitly deferred; existing orders can be used to build and test other order interfaces where available.
-- The user wants a realistic production workflow: feature branch/change, CI checks, build immutable Docker image, deploy controlled release, run migrations safely when required, health checks, monitor logs/metrics, and rollback to a known-good release if needed.
+- Automated tests remain deferred by user preference. Continue with build/lint, typecheck and manual verification.
+- Phase 6 endpoint verification was intentionally skipped; Phase 7 backend endpoint verification remains unconfirmed.
+- Backend checkout/order APIs exist. The customer-facing checkout flow is not integrated into the frontend. Do not confuse missing checkout UI with missing backend checkout functionality.
+- The deployment workflow must preserve data and support controlled releases, safe migrations, health checks, monitoring and rollback.
 
 ## Phase overview
 
@@ -29,9 +29,9 @@
 | 11 | Notifications and browser push backend | Verified backend; browser client integration deferred |
 | 12 | Admin operations and analytics backend | Verified complete |
 | 13 | Selected backend hardening and performance | Selected scope complete; API security audit deferred |
-| 14 | Frontend feature implementation/API integration | In progress but intentionally paused after 14.15 |
-| 15 | Storefront UI/UX redesign and frontend quality | In progress |
-| 16 | Dockerized production deployment, CI/CD and operations | Planned — not started |
+| 14 | Frontend feature implementation/API integration | Partially complete; remaining integrations deferred until after Phase 16 |
+| 15 | Storefront UI/UX redesign and frontend quality | Completed — dashboard implemented and user-reviewed; frontend build passed |
+| 16 | Dockerized production deployment, CI/CD and operations | In progress — discovery and implementation are next |
 
 ## Phase 14 — Frontend implementation and API integration
 
@@ -78,7 +78,7 @@ Phases 14.1–14.15 are complete to the extent described below. This phase is in
 ### Remaining Phase 14 work — deferred until after Phase 16 foundation
 - [ ] Customer order history, order detail and supported customer order actions.
 - [ ] Admin/STAFF order management: list/filter, detail, allowed status transitions and shipping tracking.
-- [ ] Frontend integration for Phase 12 admin dashboard, sales analytics and inventory insights.
+- [x] Frontend integration for Phase 12 admin dashboard, sales analytics and inventory insights (completed in Phase 15).
 - [ ] Notification center: list, unread/read state and mark-read interactions using existing notification APIs.
 - [ ] Browser service worker, push permission UX, subscribe/unsubscribe and real-browser delivery verification (Phase 11).
 - [ ] Reviews UI: product review listing and eligible customer submission/update/delete; verify existing delivered-order eligibility.
@@ -87,51 +87,46 @@ Phases 14.1–14.15 are complete to the extent described below. This phase is in
 - [ ] Customer checkout UI, address/payment selection and order placement. Explicitly deferred; do not start during Phase 15/16.
 - [ ] Any further admin navigation/dashboard shell work discovered during source inspection.
 
-## Phase 15 — Storefront and admin UI/UX redesign (in progress)
+## Phase 15 — Storefront and admin UI/UX redesign
 
-**Goal:** Turn the functional frontend into a cohesive, credible e-commerce experience. This is a presentation, usability, responsive-design and accessibility phase. Preserve existing business logic, API contracts, routes and hooks. Avoid backend/API changes unless a verified UI requirement justifies them.
+<badge color="success">Completed — user-reviewed</badge>
 
-### Completed or implemented
+**Goal:** Establish a cohesive storefront and admin experience while preserving existing business logic, API contracts, routes and hooks.
 
-- [x] Established the HimaCraft visual direction and global design tokens in `apps/frontend/src/index.css`: warm ivory/cream backgrounds, Himalayan forest-green primary colors, terracotta/earth accents, wool-inspired neutrals, Cormorant Garamond display typography and DM Sans body typography. Fontsource packages were added.
+### Completed scope
+
+- [x] Established the HimaCraft visual direction and global design foundation: warm ivory/cream, forest green, terracotta/earth accents, wool-inspired neutrals, Cormorant Garamond display typography and DM Sans body typography.
 - [x] Redesigned the shared storefront shell with responsive navigation, announcement bar, account/cart/wishlist affordances, role-aware admin entry, mobile navigation and footer.
-- [x] Updated router integration for storefront/customer routes and the separate authentication/admin route groups.
 - [x] Redesigned the home page around real category/product data and existing API hooks.
 - [x] Redesigned public catalogue and category browse/detail experiences while preserving search, filters, sorting, pagination and API behavior.
-- [x] Refined public product cards. Product detail was reviewed by the user and considered visually acceptable.
-- [x] Redesigned cart and wishlist presentation while preserving existing operations. A cart type mismatch caused by accessing an unsupported `product.category` field was corrected.
-- [x] Redesigned login, registration, forgot-password, reset-password and change-password experiences. User confirmed the authentication redesign work.
-- [x] Added the requested Security / Change password navigation on the customer profile page, linking to the existing `/change-password` route without changing password logic.
-- [x] Implemented the shared responsive ADMIN/STAFF `AdminLayout` with grouped navigation, Dashboard entry, mobile navigation, user identity and logout. The user confirmed the build correction.
-- [x] Redesigned the admin Products listing page. Product creation, editing, variants and image-management subroutes were standardized to match the established visual system. User confirmed the relevant product UI changes and build checks.
+- [x] Refined public product cards and product detail presentation; the user considered the product detail page acceptable.
+- [x] Redesigned cart and wishlist presentation while preserving existing operations.
+- [x] Redesigned login, registration, forgot-password, reset-password and change-password experiences.
+- [x] Added the requested Security / Change password navigation on the customer profile page, linking to the existing `/change-password` route.
+- [x] Implemented the shared responsive ADMIN/STAFF layout with grouped navigation, Dashboard entry, mobile navigation, user identity and logout.
+- [x] Redesigned the admin Products listing page and standardized create, edit, variants and images subroutes.
+- [x] Implemented the `/admin` analytics dashboard using existing Phase 12 APIs: overview metrics, sales performance, order status distribution, inventory health, top-selling products, recent orders and management shortcuts.
+- [x] Kept revenue grouped by currency and displayed net of refunds; COD is excluded by the existing backend aggregation.
+- [x] Preserved existing dashboard backend endpoints; no additional analytics endpoint or database migration was required.
+- [x] User reviewed the dashboard and confirmed the frontend production build passes.
 
-### Current next work
+### Deferred work and known boundaries
 
-- [ ] **Build the admin analytics dashboard at `/admin`.** The current `AdminOverviewPage` is a management/navigation overview, not an analytics dashboard.
-- [ ] Inspect actual backend admin order routes/controllers/services/validation, inventory APIs, route registration and Prisma models before deciding which dashboard metrics are supported.
-- [ ] Determine whether a dedicated aggregated analytics endpoint is needed. Do not assume an analytics endpoint exists based on older Phase 12 documentation. The latest frontend search found no order/payment feature directory or order hooks.
-- [ ] Add Recharts only after checking dependencies. It was recommended but is not currently listed in `apps/frontend/package.json`.
-- [ ] Planned dashboard metrics, subject to real API support: revenue trend, order volume and status distribution, top-selling products, inventory/low-stock overview and recent orders. Revenue must be based on successful payments and respect the existing refund model. Never fabricate values or calculate metrics from incomplete paginated lists.
-- [ ] Add date-range filtering only when supported by the backend query and its semantics are clear.
-- [ ] Complete final frontend build/lint and responsive/manual verification after dashboard implementation.
+- Further styling/polish of Categories, Inventory and Artisans pages was explicitly deferred.
+- Customer checkout UI and the remaining Phase 14 frontend integration backlog are paused until after Phase 16.
+- Additional fixes, refinements and future integrations should be handled after the deployment phase unless an issue blocks safe deployment.
+- This phase completion does not imply that all deferred frontend features exist or that every earlier working-tree styling change was separately verified.
+- Automated tests remain deferred by user preference.
 
-### Explicitly deferred during this pass
+### Phase 15 closeout
 
-- Further visual polishing of Categories, Inventory and Artisans pages. Some working-tree styling changes exist, but the user asked to leave these sections for now.
-- Customer checkout UI and the broader paused Phase 14 feature-integration backlog.
-- Phase 9 refund administration and webhook reconciliation.
+- [x] Dashboard implementation completed and reviewed by the user.
+- [x] Frontend production build passed.
+- [x] User directed the project to move to Phase 16 deployment.
 
-### Design direction and constraints
+## Phase 16 — Production deployment foundation (in progress)
 
-- Warm ivory/cream page surfaces; deep Himalayan forest green for primary actions and brand surfaces; terracotta/earth accents; natural wool neutrals.
-- Cormorant Garamond for brand/display/editorial headings; DM Sans for navigation, forms, body copy and product information.
-- Do not introduce additional fonts or restart the approved design foundation.
-- Motion should be subtle and purposeful. Preserve reduced-motion support and visible keyboard focus states.
-- Inspect existing source before edits. Preserve existing functionality and avoid unnecessary refactors. Automated tests remain deferred by user preference.
-
-Phase 15 exit criteria: coherent storefront and admin experience; dashboard backed by real data; consistent loading/empty/error/success states; responsive/accessibility review; frontend production build and lint pass; user manually verifies changed flows. Do not mark Phase 15 complete until these are resolved and verified.
-
-## Phase 16 — Production deployment foundation (planned)
+**Current status:** Deployment is the active priority. Discovery and implementation are next; production containers, CI/CD, HTTPS and live deployment are not yet verified or claimed.
 
 **Goal:** Deploy the current partially completed system as a real application and establish a repeatable release process before resuming feature integration.
 

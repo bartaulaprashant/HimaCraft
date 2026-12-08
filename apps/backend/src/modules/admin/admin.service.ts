@@ -23,6 +23,7 @@ export async function getDashboardOverview(input: DashboardQuery) {
     inventories,
     totalVariants,
     recentOrders,
+    topSellingProducts
   ] = await Promise.all([
     prisma.user.count({
       where: { role: "CUSTOMER" },
@@ -45,14 +46,13 @@ export async function getDashboardOverview(input: DashboardQuery) {
     prisma.payment.groupBy({
       by: ["currency"],
       where: {
+        provider: "STRIPE",
         status: {
-          in: ["SUCCEEDED", "PARTIALLY_REFUNDED"],
+          in: ["SUCCEEDED", "PARTIALLY_REFUNDED", "REFUNDED"],
         },
-        paidAt: { gte: periodStart },
-        order: {
-          status: {
-            notIn: ["CANCELLED", "REFUNDED"],
-          },
+        paidAt: {
+          gte: periodStart,
+          lte: now,
         },
       },
       _sum: {
@@ -94,14 +94,31 @@ export async function getDashboardOverview(input: DashboardQuery) {
         },
       },
     }),
+    prisma.$queryRaw<
+      Array<{
+        productName: string;
+        currency: string;
+        unitsSold: number;
+      }>
+    >`
+  SELECT
+    oi."productName",
+    oi.currency,
+    SUM(oi.quantity)::int AS "unitsSold"
+  FROM "OrderItem" oi
+  INNER JOIN "Order" o ON o.id = oi."orderId"
+  WHERE o.status = 'DELIVERED'
+    AND o."deliveredAt" >= ${periodStart}
+    AND o."deliveredAt" <= ${now}
+  GROUP BY oi."productName", oi.currency
+  ORDER BY SUM(oi.quantity) DESC, oi."productName" ASC
+  LIMIT 5
+`,
   ]);
 
   const countByStatus = <T extends string>(
     rows: { status: T; _count: { _all: number } }[],
-  ) =>
-    Object.fromEntries(
-      rows.map((row) => [row.status, row._count._all]),
-    );
+  ) => Object.fromEntries(rows.map((row) => [row.status, row._count._all]));
 
   const availableStock = inventories.reduce(
     (sum, item) => sum + Math.max(0, item.quantity - item.reserved),
@@ -125,18 +142,12 @@ export async function getDashboardOverview(input: DashboardQuery) {
 
     products: {
       ...countByStatus(productStatuses),
-      total: productStatuses.reduce(
-        (sum, item) => sum + item._count._all,
-        0,
-      ),
+      total: productStatuses.reduce((sum, item) => sum + item._count._all, 0),
     },
 
     orders: {
       ...countByStatus(orderStatuses),
-      total: orderStatuses.reduce(
-        (sum, item) => sum + item._count._all,
-        0,
-      ),
+      total: orderStatuses.reduce((sum, item) => sum + item._count._all, 0),
       createdDuringPeriod: periodOrders,
     },
 
@@ -155,6 +166,7 @@ export async function getDashboardOverview(input: DashboardQuery) {
     },
 
     recentOrders,
+    topSellingProducts
   };
 }
 
@@ -171,10 +183,12 @@ export async function getSalesAnalytics(input: DashboardQuery) {
   periodStart.setDate(periodStart.getDate() - days);
 
   const [dailyOrders, dailyRevenue] = await Promise.all([
-    prisma.$queryRaw<Array<{
-      date: string;
-      orders: number;
-    }>>`
+    prisma.$queryRaw<
+      Array<{
+        date: string;
+        orders: number;
+      }>
+    >`
       SELECT
         TO_CHAR(
           DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC'),
@@ -188,12 +202,14 @@ export async function getSalesAnalytics(input: DashboardQuery) {
       ORDER BY DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC')
     `,
 
-    prisma.$queryRaw<Array<{
-      date: string;
-      currency: string;
-      gross: string;
-      refunded: string;
-    }>>`
+    prisma.$queryRaw<
+      Array<{
+        date: string;
+        currency: string;
+        gross: string;
+        refunded: string;
+      }>
+    >`
       SELECT
         TO_CHAR(
           DATE_TRUNC('day', p."paidAt" AT TIME ZONE 'UTC'),
@@ -209,6 +225,7 @@ export async function getSalesAnalytics(input: DashboardQuery) {
         'REFUNDED'
       )
         AND p."paidAt" >= ${periodStart}
+        AND p.provider = 'STRIPE'
         AND p."paidAt" <= ${now}
       GROUP BY
         DATE_TRUNC('day', p."paidAt" AT TIME ZONE 'UTC'),
@@ -222,11 +239,13 @@ export async function getSalesAnalytics(input: DashboardQuery) {
   // Generate every UTC date in the selected period, including zero-activity days.
   const dates: string[] = [];
 
-  const cursor = new Date(Date.UTC(
-    periodStart.getUTCFullYear(),
-    periodStart.getUTCMonth(),
-    periodStart.getUTCDate(),
-  ));
+  const cursor = new Date(
+    Date.UTC(
+      periodStart.getUTCFullYear(),
+      periodStart.getUTCMonth(),
+      periodStart.getUTCDate(),
+    ),
+  );
 
   const lastDate = Date.UTC(
     now.getUTCFullYear(),
@@ -243,9 +262,7 @@ export async function getSalesAnalytics(input: DashboardQuery) {
     dailyOrders.map((row) => [row.date, row.orders]),
   );
 
-  const currencies = [...new Set(
-    dailyRevenue.map((row) => row.currency),
-  )];
+  const currencies = [...new Set(dailyRevenue.map((row) => row.currency))];
 
   const revenue = currencies.map((currency) => ({
     currency,
@@ -409,10 +426,7 @@ export async function getAuditLogs(input: AuditLogsQuery) {
       where,
       skip: (page - 1) * limit,
       take: limit,
-      orderBy: [
-        { createdAt: "desc" },
-        { id: "desc" },
-      ],
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       include: {
         user: {
           select: {

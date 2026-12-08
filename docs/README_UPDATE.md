@@ -2,31 +2,38 @@
 
 ## Purpose
 
-Reconcile the Phase 15 documentation with the latest verified authentication, profile and admin UI work, and prepare a reliable continuation handoff for the admin analytics dashboard.
+Close Phase 15 and establish Phase 16 — production deployment and CI/CD — as the active project priority.
 
 ## Updated files
 
-- `AI_CONTEXT.md`: corrected the frontend implementation state, current Phase 15 priority and new-chat continuation prompt.
-- `PROGRESS.md`: updated the current position and replaced the stale authentication/admin checklist with completed work, dashboard requirements and explicit deferrals.
-- `DEVELOPMENT_LOG.md`: recorded the 2026-12-08 authentication, profile and admin UI progress and the analytics dashboard handoff.
-- `README_UPDATE.md`: this update summary.
+- `AI_CONTEXT.md`: recorded Phase 15 completion, the implemented admin analytics dashboard, deployment-first next actions and updated continuation prompts.
+- `PROGRESS.md`: closed Phase 15, marked Phase 16 in progress, and clarified which Phase 14 frontend integrations remain deferred.
+- `DEVELOPMENT_LOG.md`: recorded the dashboard milestone, user confirmation, frontend build result and transition to deployment.
+- `README_UPDATE.md`: replaced this handoff summary with the current project state.
 
 ## Current handoff
 
-Continue Phase 15 with the `/admin` analytics dashboard. The current `AdminOverviewPage` is a navigation/management overview, not an analytics dashboard. Inspect the actual backend admin order and inventory APIs and Prisma models before implementation. Determine which metrics can be supported and whether a dedicated aggregate endpoint is required. Recharts is preferred but not installed. Use real data only; do not invent revenue, order or inventory values.
+Continue with Phase 16 deployment discovery. Inspect the actual repository and Ubuntu host before changing infrastructure. Review Dockerfiles, Compose files, npm scripts, backend/API and BullMQ worker entrypoints, environment loading, health endpoints, Prisma migration scripts, persistent storage requirements and current network setup.
 
-The user has deferred further styling of Categories, Inventory and Artisans pages. Do not redo completed authentication, profile Security navigation, admin layout or product-management UI work without a concrete issue.
+Design a secure, reproducible deployment with production containers, CI, controlled CD, safe migrations, HTTPS, health/readiness checks, persistent data, backups/restore, monitoring, rollback and operational runbooks.
 
-## Unchanged files
+## Deferred work
 
-`API.md`, `DATABASE.md`, `ARCHITECTURE.md` and `DECISIONS.md` were not changed. The planned analytics dashboard has not yet established a new API contract or database change.
+- Customer-facing checkout UI and order placement.
+- Customer order history, order details and supported actions.
+- ADMIN/STAFF order management frontend.
+- Notification center and browser service-worker/push UX.
+- Reviews and product recommendation UI.
+- Further UI polish, fixes and future frontend integrations.
+- Phase 9 refund administration, webhook reconciliation and end-to-end payment verification remain separately paused.
 
-## Important caveats
+The backend checkout/order APIs already exist; the customer checkout journey is not integrated into the frontend.
 
-- Phase 15 is still in progress.
-- The analytics dashboard has not been implemented.
-- Recharts has not been installed.
-- No analytics endpoint was confirmed during the latest inspection.
-- Do not assume every uncommitted styling change in Categories, Inventory or Artisans has been finally verified.
-- Do not discard or reset the user's uncommitted source changes.
-- Final frontend build/lint and responsive/manual verification remain necessary before closing Phase 15.
+## Verification and caveats
+
+- User reviewed the Phase 15 admin analytics dashboard.
+- User confirmed `npm run build --workspace=apps/frontend` passes.
+- Automated tests remain deferred.
+- No production deployment or CI/CD success is claimed.
+- No application source, API contract, database schema, migration or user data was changed by this documentation update.
+- `API.md`, `DATABASE.md`, `ARCHITECTURE.md` and `DECISIONS.md` were not changed because this milestone introduced no API, schema or architecture changes.

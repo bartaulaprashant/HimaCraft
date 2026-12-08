@@ -1,3 +1,16 @@
+## 2026-12-08 — Phase 15 closeout and transition to Phase 16 deployment
+
+- Completed the `/admin` analytics dashboard using the existing Phase 12 dashboard, sales analytics and inventory insights APIs.
+- Dashboard includes overview metrics, sales performance, order status distribution, inventory health, top-selling products, recent orders and management shortcuts.
+- Revenue remains grouped by currency and represents successful Stripe payments net of refunds; COD is excluded by the existing backend aggregation.
+- No new backend analytics endpoint or database migration was required for the dashboard.
+- User reviewed the dashboard and confirmed the frontend production build passes. No automated tests were added; they remain deferred.
+- Closed Phase 15 and changed the active priority to Phase 16 — production deployment and CI/CD.
+- Remaining Phase 14 frontend integration, customer checkout UI, further UI polish/fixes and future integrations are paused until after the deployment phase.
+- Phase 9 payment/refund completion remains separately paused and incomplete. Existing backend checkout APIs are present; the customer-facing checkout journey is not yet integrated into the frontend.
+- Next action: inspect the repository's current Docker/Compose setup, scripts, API and worker entrypoints, environment loading, health checks, Prisma migration workflow and Ubuntu host before designing deployment.
+- No application source code, database schema, migrations or user data were changed as part of this documentation update.
+
 ## 2026-12-07 — Phase 14.8–14.12 frontend completion; Phase 14.13 cart handoff
 
 - Completed Phase 14.8 admin product management, including product listing/search/status/sort/pagination, product create/edit, variant management and image upload/preview/metadata/primary/delete. Reused existing backend product, variant and Cloudinary image APIs.

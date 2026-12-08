@@ -102,25 +102,24 @@ Important business rules:
 
 ## Current implementation state
 
-### Frontend implementation — Phase 15 UI/UX redesign (current)
+### Frontend implementation — Phase 15 UI/UX redesign (completed)
 
-- Frontend workspace uses React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, TanStack Query 5, Axios, Zod, Lucide React, Framer Motion and GSAP.
-- Vite development server is configured for `http://localhost:5173`; API base URL is `VITE_API_BASE_URL=http://localhost:5000/api/v1`. Never commit `.env.local` or expose secrets through Vite variables.
-- `AppProviders` owns the TanStack Query provider. Axios uses `withCredentials: true`; its response interceptor performs deduplicated cookie-based refresh for eligible 401 responses and retries the original request. Never store tokens in localStorage/sessionStorage.
-- Authentication UI is implemented: login, registration, forgot/reset password and change password. The user confirmed the redesigned authentication flows.
-- Customer profile management includes a Security section/link to the existing `/change-password` route. Existing password logic was preserved.
+- Frontend uses React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, TanStack Query 5, Axios, Zod, Lucide React, Framer Motion and GSAP.
+- Vite development server uses `http://localhost:5173`; API base URL is configured through `VITE_API_BASE_URL`. Never commit `.env.local` or expose secrets through Vite variables.
+- `AppProviders` owns the TanStack Query provider. Axios uses credentialed HTTP-only cookie authentication and deduplicated refresh handling. Never store authentication tokens in localStorage/sessionStorage.
+- Authentication UI is implemented: login, registration, forgot/reset password and change password.
+- Customer profile management includes a Security section/link to the existing `/change-password` route.
 - Protected and role-based route guards are implemented. Backend authorization remains authoritative.
-- The shared ADMIN/STAFF `AdminLayout` provides responsive navigation, grouped sections, dashboard entry, user identity and logout. The user confirmed the layout/navigation build correction.
-- Admin product management includes the redesigned listing page and standardized create, edit, variants and images subroutes. The user confirmed the relevant product UI changes and build checks.
-- Further styling changes exist in Categories, Inventory and Artisans pages, but the user has deferred work on those sections. Do not assume every current working-tree change in those pages has been finally verified.
-- The `/admin` route renders `AdminOverviewPage`. It is currently a management/navigation overview, not an analytics dashboard.
-- The latest frontend search found no order/payment feature directory or order-related hooks. Backend admin order routes/services exist under `apps/backend/src/modules/orders/`.
-- Recharts was recommended for the dashboard but is not installed. Check dependencies before adding it.
-- Dashboard backend data requirements have not yet been inspected. Do not assume an analytics endpoint exists or fabricate chart values. Inspect actual backend routes/services and Prisma models before deciding whether an aggregate endpoint is needed.
-- Candidate dashboard metrics include revenue trend, order volume/status, top-selling products, inventory/low-stock summary and recent orders, subject to actual API support. Revenue must be based on successful payments and respect existing refund semantics.
-- The storefront visual foundation, home page, public catalogue/category/product presentation, cart and wishlist presentation are part of Phase 15. The user considered the product detail page acceptable.
-- Phase 14.13 cart, Phase 14.14 wishlist and Phase 14.15 ADMIN/STAFF artisan management were completed and user-verified before Phase 15.
-- See `PROGRESS.md` for the current checklist and next action.
+- Shared ADMIN/STAFF `AdminLayout` provides responsive navigation, grouped sections, dashboard entry, user identity and logout.
+- Admin product management includes listing, create, edit, variants and image-management pages.
+- The storefront visual foundation includes the home page, public catalogue/category/product presentation, cart and wishlist presentation. The user considered the product detail page acceptable.
+- The `/admin` route now renders a real analytics dashboard using existing Phase 12 backend endpoints. It includes overview metrics, sales performance, order status distribution, inventory health, top-selling products, recent orders and management shortcuts.
+- Dashboard queries use the existing admin dashboard, sales analytics and inventory insights APIs. Revenue is displayed by currency, net of refunds, and represents successful Stripe payments; COD is excluded by the backend aggregation.
+- Dashboard components and frontend integration were implemented without a new backend endpoint or database migration. No chart-library dependency was required.
+- The user reviewed the dashboard and confirmed the frontend production build passes.
+- Further styling of Categories, Inventory and Artisans pages was explicitly deferred. Do not assume every earlier working-tree styling change in those pages was separately verified.
+- Phase 15 is closed. Further UI polish, bug fixes and frontend feature integrations are deferred until after the deployment phase.
+- See `PROGRESS.md` for deferred work and the current deployment priority.
 
 ### Authentication and authorization — verified complete
 
@@ -345,45 +344,36 @@ For each batch:
 
 ## Current phase and next action
 
-- **Immediate priority: Phase 15 — Admin analytics dashboard.** Authentication/password redesign, profile Security navigation, shared admin layout/navigation and product-management UI improvements have been completed as recorded above. Do not redo them without a concrete issue.
-- The current `/admin` page is a management/navigation overview, not an analytics dashboard.
-- First inspect actual backend admin order routes, controllers, services, validation, inventory APIs, route registration and Prisma models. The latest frontend search found no order/payment feature directory or order hooks. Backend order administration exists under `apps/backend/src/modules/orders/`.
-- Determine which metrics are supported and whether a dedicated aggregate analytics endpoint is required. Do not assume an analytics endpoint exists merely because older documentation mentions Phase 12 analytics.
-- Candidate metrics: revenue trend, order volume/status distribution, top-selling products, inventory/low-stock summary and recent orders. Revenue must use successful payments and respect existing refund semantics. Never use fabricated figures or incomplete paginated lists as the source for aggregate metrics.
-- Recharts is preferred but not installed. Check dependencies before installing. Add date-range filtering only when the backend can support it correctly.
-- Preserve the existing admin layout, route structure, API conventions and visual system. Do not introduce fonts. Further styling of Categories, Inventory and Artisans is deferred by the user.
-- After dashboard implementation, complete frontend build/lint and responsive/manual verification. Do not mark Phase 15 complete until the user confirms verification.
-- **After Phase 15: Phase 16 — Production deployment and CI/CD.** Inspect Dockerfiles/Compose, scripts, worker startup, env handling, health checks and Ubuntu host. Build secure production containers, GitHub Actions CI, controlled CD, Nginx/HTTPS, persistent data/backups, readiness checks, fallback pages, rollback and operational runbooks. Do not claim deployment is live until the user verifies it.
-- **Feature integration is paused, not cancelled.** Resume deferred Phase 14 work after the deployment foundation: customer order history/details/actions; admin/staff order management beyond the dashboard; notification center; browser service worker/push UX; reviews and recommendations UI; then customer checkout. Phase 9 refund administration and webhook reconciliation remain separately paused until requested.
-- Inspect source and API contracts before implementing deferred features. Do not duplicate backend functionality or infer completeness from documentation alone.
-- Phase 9 remains partially implemented and intentionally paused. Coupons and discounts are excluded.
-- Phase 11 backend notification/push/email work is complete and verified; browser service worker and real browser push delivery remain deferred.
-- Phase 13 selected hardening is complete; the full API security audit and transactional outbox remain deferred.
-- Automated tests are deferred by user preference. Use frontend build/lint, backend typecheck/build and manual verification.
+- **Current priority: Phase 16 — Production deployment and CI/CD.** Phase 15 storefront/admin UI/UX work is complete. The user reviewed the admin analytics dashboard and confirmed the frontend production build passes.
+- The `/admin` dashboard is implemented using the existing Phase 12 dashboard, sales analytics and inventory insights APIs. Do not rebuild it or add duplicate analytics endpoints without a concrete issue.
+- Begin Phase 16 with repository and host discovery. Inspect Dockerfiles, Compose files, npm scripts, backend and worker entrypoints, environment loading, health endpoints, Prisma migration scripts, persistent storage requirements and the actual Ubuntu host/network setup.
+- Establish a secure, reproducible production topology for frontend, API, BullMQ worker, PostgreSQL, Redis and Nginx. Keep secrets outside source control and container images. Preserve existing database data.
+- Implement production containers, CI, controlled CD, safe serialized migrations, HTTPS, health/readiness checks, persistent storage, backups/restore, monitoring, rollback and operational runbooks.
+- Do not claim production deployment, CI/CD, backups, monitoring or rollback are complete until configured and verified. The application is not yet documented as deployed.
+- **Feature integration is paused until after the deployment phase.** Remaining work includes customer checkout UI and order placement, customer order history/details/actions, ADMIN/STAFF order management UI, notification center, browser service worker/push UX, reviews UI and recommendation sections.
+- Phase 9 remains partially implemented and paused. Refund administration, refund webhook reconciliation, payment lifecycle hardening and Stripe CLI/end-to-end verification remain deferred.
+- Phase 13 API security audit and transactional outbox remain deferred. Phase 11 browser push client integration remains deferred.
+- Further UI polish and fixes discovered during deployment or later feature work should be recorded and addressed after the deployment foundation, except issues that prevent a safe deploy.
+- Automated tests remain deferred at the user's request. Use lint, typecheck, build and manual verification as appropriate.
+- Preserve current source behavior and database data. Inspect source and environment before changing deployment architecture.
 
-## New-chat continuation prompt — Phase 15 Admin dashboard
+## New-chat continuation prompt — Phase 15 UI/UX
 
-"Continue HimaCraft Phase 15. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and `docs/DEVELOPMENT_LOG.md` first.
-
-The immediate task is the ADMIN/STAFF dashboard at `/admin`. Authentication/password pages, profile Security link, shared admin layout/navigation and product-management UI improvements have already been completed as recorded in the docs. Do not redo them.
-
-The existing `apps/frontend/src/features/admin/pages/admin-overview-page.tsx` is currently a navigation/management overview, not an analytics dashboard. The user wants a visually appealing analytics dashboard using a chart library such as Chart.js; Recharts was recommended but is not installed yet. Check dependencies before installing.
-
-The previous frontend search found no order/payment feature directory or order hooks. Backend admin order routes/services exist under `apps/backend/src/modules/orders/`.
-
-First inspect the actual admin order routes, controller, service, validation, inventory routes/services, Prisma order/payment/order-item/product/variant/inventory models and backend route registration. Determine which metrics can be accurately supported and whether a dedicated aggregated analytics endpoint is needed. Do not assume older Phase 12 documentation means an analytics endpoint currently exists.
-
-Dashboard candidates: revenue trend, order volume/status, top-selling products, inventory/low-stock summary and recent orders. Use real data only. Revenue must use successful payments and respect refund semantics. Never use mock/fabricated store figures or calculate metrics from incomplete paginated lists.
-
-Preserve current architecture, admin layout, API contracts and visual system. Do not add fonts. The user has deferred further styling of Categories, Inventory and Artisans pages.
-
-Implement in small source-inspected batches; backend changes only when justified by missing aggregate data. User prefers concise, code-first senior-developer collaboration, no unnecessary refactors, and no automated tests for now. Run `npm run build --workspace=apps/frontend` and `npm run lint --workspace=apps/frontend`; run relevant backend typecheck/build if backend code changes. User manually verifies.
-
-After dashboard work, finish Phase 15 responsive/manual audit and update docs before starting Phase 16."
+"Phase 15 storefront/admin UI/UX work is complete. The `/admin` analytics dashboard is implemented using existing Phase 12 backend endpoints, and the user reviewed it and confirmed the frontend production build passes. Do not restart Phase 15 or recreate dashboard functionality. Further UI polish, fixes and frontend feature integration are deferred until after Phase 16 deployment. Read `AI_CONTEXT.md` and `PROGRESS.md` for the verified state and deferred backlog."
 
 ## New-chat continuation prompt — Phase 16 deployment
 
-"Continue HimaCraft Phase 16 — production deployment and CI/CD. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and `docs/DEVELOPMENT_LOG.md`. Phase 15 UI/UX should be completed and user-verified before beginning deployment. The project is a React/TypeScript frontend, Express/Prisma modular monolith API, PostgreSQL, Redis/BullMQ worker, Cloudinary, SMTP and Stripe test-mode foundations. Existing local Docker Compose runs PostgreSQL 17 and Redis 7; initial target is the user's Ubuntu PC as a VPS, with Nginx/HTTPS. First inspect current repo files, Dockerfiles/Compose, npm scripts, backend/worker entrypoints, env loading, health endpoints, Prisma migration scripts and actual host setup. Do not assume production Docker/CD/monitoring/backups exist. Design and implement secure production images, runtime-only secrets, persistent DB storage, health/readiness checks, GitHub Actions CI (lint, typecheck/build, image build; automated tests deferred), immutable versioned artifacts, controlled CD, serialized safe Prisma migrations, Nginx/TLS, backup/restore, logs/monitoring, fallback error/maintenance pages, graceful shutdown and rollback/runbooks. Explain how to release backward-compatible changes while users remain active (expand/contract DB migrations, API compatibility, worker queue payload compatibility, readiness checks and controlled traffic switching). Preserve existing data; never reset volumes or expose `.env`. Proceed one verified step at a time; do not claim deployment successful until user verifies it."
+"Continue HimaCraft Phase 16 — production deployment and CI/CD. Read `docs/AI_CONTEXT.md`, `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` and `docs/DEVELOPMENT_LOG.md`.
+
+Phase 15 storefront/admin UI/UX work is complete. The admin analytics dashboard is implemented and user-reviewed; the frontend production build passed. Do not restart completed UI work.
+
+First inspect the actual repository and Ubuntu host: Dockerfiles, Compose files, npm scripts, backend/API and BullMQ worker entrypoints, environment loading, health endpoints, Prisma migration scripts, storage dependencies and current network setup. Do not assume production infrastructure already exists.
+
+Establish secure production containers and topology for frontend, API, worker, PostgreSQL, Redis and Nginx. Implement CI for lint/typecheck/build and image creation; automated tests remain deferred. Establish immutable versioned artifacts, controlled CD, serialized safe Prisma migrations, HTTPS, health/readiness checks, persistent data, backups/restore, monitoring, rollback and operational runbooks.
+
+Explain and implement safe releases with active users in mind: expand/contract database migrations, backward-compatible API changes, worker queue payload compatibility, readiness checks and controlled traffic switching. Preserve database data; never reset production volumes or expose `.env`.
+
+Feature integration is paused until after deployment. Customer checkout UI, customer/admin order interfaces, notification client/push UX, reviews and recommendation UI, further UI polish and fixes remain deferred. Phase 9 refunds/webhook reconciliation remain separately paused. Do not claim deployment success until the user verifies it. Proceed one source-inspected, verified step at a time."
 
 ## New-chat continuation prompt — resume feature integration
 
