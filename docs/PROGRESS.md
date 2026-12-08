@@ -4,17 +4,19 @@
 
 ## Current position
 
-- **Current priority:** Phase 16 — Production deployment foundation, Dockerized runtime, CI/CD and operational practices.
-- **Phase 15 status:** Completed. The user reviewed the implemented admin analytics dashboard and confirmed the frontend production build passes. The storefront/admin UI/UX work in the agreed scope is closed for now.
-- **Next action:** Inspect the current repository deployment setup and actual Ubuntu host before selecting or implementing the production topology. No production deployment is claimed yet.
-- **Feature integration status:** Remaining Phase 14 frontend work is intentionally paused until after the deployment phase. This includes customer checkout UI, customer order history/details/actions, admin/staff order management, notification center, browser push UX, reviews and recommendations UI.
-- **Latest verified feature milestone:** Phase 15 dashboard implementation and frontend build were confirmed by the user. Earlier Phase 14.13 cart, 14.14 wishlist and 14.15 artisan management were user-verified as recorded below.
+- **Current priority:** Complete the GitHub-side CI setup, then resume deferred feature integration when ready.
+- **Phase 15 status:** Completed. Storefront and admin UI/UX work, including the admin analytics dashboard, was user-reviewed.
+- **Phase 16 status:** The application has been deployed to managed free-tier services and the user verified the deployed application. The GitHub Actions CI workflow is configured and its equivalent checks pass locally. The first remote GitHub Actions run and branch protection are still pending.
+- **Live frontend:** https://himacraft.netlify.app
+- **Live backend:** https://himacraft.onrender.com
+- **Feature integration status:** Remaining Phase 14 frontend work is intentionally deferred until after deployment.
 - **Paused phase:** Phase 9 — Stripe payment/refund completion and webhook reconciliation remain intentionally paused and incomplete.
 - Coupons, discounts and promotional pricing are excluded from scope.
-- Automated tests remain deferred by user preference. Continue with build/lint, typecheck and manual verification.
+- Automated tests remain deferred by user preference. CI currently validates typecheck, lint and production builds; it does not provide automated test coverage.
 - Phase 6 endpoint verification was intentionally skipped; Phase 7 backend endpoint verification remains unconfirmed.
-- Backend checkout/order APIs exist. The customer-facing checkout flow is not integrated into the frontend. Do not confuse missing checkout UI with missing backend checkout functionality.
-- The deployment workflow must preserve data and support controlled releases, safe migrations, health checks, monitoring and rollback.
+- Backend checkout/order APIs exist. The customer-facing checkout flow is not integrated into the frontend.
+- The deployed Neon database was initialized through Prisma migrations. Existing local database records were not copied to the remote database; initial production data/admin setup remains a separate task.
+- Free-tier hosting has reliability and resource limitations. This deployment is suitable for portfolio/demo use, not a claim of production-grade availability.
 
 ## Phase overview
 
@@ -29,9 +31,9 @@
 | 11 | Notifications and browser push backend | Verified backend; browser client integration deferred |
 | 12 | Admin operations and analytics backend | Verified complete |
 | 13 | Selected backend hardening and performance | Selected scope complete; API security audit deferred |
-| 14 | Frontend feature implementation/API integration | Partially complete; remaining integrations deferred until after Phase 16 |
-| 15 | Storefront UI/UX redesign and frontend quality | Completed — dashboard implemented and user-reviewed; frontend build passed |
-| 16 | Dockerized production deployment, CI/CD and operations | In progress — discovery and implementation are next |
+| 14 | Frontend feature implementation/API integration | Partially complete; remaining integrations deferred |
+| 15 | Storefront UI/UX redesign and frontend quality | Completed — user-reviewed |
+| 16 | Managed deployment and CI foundation | Deployment completed and user-verified; remote CI run and branch protection pending |
 
 ## Phase 14 — Frontend implementation and API integration
 
@@ -124,45 +126,76 @@ Phases 14.1–14.15 are complete to the extent described below. This phase is in
 - [x] Frontend production build passed.
 - [x] User directed the project to move to Phase 16 deployment.
 
-## Phase 16 — Production deployment foundation (in progress)
+## Phase 16 — Deployment and CI foundation
 
-**Current status:** Deployment is the active priority. Discovery and implementation are next; production containers, CI/CD, HTTPS and live deployment are not yet verified or claimed.
+**Status:** The current application is deployed and the user has verified the deployed experience. The first remote GitHub Actions run and GitHub branch protection remain pending.
 
-**Goal:** Deploy the current partially completed system as a real application and establish a repeatable release process before resuming feature integration.
+### 16.1 Deployment architecture — completed
 
-### 16.1 Deployment discovery and architecture
-- [ ] Inspect current Dockerfiles, Compose files, scripts, environment loading, worker entry point, health endpoints, storage dependencies and current Ubuntu host/network setup.
-- [ ] Choose a safe deployment topology for frontend, API, worker, PostgreSQL, Redis and Nginx. Decide which services are containers and which stateful services need persistent storage/backups.
-- [ ] Separate local development, staging and production configuration. Keep secrets outside images and source control; document required environment variables without values.
+- [x] Frontend deployed to Netlify: `https://himacraft.netlify.app`.
+- [x] Backend deployed to Render: `https://himacraft.onrender.com`.
+- [x] PostgreSQL provisioned on Neon in Singapore.
+- [x] Redis provisioned on Upstash in Singapore.
+- [x] Cloudinary retained for product image storage.
+- [x] Netlify `/api/*` proxy forwards requests to the Render backend.
+- [x] Render health endpoint configured at `/api/v1/health`.
+- [x] Render production start command corrected to `npm run start --workspace=backend`.
+- [x] Production environment variables configured in the hosting dashboards; secrets are not committed.
+- [x] Prisma migrations successfully applied to the remote Neon database.
+- [x] User verified the deployed application.
 
-### 16.2 Containerization
-- [ ] Production Dockerfiles for frontend/API/worker as appropriate, using multi-stage builds, non-root runtime users, pinned/controlled dependencies and minimal runtime images.
-- [ ] Production Compose topology with service health checks, restart policies, internal networks, persistent database/Redis data and explicit resource/configuration boundaries.
-- [ ] Ensure frontend static assets are served correctly and API requests/reverse proxy paths, cookies, CORS and trusted origins work under the real domain/HTTPS.
-- [ ] Keep local development Compose separate or compatible without breaking current workflows.
+### 16.2 Production database and data state
 
-### 16.3 CI pipeline
-- [ ] GitHub Actions on pull requests and main branch: install with lockfile, lint, frontend build, backend typecheck/build and container build.
-- [ ] Add automated tests only after user approval; until then clearly label the pipeline as build/lint/typecheck validation, not comprehensive test coverage.
-- [ ] Build immutable, versioned container images and retain release metadata; never deploy an unbuilt working tree directly.
+- Remote Neon schema was created using the existing Prisma migrations.
+- Applied migrations:
+  - `20261125041716_initial_schema`
+  - `20261128093053_remove_coupons_and_discounts`
+  - `20261128140219_add_payment_refunds`
+- Existing local database records were not copied to Neon.
+- Initial production admin/user setup and any required seed data remain separate follow-up work.
+- Never reset the remote database or run destructive migration commands to resolve deployment issues.
 
-### 16.4 CD and release safety
-- [ ] Deploy only from an approved branch/tag or successful main-branch pipeline, using protected secrets and least-privilege deployment credentials.
-- [ ] Use health checks/readiness checks and wait for API/worker/database dependencies before switching traffic.
-- [ ] Run Prisma migrations as an explicit, serialized release step (`prisma migrate deploy` after reviewing migration safety); never run development migrations or reset production data.
-- [ ] Use a rolling/blue-green or equivalent low-downtime strategy appropriate to the single-host setup. Keep previous image/release available for rollback.
-- [ ] Verify release smoke checks and monitor logs before declaring deployment successful.
+### 16.3 CI pipeline — configured, remote verification pending
 
-### 16.5 Operations, maintenance and failure handling
-- [ ] Nginx reverse proxy, TLS/HTTPS renewal, security headers and sensible request/body/time limits.
-- [ ] Persistent PostgreSQL backups, backup retention and a documented restore drill; Redis persistence/role appropriate to its cache/queue use.
-- [ ] Centralized structured logs, uptime/health monitoring, resource/disk monitoring and alerting for API/worker/database failures.
-- [ ] User-facing fallback pages: not-found, unauthorized/forbidden, maintenance, service unavailable and unexpected error. Avoid exposing stack traces or secrets. Provide retry/support guidance and correlation/request ID where available.
-- [ ] Define incident response: detect, communicate status, mitigate/rollback, preserve data, investigate logs, fix forward, verify and document.
-- [ ] Define safe schema and application compatibility: expand-and-contract migrations, backward-compatible API changes, deploy compatible code before removing old fields, drain old workers and maintain queue payload compatibility.
-- [ ] Document routine release, rollback, backup/restore and emergency maintenance procedures.
+- [x] GitHub Actions workflow created at `.github/workflows/ci.yml`.
+- [x] Workflow triggers on pushes to `main`, pull requests targeting `main`, and manual dispatch.
+- [x] Uses Node.js 22 and `npm ci`.
+- [x] Generates Prisma Client before backend checks.
+- [x] Runs backend TypeScript typecheck.
+- [x] Runs frontend ESLint.
+- [x] Builds backend and frontend for production.
+- [x] Equivalent checks passed locally.
+- [ ] Push workflow and confirm its first successful GitHub Actions run.
+- [ ] Configure branch protection for `main`, requiring the `Typecheck and Build` status check and pull requests.
+- Automated tests are intentionally omitted. The workflow is a lint/typecheck/build gate, not comprehensive test coverage.
+- CI does not deploy; Netlify and Render retain their existing automatic deployment integrations.
 
-Phase 16 exit criteria: reproducible production images; CI pipeline; controlled CD; HTTPS deployment; persistent data; health checks; backups/restore process; rollback path; graceful error/fallback UX; release and incident runbooks. The application may be described as partially completed/production-deployed only after an actual successful deployment and verification.
+### 16.4 Public repository and private documentation
+
+- [x] Root `README.md` created as the public project overview and setup guide.
+- [x] Root `LICENSE` created with a custom proprietary/source-visible license naming `bartaulaprashant` as copyright holder.
+- [x] Root `.gitignore` excludes `docs/`.
+- [x] Existing documentation files are staged for removal from Git tracking while remaining in the local working directory.
+- [ ] Commit and push the documentation untracking and public repository updates.
+- The custom license is not an OSI-approved open-source license. Third-party dependencies and assets retain their own licenses.
+
+### 16.5 Hosting limitations and operational boundaries
+
+- Render free web services can sleep after inactivity; the first request after sleep may be delayed.
+- Background workers and queued jobs on free-tier infrastructure are not guaranteed to run continuously or on schedule.
+- Render free services restrict outbound SMTP ports 25, 465 and 587; current SMTP email delivery must not be assumed operational in production.
+- Upstash Redis free-tier command quotas can constrain queue/cache usage.
+- Netlify free-tier usage is subject to account credit/usage limits.
+- The deployment does not establish a high-availability architecture, guaranteed uptime, comprehensive monitoring, tested backups or a rehearsed rollback process.
+- Treat the current deployment as a portfolio/demo environment. Reassess hosting, backups, monitoring, email delivery and operational controls before commercial production use.
+
+### Phase 16 remaining actions
+
+1. Push the README, license, CI workflow and private-doc tracking changes.
+2. Verify the first GitHub Actions run.
+3. Configure and verify `main` branch protection.
+4. Confirm initial production admin/data setup when needed.
+5. Revisit hosting limitations and operational safeguards before treating the service as commercial production infrastructure.
 
 ## Resume feature integration after deployment
 

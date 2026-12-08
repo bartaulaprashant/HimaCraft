@@ -45,9 +45,12 @@ The project is intended as a portfolio-grade fullstack application focused on ma
 ### Infrastructure
 - npm workspaces monorepo.
 - Docker Compose for local PostgreSQL and Redis.
-- GitHub Actions CI/CD.
-- Nginx and HTTPS for VPS deployment.
-- Ubuntu PC acting as a VPS initially; suitable free/low-cost cloud deployment later.
+- GitHub Actions CI for lint, typecheck and production builds.
+- Frontend hosted on Netlify.
+- Backend hosted on Render.
+- PostgreSQL hosted on Neon; Redis hosted on Upstash.
+- Cloudinary for product image storage.
+- Current hosting uses free tiers and has sleep, quota and email-delivery limitations. See `PROGRESS.md`.
 
 ## Repository layout
 
@@ -320,11 +323,16 @@ Coupons, discounts and promotional pricing are excluded from the current project
 
 - Project root: `~/Desktop/HimaCraft`.
 - Node.js: `v22.22.1`.
-- Docker Compose services: PostgreSQL 17 and Redis 7.
+- Local Docker Compose services: PostgreSQL 17 and Redis 7.
 - Prisma 7.
 - Prisma client import path: `../../generated/prisma/client.js`.
 - Backend database singleton: `apps/backend/src/config/database.ts`, exports `prisma`.
 - Prisma config: `apps/backend/prisma7.config.ts`.
+- Live frontend: `https://himacraft.netlify.app`.
+- Live backend: `https://himacraft.onrender.com`.
+- Production PostgreSQL: Neon (Singapore); production Redis: Upstash (Singapore).
+- Product image storage: Cloudinary.
+- Remote Neon schema has migrations applied, but local database records were not copied. Initial production admin/data setup remains separate.
 - Do not assume local services are running without fresh confirmation.
 
 ## Development workflow
