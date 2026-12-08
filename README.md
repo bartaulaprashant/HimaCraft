@@ -38,6 +38,25 @@ HimaCraft is a niche e-commerce project focused on connecting traditional Nepali
 
 > Note: A customer-facing checkout interface and complete payment workflow are not yet available in the deployed application.
 
+## Screenshots
+
+| Authentication pages | |
+|---|---|
+| ![ss1](/screenshots/auth1.png) | ![ss2](/screenshots/auth2.png) |
+
+| Customer pages | |
+|---|---|
+| ![ss3](/screenshots/customer1.png) | ![ss4](/screenshots/customer2.png) |
+| ![ss5](/screenshots/customer3.png) | ![ss6](/screenshots/customer4.png) |
+| ![ss7](/screenshots/customer5.png)  |
+
+| Admin pages | |
+|---|---|
+| ![ss8](/screenshots/admin1.png) | ![ss9](/screenshots/admin2.png) |
+| ![ss10](/screenshots/admin3.png) | ![ss11](/screenshots/admin4.png) |
+| ![ss12](/screenshots/admin5.png)  |
+
+
 ## Technology Stack
 
 | Area | Technologies |
